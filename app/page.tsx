@@ -10,6 +10,8 @@ import { subjectCatalog, subjectCategories } from "../lib/subject-catalog";
 import { curriculum } from "../lib/curriculum";
 import { chooseNextExercise, emptyLearningState, loadLearningState, type LearningState } from "../lib/learning";
 import { countCompletedSubjectUnits, parseSubjectProgress, SUBJECT_PROGRESS_STORAGE_KEY } from "../lib/subject-progress";
+import { summarizeOverallElectricalTheory } from "../lib/electrical-theory-progress";
+import { useElectricalTheoryProgress } from "../components/electrical-theory/useElectricalTheoryProgress";
 
 const totalUnits = subjectCatalog.reduce((sum, subject) => sum + subject.units.length, 0);
 const coreSubjects = subjectCatalog.filter((subject) => subject.status === "core").length;
@@ -18,6 +20,8 @@ export default function HomePage() {
   const [learning, setLearning] = useState<LearningState>(emptyLearningState);
   const [completedUnits, setCompletedUnits] = useState(0);
   const [ready, setReady] = useState(false);
+  const theoryProgress = useElectricalTheoryProgress();
+  const theorySummary = useMemo(() => summarizeOverallElectricalTheory(theoryProgress), [theoryProgress]);
 
   useEffect(() => {
     try {
@@ -97,7 +101,13 @@ export default function HomePage() {
             <p>{ready ? `${subjectPercent}% מיחידות הלימוד הושלמו` : "טוען נתונים…"}</p>
           </article>
           <article className="homeProgressCard">
-            <div className="homeProgressCardTop"><span className="homeProgressIcon violet"><TrendingUp size={19} /></span><span>דיוק בתרגול</span></div>
+            <div className="homeProgressCardTop"><span className="homeProgressIcon violet"><Zap size={19} /></span><span>תורת החשמל</span></div>
+            <strong>{theorySummary.correctCount}<small> / {theorySummary.totalQuestions}</small></strong>
+            <div className="homeProgressTrack"><span style={{ width: `${theorySummary.percentage}%` }} /></div>
+            <p>{theorySummary.percentage}% שליטה ב-9 פרקי תורת החשמל</p>
+          </article>
+          <article className="homeProgressCard">
+            <div className="homeProgressCardTop"><span className="homeProgressIcon violet"><TrendingUp size={19} /></span><span>דיוק במתמטיקה</span></div>
             <strong>{ready ? `${accuracy}%` : "—"}</strong>
             <div className="homeProgressTrack"><span style={{ width: `${ready ? accuracy : 0}%` }} /></div>
             <p>{ready ? `${attempts} ניסיונות תרגול נרשמו` : "טוען נתונים…"}</p>
@@ -111,6 +121,11 @@ export default function HomePage() {
           <p>בחר את סביבת הלמידה שמתאימה לך כרגע.</p>
         </div>
         <div className="homeExploreGrid">
+          <Link href="/electrical-theory" className="homeExploreCard labs">
+            <span className="homeExploreIcon"><Zap size={24} /></span><span className="homeExploreEyebrow">9 פרקים מונפשים</span>
+            <h3>לומדת תורת החשמל המלאה</h3><p>64 תרגילים פתורים, 17+ מעבדות Canvas, מחולל תרגילים, מולטימטר ומבחן מסכם.</p>
+            <span className="homeExploreLink">לכניסה ללומדה <ArrowLeft size={16} /></span>
+          </Link>
           <Link href="/subjects" className="homeExploreCard subjects">
             <span className="homeExploreIcon"><Layers3 size={24} /></span><span className="homeExploreEyebrow">תוכנית הלימודים</span>
             <h3>מקצועות ויחידות לימוד</h3><p>{coreSubjects} מקצועות מרכזיים, {totalUnits} יחידות לימוד ו-{subjectCategories.length} תחומי ידע.</p>

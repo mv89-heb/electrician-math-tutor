@@ -6,6 +6,7 @@ import { BookOpen, Home, Layers3, FlaskConical, ChartNoAxesCombined, Zap, Chevro
 
 const items = [
   { href: "/", label: "מסך הבית", short: "בית", description: "תמונת מצב וקיצורי דרך", icon: Home, matches: (path: string) => path === "/" },
+  { href: "/electrical-theory", label: "לומדת תורת החשמל", short: "תורת החשמל", description: "6 פרקים, נוסחאות ומעבדות Canvas", icon: Zap, matches: (path: string) => path.startsWith("/electrical-theory") },
   { href: "/subjects", label: "מקצועות לימוד", short: "מקצועות", description: "מסלולים ויחידות לימוד", icon: Layers3, matches: (path: string) => path.startsWith("/subjects") },
   { href: "/math", label: "מתמטיקה לחשמל", short: "מתמטיקה", description: "תרגול והסברים אישיים", icon: BookOpen, matches: (path: string) => path.startsWith("/math") },
   { href: "/labs", label: "מעבדות וסימולטורים", short: "מעבדות", description: "למידה מעשית ואינטראקטיבית", icon: FlaskConical, matches: (path: string) => path.startsWith("/labs") },

@@ -5,8 +5,16 @@ import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import { getSubjectById, getSubjectUnit, subjectCatalog } from "../../../../lib/subject-catalog";
 import { evaluateLessonAnswer, lessonForUnit } from "../../../../lib/subject-lessons";
-import { DcCircuitLab, OhmsLawLab } from "../../../../components/ElectricalLabs";
 import { PlcSimulator } from "../../../../components/PlcSimulator";
+import { ChargesFieldsTutor } from "../../../../components/ChargesFieldsTutor";
+import { TheoryChapterView } from "../../../../components/electrical-theory/TheoryChapterView";
+import { CHAPTER_2_OHMS_LAW } from "../../../../components/electrical-theory/chapter2OhmsLaw";
+import { CHAPTER_3_DC_CIRCUITS } from "../../../../components/electrical-theory/chapter3DcCircuits";
+import { CHAPTER_4_POWER_ENERGY } from "../../../../components/electrical-theory/chapter4PowerEnergy";
+import { CHAPTER_5_AC_CIRCUITS } from "../../../../components/electrical-theory/chapter5AcCircuits";
+import { CHAPTER_6_THREE_PHASE } from "../../../../components/electrical-theory/chapter6ThreePhase";
+import { CHAPTER_9_ELECTROMAGNETISM } from "../../../../components/electrical-theory/chapter9Electromagnetism";
+import { SubjectVisualCanvas } from "../../../../components/SubjectVisualCanvas";
 import {
   emptySubjectProgress,
   parseSubjectProgress,
@@ -54,9 +62,18 @@ export default function SubjectUnitPage() {
   }, [progress]);
 
   if (!subject || !unit || !lesson) {
-    return (
+    const isWideTutorUnit =
+    (subjectId === "physics" && unitId === "matter-charge") ||
+    (subjectId === "electrical-machines" && unitId === "transformers") ||
+    (subjectId === "electrical-theory" &&
+      ["electrical-quantities", "dc-circuits", "power-energy", "ac-circuits", "three-phase"].includes(unitId));
+
+  const hasDedicatedFullTutor =
+    isWideTutorUnit;
+
+  return (
       <main dir="rtl" className="unitPage">
-        <div className="unitWrap">
+        <div className={isWideTutorUnit ? "unitWrap unitWrapWide" : "unitWrap"}>
           <h1>יחידת הלימוד לא נמצאה</h1>
           <Link href="/subjects">חזרה למפת הלימודים</Link>
         </div>
@@ -75,11 +92,21 @@ export default function SubjectUnitPage() {
     setProgress((current) => setUnitCompleted(current, progressKey, !isCompleted));
   }
 
+  const isWideTutorUnit =
+    (subjectId === "physics" && unitId === "matter-charge") ||
+    (subjectId === "electrical-machines" && unitId === "transformers") ||
+    (subjectId === "electrical-theory" &&
+      ["electrical-quantities", "dc-circuits", "power-energy", "ac-circuits", "three-phase"].includes(unitId));
+
+  const hasDedicatedFullTutor =
+    isWideTutorUnit;
+
   return (
     <main dir="rtl" className="unitPage">
       <style>{`
         .unitPage{min-height:100vh;background:var(--bg);color:var(--ink);padding:26px 18px 60px}
         .unitWrap{max-width:850px;margin:0 auto}
+        .unitWrapWide{max-width:1080px}
         .unitNav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:24px}
         .unitNav a{color:#245b91;text-decoration:none;font-weight:700}
         .unitHero{background:linear-gradient(120deg,#122b4d,#1d527b);color:#fff;border-radius:22px;padding:27px;margin-bottom:18px}
@@ -102,7 +129,7 @@ export default function SubjectUnitPage() {
         .unitComplete.done{background:#e4f3e9;color:#25613c}.unitSequence{align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:16px 0}.unitSequence a{color:#245b91;text-decoration:none;font-weight:700}.unitSequence span{font-size:12px;color:#748399}
         @media(max-width:600px){.unitPage{padding:16px 12px 40px}.unitHero{padding:22px 18px}.unitCard{padding:18px}}
       `}</style>
-      <div className="unitWrap">
+      <div className={isWideTutorUnit ? "unitWrap unitWrapWide" : "unitWrap"}>
         <nav className="unitNav">
           <Link href="/subjects">← מפת המקצועות</Link>
           <Link href={`/subjects#${subject.categoryId}`}>{subject.title}</Link>
@@ -130,8 +157,14 @@ export default function SubjectUnitPage() {
           )}
         </section>
 
-        {subjectId === "electrical-theory" && unitId === "electrical-quantities" && <OhmsLawLab />}
-        {subjectId === "electrical-theory" && unitId === "dc-circuits" && <DcCircuitLab />}
+        {subjectId === "physics" && unitId === "matter-charge" && <ChargesFieldsTutor />}
+        {subjectId === "electrical-theory" && unitId === "electrical-quantities" && <TheoryChapterView chapter={CHAPTER_2_OHMS_LAW} />}
+        {subjectId === "electrical-theory" && unitId === "dc-circuits" && <TheoryChapterView chapter={CHAPTER_3_DC_CIRCUITS} />}
+        {subjectId === "electrical-theory" && unitId === "power-energy" && <TheoryChapterView chapter={CHAPTER_4_POWER_ENERGY} />}
+        {subjectId === "electrical-theory" && unitId === "ac-circuits" && <TheoryChapterView chapter={CHAPTER_5_AC_CIRCUITS} />}
+        {subjectId === "electrical-theory" && unitId === "three-phase" && <TheoryChapterView chapter={CHAPTER_6_THREE_PHASE} />}
+        {subjectId === "electrical-machines" && unitId === "transformers" && <TheoryChapterView chapter={CHAPTER_9_ELECTROMAGNETISM} />}
+        {!hasDedicatedFullTutor && <SubjectVisualCanvas subjectId={subjectId} unitId={unitId} />}
         {subjectId === "plc" && unitId === "plc-simulation" && <PlcSimulator />}
 
         <section className="unitCard">
