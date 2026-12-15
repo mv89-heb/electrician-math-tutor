@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, Activity, Atom, CircuitBoard, Cpu, Flame, Radio, RotateCw, Zap } from "lucide-react";
+import { LabsShowcaseCanvas } from "../../components/SystemMotionCanvases";
 
 const labs = [
   {
@@ -89,6 +90,7 @@ export default function LabsPage() {
         <h1>מעבדות וסימולציות</h1>
         <p>לומדים דרך התנסות, הנפשות HTML5 Canvas, בדיקת תרחישים והבנת התוצאות — בסביבה לימודית בטוחה.</p>
       </header>
+      <LabsShowcaseCanvas />
       <section className="labsGrid">
         {labs.map(({ href, icon: Icon, title, description, tag }) => (
           <Link className="labsCard" href={href} key={href}>

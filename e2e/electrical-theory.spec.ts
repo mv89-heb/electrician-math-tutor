@@ -37,4 +37,10 @@ test("subject unit pages render interactive visual canvases across subjects", as
   await page.goto("/subjects/control-switching/control-circuits");
   await expect(page.getByRole("heading", { name: /מעגל פיקוד הפעלה\/עצירה/ })).toBeVisible();
   await expect(page.locator("canvas").first()).toBeVisible();
+
+  // Verify system-wide animated canvases on top-level pages
+  for (const path of ["/", "/subjects", "/labs", "/progress"]) {
+    await page.goto(path);
+    await expect(page.locator("canvas").first()).toBeVisible();
+  }
 });

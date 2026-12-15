@@ -12,6 +12,7 @@ import { chooseNextExercise, emptyLearningState, loadLearningState, type Learnin
 import { countCompletedSubjectUnits, parseSubjectProgress, SUBJECT_PROGRESS_STORAGE_KEY } from "../lib/subject-progress";
 import { summarizeOverallElectricalTheory } from "../lib/electrical-theory-progress";
 import { useElectricalTheoryProgress } from "../components/electrical-theory/useElectricalTheoryProgress";
+import { HomeGridCanvas } from "../components/SystemMotionCanvases";
 
 const totalUnits = subjectCatalog.reduce((sum, subject) => sum + subject.units.length, 0);
 const coreSubjects = subjectCatalog.filter((subject) => subject.status === "core").length;
@@ -71,6 +72,8 @@ export default function HomePage() {
         </div>
         <div className="homeWelcomeFoot"><span>⚡</span> אין מבחן כניסה. אין לחץ. מתקדמים צעד אחד בכל פעם.</div>
       </section>
+
+      <HomeGridCanvas />
 
       <section className="homeContinue" aria-labelledby="homeContinueTitle">
         <div className="homeContinueIcon"><BookOpen size={23} /></div>

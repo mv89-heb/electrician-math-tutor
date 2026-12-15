@@ -9,6 +9,7 @@ import { countCompletedSubjectUnits, parseSubjectProgress, SUBJECT_PROGRESS_STOR
 import { subjectCatalog } from "../../lib/subject-catalog";
 import { summarizeOverallElectricalTheory } from "../../lib/electrical-theory-progress";
 import { useElectricalTheoryProgress } from "../../components/electrical-theory/useElectricalTheoryProgress";
+import { ProgressEnergyCanvas } from "../../components/SystemMotionCanvases";
 
 export default function ProgressPage() {
   const [learning, setLearning] = useState<LearningState>(emptyLearningState);
@@ -47,6 +48,8 @@ export default function ProgressPage() {
         <h1>ההתקדמות שלי</h1>
         <p>כל ההתקדמות שלך במקום אחד — לומדת תורת החשמל (9 פרקים), מתמטיקה ומקצועות לימוד.</p>
       </header>
+
+      <ProgressEnergyCanvas theoryPct={theorySummary.percentage} mathPct={mathPct} unitsPct={unitsPct} />
 
       <section className="progressMetrics">
         <article className="progressMetric">

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import { getSubjectById, getSubjectUnit, subjectCatalog } from "../../../../lib/subject-catalog";
 import { evaluateLessonAnswer, lessonForUnit } from "../../../../lib/subject-lessons";
+import { DcCircuitLab, OhmsLawLab } from "../../../../components/ElectricalLabs";
 import { PlcSimulator } from "../../../../components/PlcSimulator";
 import { ChargesFieldsTutor } from "../../../../components/ChargesFieldsTutor";
 import { TheoryChapterView } from "../../../../components/electrical-theory/TheoryChapterView";
@@ -158,8 +159,18 @@ export default function SubjectUnitPage() {
         </section>
 
         {subjectId === "physics" && unitId === "matter-charge" && <ChargesFieldsTutor />}
-        {subjectId === "electrical-theory" && unitId === "electrical-quantities" && <TheoryChapterView chapter={CHAPTER_2_OHMS_LAW} />}
-        {subjectId === "electrical-theory" && unitId === "dc-circuits" && <TheoryChapterView chapter={CHAPTER_3_DC_CIRCUITS} />}
+        {subjectId === "electrical-theory" && unitId === "electrical-quantities" && (
+          <>
+            <TheoryChapterView chapter={CHAPTER_2_OHMS_LAW} />
+            <OhmsLawLab />
+          </>
+        )}
+        {subjectId === "electrical-theory" && unitId === "dc-circuits" && (
+          <>
+            <TheoryChapterView chapter={CHAPTER_3_DC_CIRCUITS} />
+            <DcCircuitLab />
+          </>
+        )}
         {subjectId === "electrical-theory" && unitId === "power-energy" && <TheoryChapterView chapter={CHAPTER_4_POWER_ENERGY} />}
         {subjectId === "electrical-theory" && unitId === "ac-circuits" && <TheoryChapterView chapter={CHAPTER_5_AC_CIRCUITS} />}
         {subjectId === "electrical-theory" && unitId === "three-phase" && <TheoryChapterView chapter={CHAPTER_6_THREE_PHASE} />}

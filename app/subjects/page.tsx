@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { getCategoryIdFromHash, getSubjectsByCategory, subjectCategories, subjectCatalog } from "../../lib/subject-catalog";
 import { parseSubjectProgress, SUBJECT_PROGRESS_STORAGE_KEY } from "../../lib/subject-progress";
+import { SubjectsConstellationCanvas } from "../../components/SystemMotionCanvases";
 
 export default function SubjectsPage() {
   const [activeCategory, setActiveCategory] = useState("all");
@@ -71,6 +72,8 @@ export default function SubjectsPage() {
           <h1>לומדים חשמל. מבינים איך הכול מתחבר.</h1>
           <p>כל מקצוע בנוי מיחידות לימוד ונושאים. המתמטיקה משולבת בתוך החשמל, המדידות, המכונות והתכנון — כדי להבין לא רק איך מחשבים, אלא למה החישוב חשוב בעבודה המקצועית.</p>
         </section>
+
+        <SubjectsConstellationCanvas activeCategory={activeCategory} />
 
         <div className="subjectsNotice">
           מפת הלימודים היא בסיס תוכן לימודי שנבנה לפי תחומי הלימוד שסופקו ולפי המידע הפומבי של אורט. יש לאמת את היקף הנושאים, התקנים ודרישות ההסמכה מול הסילבוס הרשמי והעדכני. תרגול מעשי יבוצע רק בסביבה לימודית בטוחה ובהשגחת מדריך מוסמך.

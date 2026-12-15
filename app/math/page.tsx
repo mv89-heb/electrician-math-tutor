@@ -25,6 +25,7 @@ import { areaLabDefaultsForExercise, areaLabUnitsForExercise, decimalVisualForEx
 import { buildFinalExam, finalExamPasses, FINAL_EXAM_REQUIRED, FINAL_EXAM_TOTAL, type FinalExamQuestion } from "../../lib/final-exam";
 import { ElectricalMiniSimulator } from "../../components/ElectricalMiniSimulator";
 import { FieldWorkIllustration } from "../../components/FieldWorkIllustration";
+import { MathTopicCanvas } from "../../components/SystemMotionCanvases";
 import { stageForExercise, stageGateSatisfied, stageProgress, stageExercises } from "../../lib/stages";
 
 const topics = [...new Set(curriculum.map((exercise) => exercise.topic))];
@@ -1175,6 +1176,7 @@ export default function Home() {
               ) : (
               <div key={exercise.id} className="panel exerciseCard exerciseEnter">
                 <h2>{exercise.title}</h2>
+                <MathTopicCanvas topic={exercise.topic} mood={feedback} />
                 <div className="teachingNote"><Lightbulb size={18} /><div><strong>ספארקי מסביר</strong><MathPrompt prompt={exercise.teachingNote} /></div></div>
 
                 <div className="question"><MathPrompt prompt={exercise.prompt} /></div>
