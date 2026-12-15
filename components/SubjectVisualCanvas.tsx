@@ -7,6 +7,7 @@ import {
   drawFlowDots,
   drawGridBg,
   isCanvasVisible,
+  isGlobalMotionActive,
   prepareHiDpiCanvas,
 } from "./electrical-theory/canvasPrimitives";
 import styles from "./ChargesFieldsTutor.module.css";
@@ -140,7 +141,7 @@ export function SubjectVisualCanvas({
       const dt = (ts - lastTs) / 1000;
       lastTs = ts;
       const cur = liveRef.current;
-      if (cur.animRunning) t += Math.min(dt, 0.05);
+      if (cur.animRunning && isGlobalMotionActive()) t += Math.min(dt, 0.05);
 
       const canvas = canvasRef.current;
       if (canvas && isCanvasVisible(canvas)) {

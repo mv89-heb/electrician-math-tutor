@@ -1204,8 +1204,228 @@ body{background:#f5f7fb}
 .labsSectionHead h2{margin:0;font-size:20px;color:#0f172a}
 .labsSectionHead span{font-size:13px;color:#64748b;font-weight:700}
 
+/* Distinct amber accent for Electrical Theory card on Home */
+.homeExploreCard.theory{--card-glow:#fef3c7}
+.homeExploreCard.theory .homeExploreIcon{color:#d97706}
+.homeProgressCard:nth-child(3) .homeProgressTrack span{background:linear-gradient(90deg,#d97706,#fbbf24)}
+.homeProgressCard:nth-child(4) .homeProgressTrack span{background:linear-gradient(90deg,#7656c8,#b39be9)}
+
+/* Sidebar Quick Search & Tools */
+.appSidebarQuickSearch{
+  display:flex;align-items:center;gap:8px;width:100%;margin:12px 0 6px;padding:9px 11px;
+  border:1px solid #dbe4f0;border-radius:11px;background:#f8fafc;color:#475569;
+  font:inherit;font-size:12px;font-weight:750;cursor:pointer;transition:border-color .15s,background .15s,color .15s;
+}
+.appSidebarQuickSearch:hover{border-color:#38bdf8;background:#f0f9ff;color:#0f172a}
+.appSidebarQuickSearch kbd,.appSidebarToolBtn kbd{
+  margin-right:auto;padding:2px 6px;border-radius:6px;background:#e2e8f0;color:#334155;
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:10px;font-weight:800;
+}
+.appSidebarTools{display:grid;gap:7px;margin-top:12px;padding-top:12px;border-top:1px solid #e7edf6}
+.appSidebarToolBtn{
+  display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;
+  border:1px solid #dbe4f0;border-radius:10px;background:#fff;color:#1e293b;
+  font:inherit;font-size:12px;font-weight:750;cursor:pointer;transition:all .15s;
+}
+.appSidebarToolBtn:hover{border-color:#0284c7;background:#f0f9ff;color:#0369a1}
+.appSidebarToolBtn.isPaused{border-color:#f59e0b;background:#fffbeb;color:#b45309}
+
+.appMobileQuickTools{display:none}
+@media(max-width:960px){
+  .appMobileQuickTools{
+    position:fixed;left:12px;bottom:78px;z-index:48;display:flex;flex-direction:column;gap:8px;
+  }
+  .appMobileQuickTools button{
+    width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(56,189,248,.4);
+    border-radius:999px;background:#0f172a;color:#f8fafc;box-shadow:0 8px 20px rgba(15,23,42,.25);cursor:pointer;
+  }
+}
+
+/* Global Search & Quick Calculator Modals */
+.sparkyModalOverlay{
+  position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:16px;
+  background:rgba(15,23,42,.58);backdrop-filter:blur(4px);
+}
+.sparkySearchModal,.sparkyCalcModal{
+  width:min(680px,100%);max-height:86vh;display:flex;flex-direction:column;overflow:hidden;
+  border:1px solid #cbd5e1;border-radius:20px;background:#fff;color:#0f172a;
+  box-shadow:0 24px 60px rgba(15,23,42,.32);
+}
+.sparkySearchHeader,.sparkyCalcHeader{
+  display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #e2e8f0;background:#f8fafc;
+}
+.sparkySearchIcon{color:#0284c7;flex:none}
+.sparkySearchInput{
+  flex:1;min-width:0;border:none;background:transparent;color:#0f172a;
+  font:inherit;font-size:15px;font-weight:700;outline:none;
+}
+.sparkyModalClose{
+  width:34px;height:34px;display:grid;place-items:center;border:1px solid #cbd5e1;border-radius:9px;
+  background:#fff;color:#475569;cursor:pointer;
+}
+.sparkyModalClose:hover{background:#f1f5f9;color:#0f172a}
+.sparkySearchResults{overflow-y:auto;padding:8px;display:grid;gap:4px}
+.sparkySearchEmpty{padding:26px 16px;text-align:center;color:#64748b;font-size:14px;font-weight:600}
+.sparkySearchItem{
+  display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border:1px solid transparent;
+  border-radius:12px;background:#fff;color:#0f172a;text-align:right;font:inherit;cursor:pointer;
+}
+.sparkySearchItem.active,.sparkySearchItem:hover{background:#f0f9ff;border-color:#bae6fd}
+.sparkySearchItemIcon{
+  width:34px;height:34px;display:grid;place-items:center;flex:none;border-radius:10px;
+  background:#e0f2fe;color:#0369a1;
+}
+.sparkySearchItemCopy{flex:1;min-width:0;display:grid;gap:2px}
+.sparkySearchItemCopy strong{font-size:14px;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sparkySearchItemCopy small{font-size:12px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sparkySearchBadge{
+  flex:none;padding:3px 9px;border-radius:999px;background:#f1f5f9;color:#334155;font-size:11px;font-weight:800;
+}
+.sparkySearchArrow{color:#94a3b8;flex:none}
+.sparkySearchFooter{
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 16px;
+  border-top:1px solid #e2e8f0;background:#f8fafc;color:#64748b;font-size:12px;font-weight:700;
+}
+
+.sparkyCalcTitle{display:flex;align-items:center;gap:10px;flex:1;color:#0284c7}
+.sparkyCalcTitle strong{display:block;font-size:16px;color:#0f172a}
+.sparkyCalcTitle small{display:block;font-size:12px;color:#64748b}
+.sparkyCalcTabs{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px 14px;
+  background:#0f172a;
+}
+@media(max-width:600px){.sparkyCalcTabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sparkyCalcTabs button{
+  padding:8px 10px;border:1px solid rgba(255,255,255,.15);border-radius:10px;
+  background:rgba(255,255,255,.08);color:#cbd5e1;font:inherit;font-size:12px;font-weight:800;cursor:pointer;
+}
+.sparkyCalcTabs button.active{background:#0284c7;color:#fff;border-color:#38bdf8}
+.sparkyCalcBody{padding:16px;overflow-y:auto}
+.sparkyCalcPane{display:grid;gap:12px}
+.sparkyCalcHint{margin:0;font-size:13px;color:#475569}
+.sparkyCalcGrid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sparkyCalcGrid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:560px){.sparkyCalcGrid2,.sparkyCalcGrid3{grid-template-columns:1fr}}
+.sparkyCalcPane label{display:grid;gap:5px;font-size:12px;font-weight:800;color:#334155}
+.sparkyCalcPane input,.sparkyCalcPane select{
+  width:100%;padding:9px 11px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;
+  color:#0f172a;font:inherit;font-size:14px;font-weight:700;
+}
+.sparkyCalcQuickRow{display:flex;flex-wrap:wrap;gap:6px}
+.sparkyCalcQuickRow button{
+  padding:6px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#334155;
+  font:inherit;font-size:12px;font-weight:750;cursor:pointer;
+}
+.sparkyCalcQuickRow button.active,.sparkyCalcQuickRow button:hover{
+  background:#0284c7;color:#fff;border-color:#0284c7;
+}
+.sparkyCalcResultBox{
+  padding:14px;border:1px solid #bae6fd;border-radius:14px;background:#f0f9ff;display:grid;gap:10px;
+}
+.sparkyCalcResGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.sparkyCalcResGrid>div{
+  padding:10px;border:1px solid #e0f2fe;border-radius:10px;background:#fff;text-align:center;
+}
+.sparkyCalcResGrid span{display:block;font-size:11px;font-weight:800;color:#64748b}
+.sparkyCalcResGrid strong{display:block;margin-top:3px;font-size:16px;color:#0f172a}
+.sparkyCalcFormulaLine{
+  padding:8px 12px;border-radius:9px;background:#0f172a;color:#38bdf8;
+  font-family:"Cambria Math",ui-monospace,monospace;font-size:13px;font-weight:800;text-align:center;
+}
+.sparkyCalcBigAnswer{font-size:20px;font-weight:800;text-align:center;color:#0f172a}
+.sparkyCalcBigAnswer strong{color:#0284c7}
+.sparkyCalcWarn{padding:11px 13px;border-radius:10px;background:#fffbeb;border:1px solid #fcd34d;color:#92400e;font-size:13px;font-weight:700}
+.sparkyCalcDivider{height:1px;background:#e2e8f0;margin:4px 0}
+.sparkyCalcInlineField{display:flex!important;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sparkyCalcInlineField input{max-width:140px}
+.sparkyCalcStatusRow{display:flex;flex-wrap:wrap;gap:8px}
+.sparkyCalcStatusRow span{
+  display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:800;
+}
+.sparkyCalcStatusRow span.ok{background:#dcfce7;color:#166534}
+.sparkyCalcStatusRow span.bad{background:#fee2e2;color:#991b1b}
+
+/* Progress Page Breakdowns & Backup Center */
+.progressBreakdownSection{margin-top:26px}
+.progressSectionHead{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.progressSectionHead h2{margin:3px 0 0;font-size:20px;color:#0f172a}
+.progressInlineLink{display:inline-flex;align-items:center;gap:5px;color:#0284c7;font-size:13px;font-weight:800;text-decoration:none}
+.progressChapterGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.progressSubjectsGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+@media(max-width:960px){.progressChapterGrid,.progressSubjectsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.progressChapterGrid,.progressSubjectsGrid{grid-template-columns:1fr}}
+.progressChapterCard,.progressSubjectCard{
+  display:grid;gap:8px;padding:14px 15px;border:1px solid #e2e8f0;border-radius:14px;
+  background:#fff;color:inherit;text-decoration:none;transition:transform .16s,border-color .16s,box-shadow .16s;
+}
+.progressChapterCard:hover,.progressSubjectCard:hover{
+  transform:translateY(-2px);border-color:#38bdf8;box-shadow:0 8px 20px rgba(15,23,42,.07);
+}
+.progressChapterTop{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:#475569}
+.progressChapterNum{
+  padding:2px 8px;border-radius:999px;background:#e0f2fe;color:#0369a1;font-size:11px;font-weight:900;
+}
+.progressChapterCard h3{margin:0;font-size:15px;color:#0f172a}
+.progressChapterCard small,.progressSubjectCard small{font-size:12px;color:#64748b}
+
+.progressBackupPanel{
+  margin-top:26px;padding:18px 20px;border:1px solid #cbd5e1;border-radius:16px;
+  background:linear-gradient(135deg,#f8fafc,#f0f9ff);
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;
+}
+.progressBackupPanel strong{display:block;font-size:16px;color:#0f172a}
+.progressBackupPanel p{margin:4px 0 0;font-size:13px;color:#475569}
+.progressBackupActions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.progressConfirmRow{display:flex;gap:6px;flex-wrap:wrap}
+.progressBackupBtn{
+  display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border:1px solid #cbd5e1;
+  border-radius:10px;background:#fff;color:#1e293b;font:inherit;font-size:13px;font-weight:800;cursor:pointer;
+}
+.progressBackupBtn.primary{background:#0284c7;color:#fff;border-color:#0284c7}
+.progressBackupBtn.primary:hover{background:#0369a1}
+.progressBackupBtn.danger{border-color:#fecdd3;color:#be123c;background:#fff1f2}
+.progressBackupBtn.dangerSolid{background:#e11d48;color:#fff;border-color:#e11d48}
+.progressBackupMsg{margin-top:8px!important;padding:7px 11px;border-radius:9px;font-weight:800!important}
+.progressBackupMsg.ok{background:#dcfce7;color:#166534!important}
+.progressBackupMsg.err{background:#fee2e2;color:#991b1b!important}
+
+/* Custom Hebrew Error & 404 Pages */
+.errorStatePage{min-height:70vh;display:grid;place-items:center;padding:32px 16px}
+.errorStateCard{
+  max-width:560px;width:100%;padding:28px;border:1px solid #cbd5e1;border-radius:20px;
+  background:#fff;box-shadow:0 16px 40px rgba(15,23,42,.08);display:grid;gap:14px;
+}
+.errorStateBadge{
+  display:inline-flex;align-items:center;gap:7px;width:fit-content;padding:5px 12px;border-radius:999px;
+  background:#e0f2fe;color:#0369a1;font-size:13px;font-weight:800;
+}
+.errorStateBadge.danger{background:#fee2e2;color:#b91c1c}
+.errorStateCard h1{margin:0;font-size:26px;color:#0f172a}
+.errorStateCard p{margin:0;color:#475569;line-height:1.7}
+.errorStateActions{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.errorBtnPrimary,.errorBtnSecondary{
+  display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border-radius:11px;
+  font:inherit;font-size:14px;font-weight:800;text-decoration:none;cursor:pointer;
+}
+.errorBtnPrimary{border:none;background:#0284c7;color:#fff}
+.errorBtnSecondary{border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a}
+
+/* Global Motion Pause Override */
+html[data-motion="paused"] *,html[data-motion="paused"] *::before,html[data-motion="paused"] *::after{
+  animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;
+}
+
 /* Accessibility: consistent keyboard focus and respect reduced-motion preferences. */
 :where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #2563eb;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:0.01ms!important}
+}
+
+/* Clean Study Print Mode (Formula Sheets & Solved Notebooks) */
+@media print{
+  .appSidebar,.appUnifiedMobileNav,.appMobileQuickTools,.skipToContent,.sparkyModalOverlay,button,canvas{display:none!important}
+  body{background:#fff!important;color:#000!important;padding:0!important;margin:0!important}
+  #main-content{margin:0!important;padding:0!important;width:100%!important;max-width:none!important}
+  a{color:#000!important;text-decoration:none!important}
+  section,article{break-inside:avoid;box-shadow:none!important}
 }

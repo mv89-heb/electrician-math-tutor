@@ -279,6 +279,22 @@ export function ElectricalTheoryHub({
                   ⬆️ שחזור גיבוי
                   <input type="file" accept="application/json" onChange={handleImportProgress} style={{ display: "none" }} />
                 </label>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  style={{
+                    background: "rgba(251,191,36,0.18)",
+                    color: "#fde68a",
+                    border: "1px solid rgba(251,191,36,0.35)",
+                    borderRadius: 8,
+                    padding: "4px 10px",
+                    fontSize: "0.76rem",
+                    fontWeight: 700,
+                    cursor: "pointer",
+                  }}
+                >
+                  🖨️ הדפס / PDF
+                </button>
               </div>
               {backupMessage && (
                 <div style={{ fontSize: "0.75rem", color: "#5eead4", marginTop: 6 }}>{backupMessage}</div>

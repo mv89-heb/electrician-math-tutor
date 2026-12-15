@@ -1,0 +1,107 @@
+import {
+  ELECTRICAL_THEORY_STORAGE_KEY,
+  emptyElectricalTheoryProgress,
+  parseElectricalTheoryProgress,
+  type ElectricalTheoryProgress,
+} from "./electrical-theory-progress";
+import { emptyLearningState, loadLearningState, saveLearningState, type LearningState } from "./learning";
+import {
+  emptySubjectProgress,
+  parseSubjectProgress,
+  SUBJECT_PROGRESS_STORAGE_KEY,
+  type SubjectProgress,
+} from "./subject-progress";
+
+export const MATH_LEARNING_STORAGE_KEY = "electrician-math-learning";
+
+export type SystemBackupPayload = {
+  schema: "sparky-full-backup-v1";
+  exportedAt: string;
+  mathLearning: LearningState;
+  subjectProgress: SubjectProgress;
+  electricalTheory: ElectricalTheoryProgress;
+};
+
+export function createSystemBackup(storage: Storage | null): SystemBackupPayload {
+  const mathLearning = loadLearningState(storage);
+  const subjectProgress = parseSubjectProgress(
+    storage ? storage.getItem(SUBJECT_PROGRESS_STORAGE_KEY) : null,
+  );
+  const electricalTheory = parseElectricalTheoryProgress(
+    storage ? storage.getItem(ELECTRICAL_THEORY_STORAGE_KEY) : null,
+  );
+
+  return {
+    schema: "sparky-full-backup-v1",
+    exportedAt: new Date().toISOString(),
+    mathLearning,
+    subjectProgress,
+    electricalTheory,
+  };
+}
+
+export type ParsedBackupResult =
+  | { ok: true; payload: SystemBackupPayload }
+  | { ok: false; error: string };
+
+export function parseSystemBackupJson(raw: string): ParsedBackupResult {
+  try {
+    const parsed = JSON.parse(raw) as Partial<SystemBackupPayload>;
+    if (!parsed || typeof parsed !== "object") {
+      return { ok: false, error: "קובץ הגיבוי אינו בפורמט JSON תקין." };
+    }
+    if (parsed.schema !== "sparky-full-backup-v1") {
+      return { ok: false, error: "קובץ זה אינו גיבוי מערכת מלא של ספארקי (sparky-full-backup-v1)." };
+    }
+
+    const mathLearning: LearningState =
+      parsed.mathLearning && typeof parsed.mathLearning === "object"
+        ? {
+            ...emptyLearningState,
+            ...parsed.mathLearning,
+            version: 7,
+            completed: Array.isArray(parsed.mathLearning.completed)
+              ? parsed.mathLearning.completed.filter((id): id is string => typeof id === "string")
+              : [],
+            mistakes: Array.isArray(parsed.mathLearning.mistakes)
+              ? parsed.mathLearning.mistakes.filter((id): id is string => typeof id === "string")
+              : [],
+          }
+        : { ...emptyLearningState };
+
+    const subjectProgress = parseSubjectProgress(
+      parsed.subjectProgress ? JSON.stringify(parsed.subjectProgress) : null,
+    );
+
+    const electricalTheory = parseElectricalTheoryProgress(
+      parsed.electricalTheory ? JSON.stringify(parsed.electricalTheory) : null,
+    );
+
+    return {
+      ok: true,
+      payload: {
+        schema: "sparky-full-backup-v1",
+        exportedAt: typeof parsed.exportedAt === "string" ? parsed.exportedAt : new Date().toISOString(),
+        mathLearning,
+        subjectProgress,
+        electricalTheory,
+      },
+    };
+  } catch {
+    return { ok: false, error: "שגיאה בקריאת קובץ ה-JSON. ודא שהקובץ תקין ולא נערך חלקית." };
+  }
+}
+
+export function applySystemBackup(storage: Storage | null, payload: SystemBackupPayload): void {
+  if (!storage) return;
+  saveLearningState(storage, payload.mathLearning);
+  storage.setItem(SUBJECT_PROGRESS_STORAGE_KEY, JSON.stringify(payload.subjectProgress));
+  storage.setItem(ELECTRICAL_THEORY_STORAGE_KEY, JSON.stringify(payload.electricalTheory));
+}
+
+export function clearAllSystemProgress(storage: Storage | null): void {
+  if (!storage) return;
+  saveLearningState(storage, { ...emptyLearningState });
+  storage.setItem(SUBJECT_PROGRESS_STORAGE_KEY, JSON.stringify({ ...emptySubjectProgress }));
+  storage.setItem(ELECTRICAL_THEORY_STORAGE_KEY, JSON.stringify(emptyElectricalTheoryProgress()));
+}

@@ -1,38 +1,65 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, BookOpen, CheckCircle2, GraduationCap, Target, TrendingUp, Zap } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import {
+  ArrowLeft,
+  BookOpen,
+  CheckCircle2,
+  Download,
+  GraduationCap,
+  Layers3,
+  RotateCcw,
+  Target,
+  TrendingUp,
+  Upload,
+  Zap,
+} from "lucide-react";
 import { curriculum } from "../../lib/curriculum";
-import { emptyLearningState, loadLearningState, type LearningState } from "../../lib/learning";
-import { countCompletedSubjectUnits, parseSubjectProgress, SUBJECT_PROGRESS_STORAGE_KEY } from "../../lib/subject-progress";
+import { countCompletedSubjectUnits } from "../../lib/subject-progress";
 import { subjectCatalog } from "../../lib/subject-catalog";
-import { summarizeOverallElectricalTheory } from "../../lib/electrical-theory-progress";
+import {
+  ELECTRICAL_THEORY_CHAPTERS,
+  summarizeChapterProgress,
+  summarizeOverallElectricalTheory,
+} from "../../lib/electrical-theory-progress";
 import { useElectricalTheoryProgress } from "../../components/electrical-theory/useElectricalTheoryProgress";
 import { ProgressEnergyCanvas } from "../../components/SystemMotionCanvases";
+import {
+  notifyAllSystemProgressStores,
+  useLearningProgress,
+  useSubjectProgressStore,
+} from "../../lib/useSystemProgress";
+import {
+  applySystemBackup,
+  clearAllSystemProgress,
+  createSystemBackup,
+  parseSystemBackupJson,
+} from "../../lib/system-backup";
 
 export default function ProgressPage() {
-  const [learning, setLearning] = useState<LearningState>(emptyLearningState);
-  const [units, setUnits] = useState(0);
+  const learning = useLearningProgress();
+  const subjectProgress = useSubjectProgressStore();
   const theoryProgress = useElectricalTheoryProgress();
+
+  const [backupFeedback, setBackupFeedback] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
   const theorySummary = useMemo(
     () => summarizeOverallElectricalTheory(theoryProgress),
     [theoryProgress],
   );
 
-  useEffect(() => {
-    try {
-      setLearning(loadLearningState(window.localStorage));
-      setUnits(
-        countCompletedSubjectUnits(
-          parseSubjectProgress(window.localStorage.getItem(SUBJECT_PROGRESS_STORAGE_KEY)).completedUnitIds,
-        ),
-      );
-    } catch {
-      setLearning(emptyLearningState);
-      setUnits(0);
-    }
-  }, []);
+  const completedSet = useMemo(
+    () => new Set(subjectProgress.completedUnitIds),
+    [subjectProgress.completedUnitIds],
+  );
+
+  const units = useMemo(
+    () => countCompletedSubjectUnits(subjectProgress.completedUnitIds),
+    [subjectProgress.completedUnitIds],
+  );
 
   const totalUnits = subjectCatalog.reduce((n, s) => n + s.units.length, 0);
   const attempts = Object.values(learning.stats).reduce((n, s) => n + s.attempts, 0);
@@ -41,12 +68,64 @@ export default function ProgressPage() {
   const mathPct = Math.round((learning.completed.length / Math.max(1, curriculum.length)) * 100);
   const unitsPct = Math.round((units / Math.max(1, totalUnits)) * 100);
 
+  function handleExportFullBackup() {
+    try {
+      const payload = createSystemBackup(window.localStorage);
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `sparky-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      setBackupFeedback({
+        kind: "ok",
+        text: "קובץ הגיבוי המלא ירד בהצלחה (כולל תורת החשמל, מתמטיקה וכל המקצועות).",
+      });
+    } catch {
+      setBackupFeedback({ kind: "err", text: "לא ניתן היה ליצור קובץ גיבוי בדפדפן זה." });
+    }
+  }
+
+  function handleImportFile(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const parsed = parseSystemBackupJson(String(reader.result ?? ""));
+      if (!parsed.ok) {
+        setBackupFeedback({ kind: "err", text: parsed.error });
+        return;
+      }
+      applySystemBackup(window.localStorage, parsed.payload);
+      notifyAllSystemProgressStores();
+      setBackupFeedback({
+        kind: "ok",
+        text: "הגיבוי שוחזר בהצלחה! כל נתוני ההתקדמות בכל המערכת עודכנו.",
+      });
+    };
+    reader.onerror = () => {
+      setBackupFeedback({ kind: "err", text: "אירעה שגיאה בקריאת הקובץ שנבחר." });
+    };
+    reader.readAsText(file, "utf-8");
+  }
+
+  function handleFullReset() {
+    clearAllSystemProgress(window.localStorage);
+    notifyAllSystemProgressStores();
+    setConfirmReset(false);
+    setBackupFeedback({ kind: "ok", text: "כל נתוני ההתקדמות במערכת אופסו בהצלחה." });
+  }
+
   return (
     <main className="progressPage" dir="rtl">
       <header className="progressHeader">
         <span><TrendingUp size={16} /> תמונת מצב אישית</span>
         <h1>ההתקדמות שלי</h1>
-        <p>כל ההתקדמות שלך במקום אחד — לומדת תורת החשמל (9 פרקים), מתמטיקה ומקצועות לימוד.</p>
+        <p>כל ההתקדמות שלך במקום אחד — לומדת תורת החשמל (9 פרקים), מתמטיקה, מקצועות לימוד וגיבוי מלא.</p>
       </header>
 
       <ProgressEnergyCanvas theoryPct={theorySummary.percentage} mathPct={mathPct} unitsPct={unitsPct} />
@@ -62,7 +141,7 @@ export default function ProgressPage() {
         </article>
         <article className="progressMetric">
           <span className="progressMetricIcon"><GraduationCap size={20} /></span>
-          <div><strong>{units}</strong><small>יחידות מקצועיות שהושלמו</small></div>
+          <div><strong>{units} / {totalUnits}</strong><small>יחידות מקצועיות שהושלמו</small></div>
         </article>
         <article className="progressMetric">
           <span className="progressMetricIcon"><CheckCircle2 size={20} /></span>
@@ -117,8 +196,121 @@ export default function ProgressPage() {
         </article>
       </section>
 
+      <section className="progressBreakdownSection" aria-labelledby="etBreakdownHeading">
+        <div className="progressSectionHead">
+          <div>
+            <span className="homeSectionKicker">פירוט מלא • 9 פרקים</span>
+            <h2 id="etBreakdownHeading">שליטה לפי פרקי תורת החשמל</h2>
+          </div>
+          <Link href="/electrical-theory?mode=exam" className="progressInlineLink">
+            למבחן מסכם מתוזמן <ArrowLeft size={15} />
+          </Link>
+        </div>
+        <div className="progressChapterGrid">
+          {ELECTRICAL_THEORY_CHAPTERS.map((chapter) => {
+            const summary = summarizeChapterProgress(theoryProgress, chapter.id);
+            return (
+              <Link
+                key={chapter.id}
+                href={`/electrical-theory?chapter=${chapter.id}`}
+                className="progressChapterCard"
+              >
+                <div className="progressChapterTop">
+                  <span className="progressChapterNum">פרק {chapter.number}</span>
+                  <strong>{summary.percentage}%</strong>
+                </div>
+                <h3>{chapter.shortTitle}</h3>
+                <div className="progressBarTrack">
+                  <span style={{ width: `${summary.percentage}%` }} />
+                </div>
+                <small>{summary.correctCount} / {summary.totalQuestions} שאלות נכונות</small>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="progressBreakdownSection" aria-labelledby="subjectsBreakdownHeading">
+        <div className="progressSectionHead">
+          <div>
+            <span className="homeSectionKicker">פירוט לפי מקצוע</span>
+            <h2 id="subjectsBreakdownHeading"><Layers3 size={18} style={{ verticalAlign: "middle", marginLeft: 6 }} />התקדמות בכל מקצועות הקורס</h2>
+          </div>
+          <Link href="/subjects" className="progressInlineLink">
+            לכל המקצועות <ArrowLeft size={15} />
+          </Link>
+        </div>
+        <div className="progressSubjectsGrid">
+          {subjectCatalog.map((subject) => {
+            const done = subject.units.filter((u) => completedSet.has(`${subject.id}:${u.id}`)).length;
+            const total = subject.units.length;
+            const pct = Math.round((done / Math.max(1, total)) * 100);
+            const nextUnit =
+              subject.units.find((u) => !completedSet.has(`${subject.id}:${u.id}`)) ?? subject.units[0];
+            return (
+              <Link
+                key={subject.id}
+                href={nextUnit ? `/subjects/${subject.id}/${nextUnit.id}` : "/subjects"}
+                className="progressSubjectCard"
+              >
+                <div className="progressChapterTop">
+                  <strong>{subject.title}</strong>
+                  <span>{done}/{total}</span>
+                </div>
+                <div className="progressBarTrack">
+                  <span style={{ width: `${pct}%` }} />
+                </div>
+                <small>{done === total ? "המקצוע הושלם! לחץ לחזרה" : `הבא: ${nextUnit?.title ?? ""}`}</small>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="progressBackupPanel" aria-labelledby="backupHeading">
+        <div>
+          <strong id="backupHeading">גיבוי ושחזור מלא של כל המערכת (JSON)</strong>
+          <p>שמור קובץ גיבוי אחד שכולל את תורת החשמל, מתמטיקה וכל 54 היחידות — והעבר בקלות בין מחשבים או דפדפנים.</p>
+          {backupFeedback && (
+            <p className={`progressBackupMsg ${backupFeedback.kind === "ok" ? "ok" : "err"}`} role="status">
+              {backupFeedback.text}
+            </p>
+          )}
+        </div>
+        <div className="progressBackupActions">
+          <button type="button" className="progressBackupBtn primary" onClick={handleExportFullBackup}>
+            <Download size={16} /> ייצוא גיבוי מלא
+          </button>
+          <button type="button" className="progressBackupBtn" onClick={() => fileInputRef.current?.click()}>
+            <Upload size={16} /> שחזור מקובץ
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="application/json,.json"
+            onChange={handleImportFile}
+            style={{ display: "none" }}
+            aria-label="בחר קובץ גיבוי JSON"
+          />
+          {!confirmReset ? (
+            <button type="button" className="progressBackupBtn danger" onClick={() => setConfirmReset(true)}>
+              <RotateCcw size={15} /> איפוס מלא
+            </button>
+          ) : (
+            <div className="progressConfirmRow">
+              <button type="button" className="progressBackupBtn dangerSolid" onClick={handleFullReset}>
+                אשר איפוס כל הנתונים
+              </button>
+              <button type="button" className="progressBackupBtn" onClick={() => setConfirmReset(false)}>
+                ביטול
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
+
       <section className="progressFooter">
-        <div><strong>ממשיכים בקצב שלך</strong><p>הנתונים נקראים מאחסון הדפדפן הקיים, ואפשר גם לייצא ולשחזר גיבוי מתוך לומדת תורת החשמל.</p></div>
+        <div><strong>ממשיכים בקצב שלך</strong><p>כל ההתקדמות נשמרת אוטומטית בדפדפן ומסתנכרנת בין כל מסכי המערכת בזמן אמת.</p></div>
         <Link href="/" className="progressHomeLink">חזרה למסך הבית <ArrowLeft size={16} /></Link>
       </section>
     </main>

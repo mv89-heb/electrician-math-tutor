@@ -4,8 +4,38 @@
    ========================================================================= */
 
 export function isCanvasVisible(canvas: HTMLCanvasElement): boolean {
+  if (typeof document !== "undefined" && document.hidden) return false;
   const rect = canvas.getBoundingClientRect();
-  return rect.width > 0 && rect.height > 0;
+  if (rect.width <= 0 || rect.height <= 0) return false;
+  if (typeof window !== "undefined") {
+    const vh = window.innerHeight || 900;
+    if (rect.bottom < -120 || rect.top > vh + 120) return false;
+  }
+  return true;
+}
+
+/**
+ * Checks whether global motion is currently active (respects user sidebar toggle
+ * and OS prefers-reduced-motion unless explicitly overridden).
+ */
+export function isGlobalMotionActive(): boolean {
+  if (typeof document !== "undefined") {
+    if (document.hidden) return false;
+    const attr = document.documentElement.dataset.motion;
+    if (attr === "paused") return false;
+    if (attr === "on") return true;
+  }
+  if (typeof window !== "undefined") {
+    try {
+      const saved = window.localStorage.getItem("sparky-motion-enabled-v1");
+      if (saved === "0") return false;
+      if (saved === "1") return true;
+      if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return false;
+    } catch {
+      return true;
+    }
+  }
+  return true;
 }
 
 /**

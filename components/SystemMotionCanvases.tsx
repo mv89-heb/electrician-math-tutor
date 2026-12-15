@@ -7,6 +7,7 @@ import {
   drawFlowDots,
   drawGridBg,
   isCanvasVisible,
+  isGlobalMotionActive,
   prepareHiDpiCanvas,
 } from "./electrical-theory/canvasPrimitives";
 import styles from "./ChargesFieldsTutor.module.css";
@@ -34,7 +35,7 @@ export function HomeGridCanvas() {
       if (!lastTs) lastTs = ts;
       const dt = (ts - lastTs) / 1000;
       lastTs = ts;
-      t += Math.min(dt, 0.05);
+      if (isGlobalMotionActive()) t += Math.min(dt, 0.05);
 
       const c = canvasRef.current;
       if (c && isCanvasVisible(c)) {
@@ -201,7 +202,7 @@ export function SubjectsConstellationCanvas({ activeCategory }: { activeCategory
       if (!lastTs) lastTs = ts;
       const dt = (ts - lastTs) / 1000;
       lastTs = ts;
-      t += Math.min(dt, 0.05);
+      if (isGlobalMotionActive()) t += Math.min(dt, 0.05);
 
       const c = canvasRef.current;
       if (c && isCanvasVisible(c)) {
@@ -278,7 +279,7 @@ export function MathTopicCanvas({
       if (!lastTs) lastTs = ts;
       const dt = (ts - lastTs) / 1000;
       lastTs = ts;
-      t += Math.min(dt, 0.05);
+      if (isGlobalMotionActive()) t += Math.min(dt, 0.05);
 
       const c = canvasRef.current;
       if (c && isCanvasVisible(c)) {
@@ -386,7 +387,7 @@ export function LabsShowcaseCanvas() {
       if (!lastTs) lastTs = ts;
       const dt = (ts - lastTs) / 1000;
       lastTs = ts;
-      t += Math.min(dt, 0.05);
+      if (isGlobalMotionActive()) t += Math.min(dt, 0.05);
 
       const c = canvasRef.current;
       if (c && isCanvasVisible(c)) {
@@ -496,7 +497,7 @@ export function ProgressEnergyCanvas({
       if (!lastTs) lastTs = ts;
       const dt = (ts - lastTs) / 1000;
       lastTs = ts;
-      t += Math.min(dt, 0.05);
+      if (isGlobalMotionActive()) t += Math.min(dt, 0.05);
 
       const c = canvasRef.current;
       if (c && isCanvasVisible(c)) {

@@ -1,32 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { getCategoryIdFromHash, getSubjectsByCategory, subjectCategories, subjectCatalog } from "../../lib/subject-catalog";
-import { parseSubjectProgress, SUBJECT_PROGRESS_STORAGE_KEY } from "../../lib/subject-progress";
 import { SubjectsConstellationCanvas } from "../../components/SystemMotionCanvases";
+import { useSubjectProgressStore } from "../../lib/useSystemProgress";
+
+function subscribeHash(listener: () => void) {
+  window.addEventListener("hashchange", listener);
+  return () => window.removeEventListener("hashchange", listener);
+}
+
+function getHashSnapshot() {
+  return typeof window === "undefined" ? "" : window.location.hash;
+}
 
 export default function SubjectsPage() {
-  const [activeCategory, setActiveCategory] = useState("all");
+  const locationHash = useSyncExternalStore(subscribeHash, getHashSnapshot, () => "");
+  const [categoryOverride, setCategoryOverride] = useState<string | null>(null);
   const [selectedSubjectId, setSelectedSubjectId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [completedUnitIds, setCompletedUnitIds] = useState<string[]>([]);
+  const { completedUnitIds } = useSubjectProgressStore();
 
-  useEffect(() => {
-    try {
-      setCompletedUnitIds(parseSubjectProgress(window.localStorage.getItem(SUBJECT_PROGRESS_STORAGE_KEY)).completedUnitIds);
-    } catch {
-      setCompletedUnitIds([]);
-    }
-  }, []);
-
-  useEffect(() => {
-    const categoryId = getCategoryIdFromHash(window.location.hash);
-    if (categoryId) {
-      setActiveCategory(categoryId);
-      setSelectedSubjectId(null);
-    }
-  }, []);
+  const activeCategory = categoryOverride ?? getCategoryIdFromHash(locationHash) ?? "all";
+  const setActiveCategory = (category: string) => setCategoryOverride(category);
 
   const subjects = useMemo(() => {
     const base = activeCategory === "all" ? subjectCatalog : getSubjectsByCategory(activeCategory);

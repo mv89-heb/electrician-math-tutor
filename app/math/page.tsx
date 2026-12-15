@@ -4,15 +4,15 @@ import Link from "next/link";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import katex from "katex";
-import { CheckCircle2, ChevronLeft, Lightbulb, RotateCcw, Sparkles, Target, Trophy, Zap } from "lucide-react";
+import { CheckCircle2, ChevronLeft, Lightbulb, Sparkles, Target, Trophy, Zap } from "lucide-react";
 import type React from "react";
 import { curriculum, firstExercise, type Exercise } from "../../lib/curriculum";
 import { splitMathPrompt } from "../../lib/math-prompt";
 import { diagnosticAnswerIsCorrect, diagnosticQuestions } from "../../lib/diagnostic";
 import { buildCheckpoint, checkpointPasses, shouldRunCheckpoint, type CheckpointQuestion } from "../../lib/checkpoints";
-import { chooseNextExercise, emptyLearningState, loadLearningState, recordAttempt, saveLearningState, topicMastery, recommendedStartingIndex, resolveExercise, dueReviewIds, classifyError, canStartMasteryTest, recordMasteryTest, recordFinalExam, type LearningState } from "../../lib/learning";
+import { chooseNextExercise, emptyLearningState, recordAttempt, topicMastery, recommendedStartingIndex, resolveExercise, classifyError, canStartMasteryTest, recordMasteryTest, recordFinalExam, type LearningState } from "../../lib/learning";
 import { buildTopicMasteryTest, masteryPasses, type MasteryQuestion } from "../../lib/mastery";
-import { answerMatches, normalizeAnswer } from "../../lib/answer-checker";
+import { answerMatches } from "../../lib/answer-checker";
 import { errorGuidance } from "../../lib/error-guidance";
 import { electricalGuidedFormula } from "../../lib/electrical-guided-formula";
 import { basicFormulaGuidance } from "../../lib/basic-formula-guidance";
@@ -26,13 +26,10 @@ import { buildFinalExam, finalExamPasses, FINAL_EXAM_REQUIRED, FINAL_EXAM_TOTAL,
 import { ElectricalMiniSimulator } from "../../components/ElectricalMiniSimulator";
 import { FieldWorkIllustration } from "../../components/FieldWorkIllustration";
 import { MathTopicCanvas } from "../../components/SystemMotionCanvases";
-import { stageForExercise, stageGateSatisfied, stageProgress, stageExercises } from "../../lib/stages";
+import { stageForExercise, stageGateSatisfied, stageExercises } from "../../lib/stages";
+import { useLearningProgress, writeLearningProgress } from "../../lib/useSystemProgress";
 
 const topics = [...new Set(curriculum.map((exercise) => exercise.topic))];
-
-function normalize(value: string) {
-  return normalizeAnswer(value);
-}
 
 function isCorrect(answer: string, exercise: Exercise) {
   return answerMatches(answer, exercise.accepted);
@@ -218,28 +215,6 @@ function notebookValueToHtml(value: string): string {
   }).join("<br>");
 }
 
-function NotebookMathPreview({ value }: { value: string }) {
-  if (!value.trim()) return <div className="notebookEmpty">הדרך שתכתוב תופיע כאן כמו במחברת, כולל שברים עומדים.</div>;
-  return <div className="notebookPreview" aria-label="תצוגת הדרך המתמטית">
-    {value.split("\n").map((line, lineIndex) => {
-      const fractionPattern = /\\frac\{([^{}]*)\}\{([^{}]*)\}|(-?\d+)\s*\/\s*(-?\d+)/g;
-      const parts: Array<{ type: "text" | "fraction"; value: string; key: string }> = [];
-      let lastIndex = 0;
-      for (const match of line.matchAll(fractionPattern)) {
-        const index = match.index ?? 0;
-        if (index > lastIndex) parts.push({ type: "text", value: line.slice(lastIndex, index), key: "text-" + lastIndex });
-        parts.push({ type: "fraction", value: "\\frac{" + (match[1] ?? match[3] ?? "") + "}{" + (match[2] ?? match[4] ?? "") + "}", key: "fraction-" + index });
-        lastIndex = index + match[0].length;
-      }
-      if (lastIndex < line.length) parts.push({ type: "text", value: line.slice(lastIndex), key: "text-" + lastIndex });
-      return <div className="notebookLine" key={lineIndex} dir="auto">
-        {parts.length === 0 ? <span>&nbsp;</span> : parts.map((part) => part.type === "text"
-          ? <span key={part.key}>{part.value}</span>
-          : <span className="notebookFraction" key={part.key} dir="ltr" dangerouslySetInnerHTML={{ __html: katex.renderToString(part.value, { throwOnError: false, output: "html" }) }} />)}
-      </div>;
-    })}
-  </div>;
-}
 type NotebookPoint = { x: number; y: number };
 type NotebookStroke = { points: NotebookPoint[]; color: string; width: number };
 
@@ -398,32 +373,6 @@ function FormulaChoicePanel({ exercise }: { exercise: Exercise }) {
       </div>}
     </section>
   );
-}
-
-function ElectricalBridge({ topic }: { topic: string }) {
-  const text =
-    topic === "מהו נעלם?"
-      ? "בעולם החשמל גם אות יכולה לייצג מספר שעדיין לא ידוע. בהמשך נמצא כך ערכים כמו מתח, זרם והתנגדות."
-      : topic === "חיבור וחיסור במשוואות"
-        ? "בחשמל לפעמים צריך להוסיף או להוריד ערך כדי למצוא את החסר. כאן אנחנו בונים את היכולת הזאת בבסיס."
-        : topic === "כפל במשוואות"
-          ? "כפל מופיע בחישובי חשמל רבים, למשל כשמחשבים הספק. אנחנו קודם שולטים בכפל על מספרים פשוטים."
-          : topic === "חילוק במשוואות"
-            ? "חילוק הוא כלי מרכזי בחוק אוהם: בעזרתו אפשר למצוא זרם או התנגדות כשמכירים את שאר הערכים."
-            : topic === "משוואות פשוטות"
-              ? "משוואות עם כמה צעדים הן הבסיס לסידור נוסחאות חשמל ולמציאת הערך שחסר במעגל."
-              : topic === "סדר פעולות"
-                ? "כשמחשבים נוסחת חשמל, חשוב לבצע את הפעולות בסדר הנכון כדי לא לקבל תוצאה שגויה."
-                : topic === "נוסחאות בסיסיות"
-                  ? "נוסחאות הן השפה של חישובי חשמל. אנחנו לומדים לקרוא אותן לפני שנדרוש ממך לזכור אותן."
-                  : topic === "שינוי נושא נוסחה"
-                    ? "בתרגילי חשמל נצטרך לעיתים לסדר נוסחה מחדש כדי למצוא את המשתנה הרצוי."
-                    : topic === "חשמל — חוק אוהם"
-                      ? "כאן המתמטיקה נכנסת ישירות למעגל חשמלי: חוק אוהם מחבר בין מתח, זרם והתנגדות."
-                      : topic === "חשמל — הספק"
-                        ? "כאן נשתמש במתמטיקה כדי לחשב כמה הספק מכשיר חשמלי צורך."
-                        : "כל מה שאנחנו לומדים כאן נועד בהמשך לשמש אותנו בחישובי חשמל אמיתיים.";
-  return <div className="electricalBridge"><Zap size={18} /><span><strong>חיבור לחשמל</strong>{text}</span></div>;
 }
 
 type GuidedSolutionStep = { title: string; question: string; options: string[]; correct: string; explanation: string };
@@ -734,13 +683,62 @@ function InteractiveLab({ exercise }: { exercise: Exercise }) {
 }
 
 export default function Home() {
-  const [learning, setLearning] = useState<LearningState>(emptyLearningState);
+  const learning = useLearningProgress();
+  const [exerciseOverride, setExerciseOverride] = useState<Exercise | null>(null);
+  const activeExercise = useMemo(
+    () => exerciseOverride ?? resolveExercise(curriculum, learning),
+    [exerciseOverride, learning],
+  );
+  const setActiveExercise = (nextEx: Exercise) => setExerciseOverride(nextEx);
+
+  function setLearning(next: LearningState | ((previous: LearningState) => LearningState)) {
+    const resolved = typeof next === "function" ? next(learning) : next;
+    writeLearningProgress(resolved);
+  }
+
   const [answer, setAnswer] = useState("");
   const [solutionMethod, setSolutionMethod] = useState("");
-  const [guidedStepIndex, setGuidedStepIndex] = useState(0);
-  const [showGuidedSolution, setShowGuidedSolution] = useState(false);
-  const [guidedFeedback, setGuidedFeedback] = useState<"idle" | "wrong" | "correct" | "complete">("idle");
-  const [showFreeformSolution, setShowFreeformSolution] = useState(false);
+  const [guidedState, setGuidedState] = useState<{
+    exerciseId: string;
+    stepIndex: number;
+    feedback: "idle" | "wrong" | "correct" | "complete";
+    showGuided: boolean;
+    showFreeform: boolean;
+  }>({
+    exerciseId: "",
+    stepIndex: 0,
+    feedback: "idle",
+    showGuided: false,
+    showFreeform: false,
+  });
+
+  const isSameGuided = guidedState.exerciseId === activeExercise.id;
+  const guidedStepIndex = isSameGuided ? guidedState.stepIndex : 0;
+  const guidedFeedback = isSameGuided ? guidedState.feedback : "idle";
+  const showGuidedSolution = isSameGuided ? guidedState.showGuided : false;
+  const showFreeformSolution = isSameGuided ? guidedState.showFreeform : false;
+
+  const setGuidedStepIndex = (val: number | ((prev: number) => number)) =>
+    setGuidedState((prev) => {
+      const base = prev.exerciseId === activeExercise.id ? prev : { exerciseId: activeExercise.id, stepIndex: 0, feedback: "idle" as const, showGuided: false, showFreeform: false };
+      return { ...base, stepIndex: typeof val === "function" ? val(base.stepIndex) : val };
+    });
+  const setGuidedFeedback = (val: "idle" | "wrong" | "correct" | "complete") =>
+    setGuidedState((prev) => {
+      const base = prev.exerciseId === activeExercise.id ? prev : { exerciseId: activeExercise.id, stepIndex: 0, feedback: "idle" as const, showGuided: false, showFreeform: false };
+      return { ...base, feedback: val };
+    });
+  const setShowGuidedSolution = (val: boolean | ((prev: boolean) => boolean)) =>
+    setGuidedState((prev) => {
+      const base = prev.exerciseId === activeExercise.id ? prev : { exerciseId: activeExercise.id, stepIndex: 0, feedback: "idle" as const, showGuided: false, showFreeform: false };
+      return { ...base, showGuided: typeof val === "function" ? val(base.showGuided) : val };
+    });
+  const setShowFreeformSolution = (val: boolean | ((prev: boolean) => boolean)) =>
+    setGuidedState((prev) => {
+      const base = prev.exerciseId === activeExercise.id ? prev : { exerciseId: activeExercise.id, stepIndex: 0, feedback: "idle" as const, showGuided: false, showFreeform: false };
+      return { ...base, showFreeform: typeof val === "function" ? val(base.showFreeform) : val };
+    });
+
   const [solutionInputMode, setSolutionInputMode] = useState<"type" | "handwrite">("type");
   const [showWritingHelpers, setShowWritingHelpers] = useState(false);
   function insertSolutionText(text: string) {
@@ -751,8 +749,6 @@ export default function Home() {
   const [hint, setHint] = useState<1 | 2 | 0>(0);
   const [feedback, setFeedback] = useState<"idle" | "wrong" | "correct">("idle");
   const [stageGateMessage, setStageGateMessage] = useState("");
-  const [ready, setReady] = useState(false);
-  const [activeExercise, setActiveExercise] = useState<Exercise>(firstExercise);
   const [diagnosticOpen, setDiagnosticOpen] = useState(false);
   const [diagnosticIndex, setDiagnosticIndex] = useState(0);
   const [diagnosticAnswer, setDiagnosticAnswer] = useState("");
@@ -781,26 +777,9 @@ export default function Home() {
   const [finalExamFeedback, setFinalExamFeedback] = useState<"idle" | "wrong" | "correct">("idle");
   const [finalExamScore, setFinalExamScore] = useState<number | null>(null);
 
-  useEffect(() => {
-    const restored = loadLearningState(window.localStorage);
-    setLearning(restored);
-    setActiveExercise(resolveExercise(curriculum, restored));
-    setReady(true);
-  }, []);
-
-  useEffect(() => {
-    if (ready) saveLearningState(window.localStorage, learning);
-  }, [learning, ready]);
-
   const exercise = activeExercise;
   const guidedSolutionSteps = useMemo(() => buildGuidedSolutionSteps(exercise), [exercise]);
   const currentGuidedStep = guidedSolutionSteps[guidedStepIndex];
-  useEffect(() => {
-    setGuidedStepIndex(0);
-    setGuidedFeedback("idle");
-    setShowGuidedSolution(false);
-    setShowFreeformSolution(false);
-  }, [exercise.id]);
 
   function chooseGuidedOption(option: string) {
     if (!currentGuidedStep || guidedFeedback === "complete") return;
@@ -817,37 +796,44 @@ export default function Home() {
   }
   const generated = exercise.id.startsWith("generated-") ? exercise : null;
   const completedCount = learning.completed.length;
-  const dueReviews = dueReviewIds(learning);
-  const topError = learning.errors.slice().sort((a, b) => b.count - a.count)[0];
   const progress = Math.min(100, Math.round((completedCount / curriculum.length) * 100));
-  const weakTopic = useMemo(
-    () => topics.map((topic) => ({ topic, mastery: topicMastery(learning.stats[topic]) })).sort((a, b) => a.mastery - b.mastery)[0],
-    [learning.stats],
-  );
   const currentStage = stageForExercise(exercise).number;
-  const currentStageProgress = stageProgress(currentStage, learning, curriculum);
   const sparkyMood = feedback === "correct" ? "celebrate" : feedback === "wrong" ? "think" : "idle";
   const sparkyIcon = feedback === "correct" ? "🔋" : feedback === "wrong" ? "💡" : "⚡";
-  const journeyLabels = ["יסודות", "פעולות", "X ומשוואות", "שברים וחזקות", "אלגברה", "מתמטיקה לחשמל", "תרגול חשמלאי", "100 🎯"];
   const averageMastery = topics.length
     ? Math.round(topics.reduce((sum, topic) => sum + topicMastery(learning.stats[topic]), 0) / topics.length)
     : 0;
 
-  useEffect(() => {
-    if (!ready || diagnosticOpen || checkpointOpen) return;
-    if (shouldRunCheckpoint(learning.completed.length, learning.checkpointsCompleted, learning.errors.reduce((sum, error) => sum + error.count, 0))) {
-      const number = Math.floor(learning.completed.length / 5);
-      setCheckpointQuestions(buildCheckpoint(curriculum, number, learning.completed));
-      setCheckpointIndex(0); setCheckpointAnswer(""); setCheckpointFeedback("idle"); setCheckpointAttempts(0); setCheckpointCorrectCount(0); setCheckpointMessage(""); setCheckpointOpen(true);
-    }
-  }, [ready, diagnosticOpen, checkpointOpen, learning.completed.length, learning.checkpointsCompleted, learning.errors]);
-
   function check() {
     if (!answer.trim() || feedback === "correct") return;
     const correct = isCorrect(answer, exercise);
-    setLearning((previous) => recordAttempt(previous, exercise, correct, hint > 0, correct ? undefined : classifyError(answer, exercise), answer));
-    if (correct) setFeedback("correct");
-    else { setFeedback("wrong"); if (hint === 0) setHint(1); }
+    const updated = recordAttempt(learning, exercise, correct, hint > 0, correct ? undefined : classifyError(answer, exercise), answer);
+    setLearning(updated);
+    if (correct) {
+      setFeedback("correct");
+      if (
+        !diagnosticOpen &&
+        !checkpointOpen &&
+        shouldRunCheckpoint(
+          updated.completed.length,
+          updated.checkpointsCompleted,
+          updated.errors.reduce((sum, error) => sum + error.count, 0),
+        )
+      ) {
+        const number = Math.floor(updated.completed.length / 5);
+        setCheckpointQuestions(buildCheckpoint(curriculum, number, updated.completed));
+        setCheckpointIndex(0);
+        setCheckpointAnswer("");
+        setCheckpointFeedback("idle");
+        setCheckpointAttempts(0);
+        setCheckpointCorrectCount(0);
+        setCheckpointMessage("");
+        setCheckpointOpen(true);
+      }
+    } else {
+      setFeedback("wrong");
+      if (hint === 0) setHint(1);
+    }
   }
 
   function openMasteryForTopic(topic: string) {

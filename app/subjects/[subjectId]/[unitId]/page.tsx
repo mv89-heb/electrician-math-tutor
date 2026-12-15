@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import { getSubjectById, getSubjectUnit, subjectCatalog } from "../../../../lib/subject-catalog";
 import { evaluateLessonAnswer, lessonForUnit } from "../../../../lib/subject-lessons";
@@ -18,13 +18,7 @@ import { CHAPTER_7_TRANSIENTS } from "../../../../components/electrical-theory/c
 import { CHAPTER_8_PF_DROP } from "../../../../components/electrical-theory/chapter8PowerFactorDrop";
 import { CHAPTER_9_ELECTROMAGNETISM } from "../../../../components/electrical-theory/chapter9Electromagnetism";
 import { SubjectVisualCanvas } from "../../../../components/SubjectVisualCanvas";
-import {
-  emptySubjectProgress,
-  parseSubjectProgress,
-  setUnitCompleted,
-  SUBJECT_PROGRESS_STORAGE_KEY,
-  type SubjectProgress,
-} from "../../../../lib/subject-progress";
+import { toggleSubjectUnitCompleted, useSubjectProgressStore } from "../../../../lib/useSystemProgress";
 
 export default function SubjectUnitPage() {
   const params = useParams<{ subjectId: string; unitId: string }>();
@@ -33,36 +27,17 @@ export default function SubjectUnitPage() {
   const subject = getSubjectById(subjectId);
   const unit = getSubjectUnit(subjectId, unitId);
   const lesson = lessonForUnit(subjectId, unitId);
-  const [progress, setProgress] = useState<SubjectProgress>(emptySubjectProgress);
-  const [answer, setAnswer] = useState<number | null>(null);
-  const [checked, setChecked] = useState(false);
+  const progress = useSubjectProgressStore();
+  const [checkState, setCheckState] = useState<{ key: string; answer: number | null; checked: boolean }>({
+    key: "",
+    answer: null,
+    checked: false,
+  });
 
   const progressKey = useMemo(() => `${subjectId}:${unitId}`, [subjectId, unitId]);
   const isCompleted = progress.completedUnitIds.includes(progressKey);
-
-  useEffect(() => {
-    try {
-      setProgress(parseSubjectProgress(window.localStorage.getItem(SUBJECT_PROGRESS_STORAGE_KEY)));
-    } catch {
-      setProgress(emptySubjectProgress);
-    }
-  }, []);
-
-  // A Next.js route transition may reuse this page component for the next unit.
-  // Never carry an answer or a successful checkpoint into a different lesson.
-  useEffect(() => {
-    setAnswer(null);
-    setChecked(false);
-  }, [subjectId, unitId]);
-
-  useEffect(() => {
-    if (progress.updatedAt === 0) return;
-    try {
-      window.localStorage.setItem(SUBJECT_PROGRESS_STORAGE_KEY, JSON.stringify(progress));
-    } catch {
-      // Storage can be unavailable in private browsing; the lesson remains usable for this session.
-    }
-  }, [progress]);
+  const answer = checkState.key === progressKey ? checkState.answer : null;
+  const checked = checkState.key === progressKey ? checkState.checked : false;
 
   if (!subject || !unit || !lesson) {
     return (
@@ -83,7 +58,7 @@ export default function SubjectUnitPage() {
   const correct = answerEvaluation?.correct ?? false;
 
   function toggleComplete() {
-    setProgress((current) => setUnitCompleted(current, progressKey, !isCompleted));
+    toggleSubjectUnitCompleted(progressKey, !isCompleted);
   }
 
   const isWideTutorUnit =
@@ -186,7 +161,7 @@ export default function SubjectUnitPage() {
                 type="button"
                 className={answer === index ? "unitChoice selected" : "unitChoice"}
                 aria-pressed={answer === index}
-                onClick={() => { setAnswer(index); setChecked(false); }}
+                onClick={() => setCheckState({ key: progressKey, answer: index, checked: false })}
               >
                 {["א", "ב", "ג", "ד"][index]}. {choice}
               </button>
@@ -197,7 +172,7 @@ export default function SubjectUnitPage() {
             className="unitComplete"
             style={{ marginTop: 14, opacity: answer === null ? .55 : 1 }}
             disabled={answer === null}
-            onClick={() => setChecked(true)}
+            onClick={() => setCheckState({ key: progressKey, answer, checked: true })}
           >בדיקת התשובה</button>
           {checked && (
             <div className={correct ? "unitFeedback" : "unitFeedback wrong"} role="status">

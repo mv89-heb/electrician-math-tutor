@@ -48,6 +48,42 @@ export const TOTAL_ELECTRICAL_THEORY_QUESTIONS = Object.values(CHAPTER_QUIZ_TOTA
   0,
 );
 
+export type ElectricalTheoryChapterSummaryMeta = {
+  id: ElectricalTheoryChapterId;
+  number: number;
+  title: string;
+  shortTitle: string;
+  totalQuestions: number;
+};
+
+export const ELECTRICAL_THEORY_CHAPTERS: readonly ElectricalTheoryChapterSummaryMeta[] = [
+  { id: "electrostatics", number: 1, title: "מטענים, כוחות ושדות (אלקטרוסטטיקה)", shortTitle: "מטענים ושדות", totalQuestions: CHAPTER_QUIZ_TOTALS.electrostatics },
+  { id: "ohms-law", number: 2, title: "מתח, זרם, התנגדות וחוק אוהם", shortTitle: "חוק אוהם והתנגדות", totalQuestions: CHAPTER_QUIZ_TOTALS["ohms-law"] },
+  { id: "dc-circuits", number: 3, title: "מעגלי זרם ישר (DC) וחוקי קירכהוף", shortTitle: "מעגלי DC וקירכהוף", totalQuestions: CHAPTER_QUIZ_TOTALS["dc-circuits"] },
+  { id: "power-energy", number: 4, title: "הספק, עבודה, אנרגיה ונצילות", shortTitle: "הספק, אנרגיה ונצילות", totalQuestions: CHAPTER_QUIZ_TOTALS["power-energy"] },
+  { id: "ac-circuits", number: 5, title: "זרם חילופין חד-פאזי (AC, עכבה ותהודה)", shortTitle: "AC חד-פאזי ועכבה", totalQuestions: CHAPTER_QUIZ_TOTALS["ac-circuits"] },
+  { id: "three-phase", number: 6, title: "מערכות תלת-פאזיות (כוכב Y / משולש Δ)", shortTitle: "מערכות תלת-פאזיות", totalQuestions: CHAPTER_QUIZ_TOTALS["three-phase"] },
+  { id: "transients", number: 7, title: "קבלים, סלילים ותופעות מעבר (RC / RL)", shortTitle: "תופעות מעבר RC/RL", totalQuestions: CHAPTER_QUIZ_TOTALS.transients },
+  { id: "power-factor-drop", number: 8, title: "שיפור כופל הספק (cos φ) ומפל מתח בקו", shortTitle: "כופל הספק ומפל מתח", totalQuestions: CHAPTER_QUIZ_TOTALS["power-factor-drop"] },
+  { id: "electromagnetism", number: 9, title: "אלקטרומגנטיות, השראה ושנאים אידיאליים", shortTitle: "מגנטיות ושנאים", totalQuestions: CHAPTER_QUIZ_TOTALS.electromagnetism },
+];
+
+export function summarizeChapterProgress(
+  progress: ElectricalTheoryProgress,
+  chapterId: ElectricalTheoryChapterId,
+): { correctCount: number; answeredCount: number; totalQuestions: number; percentage: number } {
+  const entries = Object.values(progress.answersByChapter[chapterId] ?? {});
+  const answeredCount = entries.length;
+  const correctCount = entries.filter((pick) => pick === 0).length;
+  const totalQuestions = CHAPTER_QUIZ_TOTALS[chapterId] ?? 0;
+  return {
+    correctCount,
+    answeredCount,
+    totalQuestions,
+    percentage: totalQuestions === 0 ? 0 : Math.round((correctCount / totalQuestions) * 100),
+  };
+}
+
 export function emptyElectricalTheoryProgress(): ElectricalTheoryProgress {
   return {
     version: 1,

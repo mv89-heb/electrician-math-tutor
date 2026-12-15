@@ -40,16 +40,21 @@ function getServerSnapshot(): ElectricalTheoryProgress {
 
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
+  const onSync = () => {
+    cachedRaw = undefined;
+    listener();
+  };
   const onStorage = (event: StorageEvent) => {
     if (event.key === null || event.key === ELECTRICAL_THEORY_STORAGE_KEY) {
-      cachedRaw = undefined;
-      listener();
+      onSync();
     }
   };
   window.addEventListener("storage", onStorage);
+  window.addEventListener("sparky-system-store-sync", onSync);
   return () => {
     listeners.delete(listener);
     window.removeEventListener("storage", onStorage);
+    window.removeEventListener("sparky-system-store-sync", onSync);
   };
 }
 
