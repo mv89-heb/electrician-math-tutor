@@ -104,7 +104,7 @@ export default function HomePage() {
             <p>{ready ? `${subjectPercent}% מיחידות הלימוד הושלמו` : "טוען נתונים…"}</p>
           </article>
           <article className="homeProgressCard">
-            <div className="homeProgressCardTop"><span className="homeProgressIcon violet"><Zap size={19} /></span><span>תורת החשמל</span></div>
+            <div className="homeProgressCardTop"><span className="homeProgressIcon amber"><Zap size={19} /></span><span>תורת החשמל</span></div>
             <strong>{theorySummary.correctCount}<small> / {theorySummary.totalQuestions}</small></strong>
             <div className="homeProgressTrack"><span style={{ width: `${theorySummary.percentage}%` }} /></div>
             <p>{theorySummary.percentage}% שליטה ב-9 פרקי תורת החשמל</p>
@@ -124,24 +124,24 @@ export default function HomePage() {
           <p>בחר את סביבת הלמידה שמתאימה לך כרגע.</p>
         </div>
         <div className="homeExploreGrid">
+          <Link href="/math" className="homeExploreCard math">
+            <span className="homeExploreIcon"><BookOpen size={24} /></span><span className="homeExploreEyebrow">שלב 1 • בסיס מתמטי</span>
+            <h3>מתמטיקה לחשמלאים</h3><p>חשבון, שברים, משוואות, חזקות, רמזים ומחברת פתרון מונפשת.</p>
+            <span className="homeExploreLink">לכניסה לתרגול <ArrowLeft size={16} /></span>
+          </Link>
           <Link href="/electrical-theory" className="homeExploreCard labs">
-            <span className="homeExploreIcon"><Zap size={24} /></span><span className="homeExploreEyebrow">9 פרקים מונפשים</span>
-            <h3>לומדת תורת החשמל המלאה</h3><p>64 תרגילים פתורים, 17+ מעבדות Canvas, מחולל תרגילים, מולטימטר ומבחן מסכם.</p>
+            <span className="homeExploreIcon"><Zap size={24} /></span><span className="homeExploreEyebrow">שלב 2 • תורת החשמל</span>
+            <h3>לומדת תורת החשמל (9 פרקים)</h3><p>64 תרגילים פתורים, 17+ מעבדות Canvas, מחולל תרגילים, מולטימטר ומבחן מסכם.</p>
             <span className="homeExploreLink">לכניסה ללומדה <ArrowLeft size={16} /></span>
           </Link>
           <Link href="/subjects" className="homeExploreCard subjects">
-            <span className="homeExploreIcon"><Layers3 size={24} /></span><span className="homeExploreEyebrow">תוכנית הלימודים</span>
-            <h3>מקצועות ויחידות לימוד</h3><p>{coreSubjects} מקצועות מרכזיים, {totalUnits} יחידות לימוד ו-{subjectCategories.length} תחומי ידע.</p>
+            <span className="homeExploreIcon"><Layers3 size={24} /></span><span className="homeExploreEyebrow">שלב 3 • כל המקצועות</span>
+            <h3>מקצועות ויחידות לימוד</h3><p>{coreSubjects} מקצועות ליבה, {totalUnits} יחידות מונפשות ו-{subjectCategories.length} תחומי ידע.</p>
             <span className="homeExploreLink">לפתיחת מפת הלימודים <ArrowLeft size={16} /></span>
           </Link>
-          <Link href="/math" className="homeExploreCard math">
-            <span className="homeExploreIcon"><BookOpen size={24} /></span><span className="homeExploreEyebrow">תרגול אישי</span>
-            <h3>מתמטיקה לחשמלאים</h3><p>הסברים קצרים, תרגול הדרגתי, רמזים ומחברת פתרון.</p>
-            <span className="homeExploreLink">לכניסה לתרגול <ArrowLeft size={16} /></span>
-          </Link>
           <Link href="/labs" className="homeExploreCard labs">
-            <span className="homeExploreIcon"><CircuitBoard size={24} /></span><span className="homeExploreEyebrow">לומדים דרך התנסות</span>
-            <h3>מעבדות וסימולטורים</h3><p>חוק אוהם, מעגלי זרם ישר וסימולציות אינטראקטיביות.</p>
+            <span className="homeExploreIcon"><CircuitBoard size={24} /></span><span className="homeExploreEyebrow">שלב 4 • התנסות מעשית</span>
+            <h3>מעבדות וסימולטורים</h3><p>כל המעבדות המונפשות, איתור תקלות, פיקוד ומעגלי PLC במקום אחד.</p>
             <span className="homeExploreLink">לפתיחת המעבדות <ArrowLeft size={16} /></span>
           </Link>
         </div>

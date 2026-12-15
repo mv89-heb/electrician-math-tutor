@@ -9,6 +9,7 @@ import { SubjectsConstellationCanvas } from "../../components/SystemMotionCanvas
 export default function SubjectsPage() {
   const [activeCategory, setActiveCategory] = useState("all");
   const [selectedSubjectId, setSelectedSubjectId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
   const [completedUnitIds, setCompletedUnitIds] = useState<string[]>([]);
 
   useEffect(() => {
@@ -26,41 +27,68 @@ export default function SubjectsPage() {
       setSelectedSubjectId(null);
     }
   }, []);
-  const subjects = useMemo(
-    () => activeCategory === "all"
-      ? subjectCatalog
-      : getSubjectsByCategory(activeCategory),
-    [activeCategory],
-  );
+
+  const subjects = useMemo(() => {
+    const base = activeCategory === "all" ? subjectCatalog : getSubjectsByCategory(activeCategory);
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return base;
+    return base.filter(
+      (subject) =>
+        subject.title.toLowerCase().includes(q) ||
+        subject.description.toLowerCase().includes(q) ||
+        subject.units.some(
+          (unit) =>
+            unit.title.toLowerCase().includes(q) ||
+            unit.description.toLowerCase().includes(q),
+        ),
+    );
+  }, [activeCategory, searchQuery]);
+
   const visibleSubjects = selectedSubjectId
     ? subjects.filter((subject) => subject.id === selectedSubjectId)
     : subjects;
+
+  const coreCount = subjectCatalog.filter((subject) => subject.status === "core").length;
+  const totalUnitCount = subjectCatalog.reduce((sum, subject) => sum + subject.units.length, 0);
 
   return (
     <main dir="rtl" className="subjectsPage">
       <style>{`
         .subjectsPage{min-height:100vh;background:var(--bg);color:var(--ink);padding:28px 20px 64px;font-family:inherit}
         .subjectsWrap{max-width:1120px;margin:0 auto}
-        .subjectsHero{background:linear-gradient(120deg,#122b4d,#1d527b);color:#fff;border-radius:24px;padding:30px;margin-bottom:24px;box-shadow:0 14px 34px #122b4d1c}
+        .subjectsHero{background:linear-gradient(120deg,#122b4d,#1d527b);color:#fff;border-radius:24px;padding:30px;margin-bottom:20px;box-shadow:0 14px 34px #122b4d1c}
         .subjectsEyebrow{font-size:13px;color:#b9d8f4;font-weight:700;margin-bottom:10px}
         .subjectsHero h1{font-size:clamp(26px,4vw,38px);margin:0 0 12px;line-height:1.2}
         .subjectsHero p{max-width:760px;line-height:1.75;color:#e0edf8;margin:0}
-        .subjectsNotice{background:#fff8e8;border:1px solid #f1d89a;border-radius:14px;padding:13px 16px;color:#76531b;line-height:1.65;margin-bottom:22px;font-size:14px}
+        .subjectsNotice{background:#fff8e8;border:1px solid #f1d89a;border-radius:14px;padding:13px 16px;color:#76531b;line-height:1.65;margin-bottom:18px;font-size:14px}
+        .subjectsToolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+        .subjectsSearch{flex:1 1 260px;padding:10px 14px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;font:inherit;font-size:14px;color:var(--ink)}
         .subjectsFilters{display:flex;gap:8px;overflow:auto;padding:2px 0 14px;margin-bottom:8px}
         .subjectsFilter{white-space:nowrap;border:1px solid #d8e1ed;background:#fff;border-radius:999px;padding:9px 14px;color:#42536a;font:inherit;font-size:13px;cursor:pointer}
         .subjectsFilter.active{background:#183b63;color:white;border-color:#183b63}
-        .subjectsGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}.subjectChoose{border:0;border-radius:10px;background:#eaf2fb;color:#1d5a9b;padding:9px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}.subjectChoose:hover{background:#dceafa}.subjectSelectionBar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 0 16px}.subjectSelectionBar h2{font-size:19px;margin:0;color:#1a2c44}.subjectSelectionBar p{font-size:13px;color:var(--muted);margin:5px 0 0}.subjectBackButton{border:1px solid #d8e1ed;background:#fff;color:#1d5a9b;border-radius:10px;padding:9px 13px;font:inherit;font-weight:700;cursor:pointer}
+        .subjectsGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+        .subjectChoose{border:0;border-radius:10px;background:#eaf2fb;color:#1d5a9b;padding:9px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
+        .subjectChoose:hover{background:#dceafa}
+        .subjectHubLink{display:inline-flex;align-items:center;gap:6px;margin-right:8px;border-radius:10px;background:#0284c7;color:#fff;padding:9px 12px;font-size:13px;font-weight:800;text-decoration:none}
+        .subjectHubLink:hover{background:#0369a1}
+        .subjectSelectionBar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 0 16px}
+        .subjectSelectionBar h2{font-size:19px;margin:0;color:#1a2c44}
+        .subjectSelectionBar p{font-size:13px;color:var(--muted);margin:5px 0 0}
+        .subjectBackButton{border:1px solid #d8e1ed;background:#fff;color:#1d5a9b;border-radius:10px;padding:9px 13px;font:inherit;font-weight:700;cursor:pointer}
         .subjectCard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:19px;box-shadow:0 5px 18px #1c35500a}
         .subjectCardHead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
         .subjectCard h2{font-size:19px;margin:0 0 7px;color:#1a2c44}
-        .subjectProgress{font-size:12px;color:#356348;background:#edf7f0;border-radius:8px;padding:7px 9px;margin:0 0 13px;display:inline-block}.subjectCard p{font-size:14px;line-height:1.65;color:var(--muted);margin:0 0 14px}
+        .subjectProgress{font-size:12px;color:#356348;background:#edf7f0;border-radius:8px;padding:7px 9px;margin:10px 0 13px;display:inline-block}
+        .subjectCard p{font-size:14px;line-height:1.65;color:var(--muted);margin:0 0 14px}
         .subjectStatus{font-size:11px;border-radius:999px;padding:5px 9px;background:#eaf2fb;color:#28547e;white-space:nowrap}
         .subjectStatus.extra{background:#f3efff;color:#6545a0}
         .subjectUnits{border-top:1px solid #edf1f6;padding-top:12px}
         .subjectUnits h3{font-size:12px;color:#66758a;margin:0 0 9px}
         .subjectUnits ul{padding:0 18px 0 0;margin:0}
         .subjectUnits li{margin:0 0 9px;color:#263a53;font-size:13px;line-height:1.55}
-        .subjectUnits li span{display:block;color:#7a8798;font-size:12px}.subjectUnits li a{color:#1d5a9b;font-weight:700;text-decoration:none}.subjectUnits li a:hover{text-decoration:underline}
+        .subjectUnits li span{display:block;color:#7a8798;font-size:12px}
+        .subjectUnits li a{color:#1d5a9b;font-weight:700;text-decoration:none}
+        .subjectUnits li a:hover{text-decoration:underline}
         .subjectMath{margin-top:12px;display:flex;flex-wrap:wrap;gap:5px}
         .subjectMath span{font-size:11px;background:#f1f5f9;color:#53677f;border-radius:6px;padding:4px 7px}
         .subjectsFooter{margin-top:28px;text-align:center;color:var(--muted);font-size:13px;line-height:1.7}
@@ -68,15 +96,38 @@ export default function SubjectsPage() {
       `}</style>
       <div className="subjectsWrap">
         <section className="subjectsHero">
-          <div className="subjectsEyebrow">מפת הלימודים שלך</div>
+          <div className="subjectsEyebrow">מפת הלימודים המסודרת שלך • {coreCount} מקצועות ליבה • {totalUnitCount} יחידות</div>
           <h1>לומדים חשמל. מבינים איך הכול מתחבר.</h1>
-          <p>כל מקצוע בנוי מיחידות לימוד ונושאים. המתמטיקה משולבת בתוך החשמל, המדידות, המכונות והתכנון — כדי להבין לא רק איך מחשבים, אלא למה החישוב חשוב בעבודה המקצועית.</p>
+          <p>כל מקצוע בנוי מיחידות לימוד מונפשות עם הסבר, דוגמה, הנפשת HTML5 Canvas אינטראקטיבית ובדיקת הבנה — כשהמתמטיקה ותורת החשמל מחברות את הכול יחד.</p>
         </section>
 
         <SubjectsConstellationCanvas activeCategory={activeCategory} />
 
         <div className="subjectsNotice">
-          מפת הלימודים היא בסיס תוכן לימודי שנבנה לפי תחומי הלימוד שסופקו ולפי המידע הפומבי של אורט. יש לאמת את היקף הנושאים, התקנים ודרישות ההסמכה מול הסילבוס הרשמי והעדכני. תרגול מעשי יבוצע רק בסביבה לימודית בטוחה ובהשגחת מדריך מוסמך.
+          מפת הלימודים בנויה לפי תחומי ההכשרה לחשמלאי מוסמך. יש לאמת דרישות הסמכה ותקנים מול הסילבוס העדכני. כל תרגול מעשי יתבצע בסביבה מנותקת, מוגנת ובהשגחת מדריך מוסמך בלבד.
+        </div>
+
+        <div className="subjectsToolbar">
+          <input
+            type="search"
+            className="subjectsSearch"
+            value={searchQuery}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setSelectedSubjectId(null);
+            }}
+            placeholder="🔍 חפש מקצוע או יחידת לימוד (למשל: שנאים, הארקה, PLC, חוק אוהם, תלת־פאזי)..."
+            aria-label="חיפוש מקצועות ויחידות לימוד"
+          />
+          {selectedSubjectId && (
+            <button
+              type="button"
+              className="subjectBackButton"
+              onClick={() => setSelectedSubjectId(null)}
+            >
+              → חזרה לכל המקצועות
+            </button>
+          )}
         </div>
 
         <nav className="subjectsFilters" aria-label="סינון מקצועות">
@@ -86,7 +137,13 @@ export default function SubjectsPage() {
           ))}
         </nav>
 
-        <div className="subjectSelectionBar"><div><h2>{selectedSubjectId ? "המקצוע שנבחר ללמידה" : "באיזה מקצוע תרצה ללמוד?"}</h2><p>{selectedSubjectId ? "כאן מופיעות יחידות הלימוד של המקצוע שבחרת." : "בחר מקצוע אחד כדי להציג את יחידות הלימוד שלו ולהתחיל ללמוד."}</p></div></div>
+        <div className="subjectSelectionBar">
+          <div>
+            <h2>{selectedSubjectId ? "המקצוע שנבחר ללמידה" : "באיזה מקצוע תרצה ללמוד?"}</h2>
+            <p>{selectedSubjectId ? "כאן מופיעות יחידות הלימוד של המקצוע שבחרת." : "בחר מקצוע כדי לפתוח את יחידות הלימוד שלו, או סנן לפי תחום/חיפוש."}</p>
+          </div>
+        </div>
+
         <section className="subjectsGrid" aria-live="polite">
           {visibleSubjects.map((subject) => (
             <article className="subjectCard" key={subject.id}>
@@ -95,17 +152,31 @@ export default function SubjectsPage() {
                 <span className={subject.status === "core" ? "subjectStatus" : "subjectStatus extra"}>{subject.status === "core" ? "מקצוע ליבה" : "הרחבה"}</span>
               </div>
               <p>{subject.description}</p>
-              <button type="button" className="subjectChoose" aria-expanded={selectedSubjectId === subject.id} aria-controls={`subject-units-${subject.id}`} onClick={() => setSelectedSubjectId(selectedSubjectId === subject.id ? null : subject.id)}>{selectedSubjectId === subject.id ? "הסתרת יחידות ↑" : "בחירת המקצוע ולצפייה ביחידות ←"}</button>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
+                <button type="button" className="subjectChoose" aria-expanded={selectedSubjectId === subject.id} aria-controls={`subject-units-${subject.id}`} onClick={() => setSelectedSubjectId(selectedSubjectId === subject.id ? null : subject.id)}>
+                  {selectedSubjectId === subject.id ? "הסתרת יחידות ↑" : "בחירת המקצוע ולצפייה ביחידות ←"}
+                </button>
+                {subject.id === "electrical-theory" && (
+                  <Link href="/electrical-theory" className="subjectHubLink">
+                    ⚡ לומדת 9 הפרקים המלאה ←
+                  </Link>
+                )}
+              </div>
               <div className="subjectProgress">{subject.units.filter((unit) => completedUnitIds.includes(`${subject.id}:${unit.id}`)).length} מתוך {subject.units.length} יחידות הושלמו</div>
               <div className="subjectUnits" id={`subject-units-${subject.id}`} hidden={selectedSubjectId !== subject.id}>
-                {selectedSubjectId === subject.id && <>
-                  <h3>{subject.units.length} יחידות לימוד · פתיחת שיעור בלחיצה</h3>
-                  <ul>
-                    {subject.units.map((unit) => (
-                      <li key={unit.id}><Link href={`/subjects/${subject.id}/${unit.id}`}>{unit.title} ←</Link><span>{unit.description}</span></li>
-                    ))}
-                  </ul>
-                </>}
+                {selectedSubjectId === subject.id && (
+                  <>
+                    <h3>{subject.units.length} יחידות לימוד · פתיחת שיעור בלחיצה</h3>
+                    <ul>
+                      {subject.units.map((unit) => (
+                        <li key={unit.id}>
+                          <Link href={`/subjects/${subject.id}/${unit.id}`}>{unit.title} ←</Link>
+                          <span>{unit.description}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
               </div>
               {selectedSubjectId === subject.id && subject.units.some((unit) => unit.mathConnections.length > 0) && (
                 <div className="subjectMath" aria-label="קשרי מתמטיקה">
@@ -117,9 +188,9 @@ export default function SubjectsPage() {
         </section>
 
         <footer className="subjectsFooter">
-          {subjectCatalog.filter((subject) => subject.status === "core").length} מקצועות ליבה · {subjectCatalog.reduce((sum, subject) => sum + subject.units.length, 0)} יחידות לימוד במפת התוכן
+          {coreCount} מקצועות ליבה · {totalUnitCount} יחידות לימוד מונפשות במפת התוכן
           <br />
-          כל 54 היחידות כוללות שיעור ייעודי עם הסבר, דוגמה ובדיקת הבנה. מעבדות אינטראקטיביות זמינות כרגע לחוק אוהם ולמעגלי זרם ישר; מעבדות נוספות והרחבה למספר שיעורים בכל יחידה יתווספו בהמשך.
+          כל 54 היחידות כוללות שיעור ייעודי, המחשת HTML5 Canvas מונפשת ובדיקת הבנה — כולל 9 פרקים מלאים בתורת החשמל, מחולל תרגילים, מולטימטר וירטואלי וסימולטור PLC.
         </footer>
       </div>
     </main>

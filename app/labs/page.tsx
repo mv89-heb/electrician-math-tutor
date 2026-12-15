@@ -1,83 +1,153 @@
 import Link from "next/link";
-import { ArrowLeft, Activity, Atom, CircuitBoard, Cpu, Flame, Radio, RotateCw, Zap } from "lucide-react";
+import {
+  Activity,
+  ArrowLeft,
+  Atom,
+  CircuitBoard,
+  Cpu,
+  Flame,
+  Gauge,
+  Radio,
+  RotateCw,
+  ShieldCheck,
+  Sliders,
+  Timer,
+  Wrench,
+  Zap,
+} from "lucide-react";
 import { LabsShowcaseCanvas } from "../../components/SystemMotionCanvases";
 
-const labs = [
+const electricalTheoryLabs = [
   {
     href: "/electrical-theory",
     icon: Zap,
     title: "מרכז לומדת תורת החשמל המלאה (פרקים 1–9)",
-    description: "כל 9 פרקי תורת החשמל במקום אחד: 64 תרגילים פתורים, 17+ מעבדות Canvas, מחולל תרגילים, מולטימטר ומבחן מסכם.",
-    tag: "מסלול מלא • תורת החשמל",
+    description: "נקודת הכניסה הראשית לכל 9 פרקי תורת החשמל: 64 תרגילים פתורים, 17+ מעבדות Canvas ומד שליטה כולל.",
+    tag: "מסלול מלא • פרקים 1–9",
+  },
+  {
+    href: "/electrical-theory?chapter=electrostatics",
+    icon: Atom,
+    title: "פרק 1: מטענים, כוחות ושדות חשמליים",
+    description: "תרגילים 1-1 עד 1-10, בונה אטום ויון, חוק קולון ואיור 1-9 מונפש.",
+    tag: "שלב א׳ • פרק 1",
+  },
+  {
+    href: "/electrical-theory?chapter=ohms-law",
+    icon: Zap,
+    title: "פרק 2: מתח, זרם, התנגדות וחוק אוהם",
+    description: "תרגילים 2-1 עד 2-8, סימולטור זרימת זרם ובונה התנגדות מוליך (R = ρ·L/A).",
+    tag: "שלב א׳ • פרק 2",
+  },
+  {
+    href: "/electrical-theory?chapter=dc-circuits",
+    icon: CircuitBoard,
+    title: "פרק 3: מעגלי זרם ישר וחוקי קירכהוף",
+    description: "תרגילים 3-1 עד 3-8, מעגלים טורי/מקבילי/מעורב, KCL/KVL ומקור מתח מעשי.",
+    tag: "שלב א׳ • פרק 3",
+  },
+  {
+    href: "/electrical-theory?chapter=power-energy",
+    icon: Flame,
+    title: "פרק 4: הספק, אנרגיה, חום ונצילות",
+    description: "תרגילים 4-1 עד 4-6, התחממות כבל תרמית (חוק ג׳אול) ודיאגרמת סנקי לנצילות ועלות kWh.",
+    tag: "שלב ב׳ • פרק 4",
+  },
+  {
+    href: "/electrical-theory?chapter=ac-circuits",
+    icon: Radio,
+    title: "פרק 5: זרם חילופין (AC), RLC ועכבה",
+    description: "תרגילים 5-1 עד 5-8, אוסצילוסקופ חי ופאזור מסתובב, משולש עכבות ותדר תהודה.",
+    tag: "שלב ב׳ • פרק 5",
+  },
+  {
+    href: "/electrical-theory?chapter=three-phase",
+    icon: RotateCw,
+    title: "פרק 6: מערכות תלת־פאזיות (כוכב / משולש)",
+    description: "תרגילים 6-1 עד 6-6, סימולטור 3 גלי 120° והשוואה חיה בין חיבור כוכב (Y) למשולש (Δ).",
+    tag: "שלב ב׳ • פרק 6",
   },
   {
     href: "/electrical-theory?chapter=transients",
     icon: Activity,
     title: "פרק 7: תופעות מעבר RC / RL וקבוע זמן τ",
-    description: "תרגילים 7-1 עד 7-6, גרף טעינה/פריקה אקספוננציאלי חי ב-Canvas ומעבדת אגירת אנרגיה.",
-    tag: "תורת החשמל • פרק 7",
+    description: "תרגילים 7-1 עד 7-6, גרף טעינה/פריקה אקספוננציאלי חי ב-Canvas ואגירת אנרגיה.",
+    tag: "שלב ג׳ • פרק 7",
   },
   {
     href: "/electrical-theory?chapter=power-factor-drop",
-    icon: Flame,
+    icon: Gauge,
     title: "פרק 8: שיפור cos φ, מפל מתח ותבנין",
-    description: "תרגילים 8-1 עד 8-6, מעבדת קבלים לשיפור גורם הספק ובודק עמידה בתקן מפל מתח (3%/5%).",
-    tag: "תורת החשמל • פרק 8",
+    description: "תרגילים 8-1 עד 8-6, קבלים לשיפור גורם הספק ובודק עמידה בתקן מפל מתח (3%/5%).",
+    tag: "שלב ג׳ • פרק 8",
   },
   {
     href: "/electrical-theory?chapter=electromagnetism",
     icon: RotateCw,
     title: "פרק 9: אלקטרומגנטיות, פאראדיי ושנאי אידיאלי",
     description: "תרגילים 9-1 עד 9-6, סימולטור שנאי חי עם שטף מגנטי בליבה ומעבדת כוח לורנץ.",
-    tag: "תורת החשמל • פרק 9",
+    tag: "שלב ג׳ • פרק 9",
+  },
+];
+
+const smartToolsLabs = [
+  {
+    href: "/electrical-theory?mode=dynamic",
+    icon: Sliders,
+    title: "מחולל תרגילים אינסופי + אבחון טעויות",
+    description: "הגרלת תרגילים חדשים עם הזנת תשובה חופשית, בחירת יחידות ואבחון מדויק של טעויות נפוצות.",
+    tag: "תרגול חכם",
   },
   {
-    href: "/subjects/physics/matter-charge",
-    icon: Atom,
-    title: "פרק 1: מטענים, כוחות ושדות חשמליים",
-    description: "דף נוסחאות וקבועים מונפש, תרגילים 1-1 עד 1-10, בונה אטום ויון, חוק קולון ואיור 1-9.",
-    tag: "תורת החשמל • פרק 1",
+    href: "/electrical-theory?mode=multimeter",
+    icon: Wrench,
+    title: "מולטימטר וירטואלי ואיתור תקלות",
+    description: "מדידת מתח, זרם והתנגדות (עם התרעת בטיחות) ואבחון תקלות נתק, קצר ומגע רופף.",
+    tag: "איתור תקלות",
   },
   {
-    href: "/subjects/electrical-theory/electrical-quantities",
-    icon: Zap,
-    title: "פרק 2: מתח, זרם, התנגדות וחוק אוהם",
-    description: "תרגילים 2-1 עד 2-8, סימולטור זרימת אלקטרונים וחוק אוהם, ובונה התנגדות כבל (R = ρ·L/A).",
-    tag: "תורת החשמל • פרק 2",
+    href: "/electrical-theory?mode=exam",
+    icon: Timer,
+    title: "מבחן מסכם משולב עם טיימר",
+    description: "בדיקת מוכנות של 10 דקות על כל 9 פרקי תורת החשמל עם ציון מיידי.",
+    tag: "בדיקת מוכנות",
+  },
+];
+
+const professionalLabs = [
+  {
+    href: "/subjects/industrial-electronics/power-conversion",
+    icon: Activity,
+    title: "גשר מיישר AC→DC וקבל סינון",
+    description: "הדמיית יישור גל מלא והשוואה בין DC פועם ל-DC מסונן בזמן אמת.",
+    tag: "אלקטרוניקה תעשייתית",
   },
   {
-    href: "/subjects/electrical-theory/dc-circuits",
-    icon: CircuitBoard,
-    title: "פרק 3: מעגלי זרם ישר וחוקי קירכהוף",
-    description: "תרגילים 3-1 עד 3-8, סימולטור מעגלים טורי/מקבילי/מעורב וסימולטור KVL ומקור מעשי.",
-    tag: "תורת החשמל • פרק 3",
-  },
-  {
-    href: "/subjects/electrical-theory/power-energy",
-    icon: Flame,
-    title: "פרק 4: הספק, אנרגיה, חום ונצילות",
-    description: "תרגילים 4-1 עד 4-6, סימולטור התחממות כבל (חוק ג׳אול) ודיאגרמת סנקי לנצילות ועלות kWh.",
-    tag: "תורת החשמל • פרק 4",
-  },
-  {
-    href: "/subjects/electrical-theory/ac-circuits",
-    icon: Radio,
-    title: "פרק 5: זרם חילופין (AC), RLC ועכבה",
-    description: "תרגילים 5-1 עד 5-8, אוסצילוסקופ חי ופאזור מסתובב, משולש עכבות ותדר תהודה.",
-    tag: "תורת החשמל • פרק 5",
-  },
-  {
-    href: "/subjects/electrical-theory/three-phase",
+    href: "/subjects/electrical-machines/motors",
     icon: RotateCw,
-    title: "פרק 6: מערכות תלת־פאזיות (כוכב / משולש)",
-    description: "תרגילים 6-1 עד 6-6, סימולטור 3 גלי 120° והשוואה חיה בין חיבור כוכב (Y) למשולש (Δ).",
-    tag: "תורת החשמל • פרק 6",
+    title: "מנוע השראה תלת־פאזי ושדה מסתובב",
+    description: "שדה מגנטי מסתובב בסטטור, רוטור כלוב סנאי והיפוך כיוון סיבוב בהחלפת 2 פאזות.",
+    tag: "מכונות חשמל",
+  },
+  {
+    href: "/subjects/electrical-installations/earthing-protection",
+    icon: ShieldCheck,
+    title: "לוח חשמל, הארקה ובדיקת ממסר פחת (30mA)",
+    description: "הדמיית זליגה לאדמה וניתוק מיידי של ממסר הפחת להגנה בפני חשמול.",
+    tag: "מתקני חשמל",
+  },
+  {
+    href: "/subjects/control-switching/control-circuits",
+    icon: Sliders,
+    title: "מעגל פיקוד הפעלה/עצירה עם החזקה עצמית (KM1)",
+    description: "הפעלה ועצירה אינטראקטיבית של מגען ומגע עזר להחזקה עצמית.",
+    tag: "מיתוג, פיקוד ובקרה",
   },
   {
     href: "/subjects/plc/plc-simulation",
     icon: Cpu,
-    title: "למידה ותרגול PLC",
-    description: "בחר כניסות דיגיטליות, בנה תנאי AND/OR/NOT וצפה בזמן אמת בתהליך הלוגיקה ובשתי יציאות וירטואליות.",
+    title: "סימולטור PLC דיגיטלי ומחזור סריקה",
+    description: "כניסות דיגיטליות, לוגיקת AND/OR/NOT, צפייה בזמן אמת במחזור הסריקה וביציאות.",
     tag: "בקרים מתוכנתים",
   },
 ];
@@ -88,20 +158,64 @@ export default function LabsPage() {
       <header className="labsHeader">
         <span><Activity size={15} /> למידה מעשית</span>
         <h1>מעבדות וסימולציות</h1>
-        <p>לומדים דרך התנסות, הנפשות HTML5 Canvas, בדיקת תרחישים והבנת התוצאות — בסביבה לימודית בטוחה.</p>
+        <p>כל הסימולטורים והמעבדות המונפשות של המערכת — מאורגנים לפי סדר הלימוד: תורת החשמל (1–9), כלי תרגול חכמים ומעבדות מקצועיות.</p>
       </header>
       <LabsShowcaseCanvas />
-      <section className="labsGrid">
-        {labs.map(({ href, icon: Icon, title, description, tag }) => (
-          <Link className="labsCard" href={href} key={href}>
-            <div className="labsCardIcon"><Icon size={25} /></div>
-            <span className="labsTag">{tag}</span>
-            <h2>{title}</h2>
-            <p>{description}</p>
-            <span className="labsAction">כניסה ללומדה <ArrowLeft size={17} /></span>
-          </Link>
-        ))}
+
+      <section className="labsSection" aria-labelledby="labs-theory-title">
+        <div className="labsSectionHead">
+          <h2 id="labs-theory-title">1. לומדת תורת החשמל (פרקים 1 עד 9 לפי הסדר)</h2>
+          <span>10 מסלולים • 64 תרגילים • 17+ מעבדות Canvas</span>
+        </div>
+        <div className="labsGrid">
+          {electricalTheoryLabs.map(({ href, icon: Icon, title, description, tag }) => (
+            <Link className="labsCard" href={href} key={href}>
+              <div className="labsCardIcon"><Icon size={25} /></div>
+              <span className="labsTag">{tag}</span>
+              <h3>{title}</h3>
+              <p>{description}</p>
+              <span className="labsAction">כניסה לפרק <ArrowLeft size={17} /></span>
+            </Link>
+          ))}
+        </div>
       </section>
+
+      <section className="labsSection" aria-labelledby="labs-tools-title">
+        <div className="labsSectionHead">
+          <h2 id="labs-tools-title">2. כלי תרגול חכמים, איתור תקלות ומבחן</h2>
+          <span>3 כלי תרגול אינטראקטיביים</span>
+        </div>
+        <div className="labsGrid">
+          {smartToolsLabs.map(({ href, icon: Icon, title, description, tag }) => (
+            <Link className="labsCard" href={href} key={href}>
+              <div className="labsCardIcon"><Icon size={25} /></div>
+              <span className="labsTag">{tag}</span>
+              <h3>{title}</h3>
+              <p>{description}</p>
+              <span className="labsAction">פתיחת הכלי <ArrowLeft size={17} /></span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="labsSection" aria-labelledby="labs-pro-title">
+        <div className="labsSectionHead">
+          <h2 id="labs-pro-title">3. מעבדות מקצועיות משאר מקצועות הקורס</h2>
+          <span>אלקטרוניקה • מכונות • מתקנים • פיקוד • PLC</span>
+        </div>
+        <div className="labsGrid">
+          {professionalLabs.map(({ href, icon: Icon, title, description, tag }) => (
+            <Link className="labsCard" href={href} key={href}>
+              <div className="labsCardIcon"><Icon size={25} /></div>
+              <span className="labsTag">{tag}</span>
+              <h3>{title}</h3>
+              <p>{description}</p>
+              <span className="labsAction">כניסה למעבדה <ArrowLeft size={17} /></span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       <p className="labsSafety">הסימולציות מיועדות ללמידה בלבד. אין לבצע עבודה או מדידות במתקן חשמלי חי במסגרת התרגול.</p>
     </main>
   );

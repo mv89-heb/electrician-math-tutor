@@ -1075,7 +1075,7 @@ body{background:#f5f7fb}
 @media(max-width:760px){
   .appSidebar{display:none}
   #main-content{margin-right:0;min-height:100vh;padding-bottom:78px}
-  .appUnifiedMobileNav{position:fixed;z-index:130;inset:auto 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:8px 7px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #e5eaf2;box-shadow:0 -8px 28px rgba(24,43,72,.08);backdrop-filter:blur(16px)}
+  .appUnifiedMobileNav{position:fixed;z-index:130;inset:auto 0 0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:8px 5px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #e5eaf2;box-shadow:0 -8px 28px rgba(24,43,72,.08);backdrop-filter:blur(16px)}
   .appNavItem.mobile{min-height:53px;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:4px 2px;border:0;border-radius:11px;text-align:center}
   .appNavItem.mobile.active{background:#edf4ff}
   .appNavItem.mobile.active::before{inset:0 25% auto;width:auto;height:2px}
@@ -1126,7 +1126,8 @@ body{background:#f5f7fb}
 .homeSectionHeading h2{margin:4px 0 0;color:#1c3454;font-size:21px;font-weight:950;letter-spacing:-.4px}
 .homeSectionHeading>p{margin:0;color:#8491a4;font-size:11px}
 .homeSectionHeading>a{display:inline-flex;align-items:center;gap:6px;color:#2861c8;text-decoration:none;font-size:11px;font-weight:900}
-.homeProgressGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.homeProgressGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.homeProgressIcon.amber{background:#fef3c7;color:#d97706}
 .homeProgressCard{min-width:0;padding:17px 18px;border:1px solid #e4eaf2;border-radius:17px;background:#fff;box-shadow:0 5px 20px rgba(26,51,82,.025)}
 .homeProgressCardTop{display:flex;align-items:center;gap:9px;color:#728198;font-size:11px;font-weight:800}
 .homeProgressIcon{width:34px;height:34px;display:grid;place-items:center;border-radius:11px}
@@ -1138,7 +1139,8 @@ body{background:#f5f7fb}
 .homeProgressCard:nth-child(2) .homeProgressTrack span{background:linear-gradient(90deg,#28956a,#7bc9a5)}
 .homeProgressCard:nth-child(3) .homeProgressTrack span{background:linear-gradient(90deg,#7656c8,#b39be9)}
 .homeProgressCard>p{margin:8px 0 0;color:#8995a7;font-size:10px}
-.homeExploreGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.homeExploreGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+@media(max-width:1080px){.homeProgressGrid,.homeExploreGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .homeExploreCard{position:relative;display:flex;min-height:224px;flex-direction:column;align-items:flex-start;padding:19px;border:1px solid #e3eaf3;border-radius:18px;background:#fff;color:inherit;text-decoration:none;overflow:hidden;transition:transform .18s,box-shadow .18s,border-color .18s}
 .homeExploreCard:hover{transform:translateY(-3px);box-shadow:0 15px 32px rgba(28,61,101,.09);border-color:#cbdcf4}
 .homeExploreCard:after{content:"";position:absolute;left:-35px;top:-42px;width:120px;height:120px;border-radius:50%;background:var(--card-glow);opacity:.55}
@@ -1196,6 +1198,11 @@ body{background:#f5f7fb}
 .appSidebarSpark{display:inline-block;animation:sparkyFloat 2.8s ease-in-out infinite}
 .appNavItem{transition:transform .16s ease,background-color .18s ease,color .18s ease}
 .appNavItem:hover{transform:translateX(-3px)}
+
+.labsSection{margin-bottom:30px}
+.labsSectionHead{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 0 14px;padding-bottom:10px;border-bottom:2px solid #e2e8f0}
+.labsSectionHead h2{margin:0;font-size:20px;color:#0f172a}
+.labsSectionHead span{font-size:13px;color:#64748b;font-weight:700}
 
 /* Accessibility: consistent keyboard focus and respect reduced-motion preferences. */
 :where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #2563eb;outline-offset:3px}

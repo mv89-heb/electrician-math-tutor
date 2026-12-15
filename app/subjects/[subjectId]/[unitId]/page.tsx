@@ -14,6 +14,8 @@ import { CHAPTER_3_DC_CIRCUITS } from "../../../../components/electrical-theory/
 import { CHAPTER_4_POWER_ENERGY } from "../../../../components/electrical-theory/chapter4PowerEnergy";
 import { CHAPTER_5_AC_CIRCUITS } from "../../../../components/electrical-theory/chapter5AcCircuits";
 import { CHAPTER_6_THREE_PHASE } from "../../../../components/electrical-theory/chapter6ThreePhase";
+import { CHAPTER_7_TRANSIENTS } from "../../../../components/electrical-theory/chapter7Transients";
+import { CHAPTER_8_PF_DROP } from "../../../../components/electrical-theory/chapter8PowerFactorDrop";
 import { CHAPTER_9_ELECTROMAGNETISM } from "../../../../components/electrical-theory/chapter9Electromagnetism";
 import { SubjectVisualCanvas } from "../../../../components/SubjectVisualCanvas";
 import {
@@ -63,18 +65,9 @@ export default function SubjectUnitPage() {
   }, [progress]);
 
   if (!subject || !unit || !lesson) {
-    const isWideTutorUnit =
-    (subjectId === "physics" && unitId === "matter-charge") ||
-    (subjectId === "electrical-machines" && unitId === "transformers") ||
-    (subjectId === "electrical-theory" &&
-      ["electrical-quantities", "dc-circuits", "power-energy", "ac-circuits", "three-phase"].includes(unitId));
-
-  const hasDedicatedFullTutor =
-    isWideTutorUnit;
-
-  return (
+    return (
       <main dir="rtl" className="unitPage">
-        <div className={isWideTutorUnit ? "unitWrap unitWrapWide" : "unitWrap"}>
+        <div className="unitWrap">
           <h1>יחידת הלימוד לא נמצאה</h1>
           <Link href="/subjects">חזרה למפת הלימודים</Link>
         </div>
@@ -94,13 +87,14 @@ export default function SubjectUnitPage() {
   }
 
   const isWideTutorUnit =
-    (subjectId === "physics" && unitId === "matter-charge") ||
+    (subjectId === "physics" && (unitId === "matter-charge" || unitId === "magnetism-induction")) ||
     (subjectId === "electrical-machines" && unitId === "transformers") ||
+    (subjectId === "industrial-electronics" && unitId === "passive-components") ||
+    (subjectId === "installation-design" && unitId === "design-calculations") ||
     (subjectId === "electrical-theory" &&
       ["electrical-quantities", "dc-circuits", "power-energy", "ac-circuits", "three-phase"].includes(unitId));
 
-  const hasDedicatedFullTutor =
-    isWideTutorUnit;
+  const hasDedicatedFullTutor = isWideTutorUnit;
 
   return (
     <main dir="rtl" className="unitPage">
@@ -133,6 +127,7 @@ export default function SubjectUnitPage() {
       <div className={isWideTutorUnit ? "unitWrap unitWrapWide" : "unitWrap"}>
         <nav className="unitNav">
           <Link href="/subjects">← מפת המקצועות</Link>
+          {hasDedicatedFullTutor && <Link href="/electrical-theory">⚡ לומדת תורת החשמל (9 פרקים)</Link>}
           <Link href={`/subjects#${subject.categoryId}`}>{subject.title}</Link>
         </nav>
 
@@ -159,6 +154,7 @@ export default function SubjectUnitPage() {
         </section>
 
         {subjectId === "physics" && unitId === "matter-charge" && <ChargesFieldsTutor />}
+        {subjectId === "physics" && unitId === "magnetism-induction" && <TheoryChapterView chapter={CHAPTER_9_ELECTROMAGNETISM} />}
         {subjectId === "electrical-theory" && unitId === "electrical-quantities" && (
           <>
             <TheoryChapterView chapter={CHAPTER_2_OHMS_LAW} />
@@ -174,6 +170,8 @@ export default function SubjectUnitPage() {
         {subjectId === "electrical-theory" && unitId === "power-energy" && <TheoryChapterView chapter={CHAPTER_4_POWER_ENERGY} />}
         {subjectId === "electrical-theory" && unitId === "ac-circuits" && <TheoryChapterView chapter={CHAPTER_5_AC_CIRCUITS} />}
         {subjectId === "electrical-theory" && unitId === "three-phase" && <TheoryChapterView chapter={CHAPTER_6_THREE_PHASE} />}
+        {subjectId === "industrial-electronics" && unitId === "passive-components" && <TheoryChapterView chapter={CHAPTER_7_TRANSIENTS} />}
+        {subjectId === "installation-design" && unitId === "design-calculations" && <TheoryChapterView chapter={CHAPTER_8_PF_DROP} />}
         {subjectId === "electrical-machines" && unitId === "transformers" && <TheoryChapterView chapter={CHAPTER_9_ELECTROMAGNETISM} />}
         {!hasDedicatedFullTutor && <SubjectVisualCanvas subjectId={subjectId} unitId={unitId} />}
         {subjectId === "plc" && unitId === "plc-simulation" && <PlcSimulator />}

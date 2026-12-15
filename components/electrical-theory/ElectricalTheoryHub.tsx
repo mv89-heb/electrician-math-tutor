@@ -54,6 +54,16 @@ const CHAPTER_META: Array<{
   { id: "electromagnetism", num: 9, title: "אלקטרומגנטיות, פאראדיי ושנאי", subtitle: "9-1 עד 9-6 • שטף, לורנץ ושנאי", keywords: "מגנט שטף טסלה וובר לורנץ פאראדיי לנץ שנאי 9-1" },
 ];
 
+const CHAPTER_STAGES: Array<{
+  stageId: string;
+  label: string;
+  chapters: ElectricalTheoryChapterId[];
+}> = [
+  { stageId: "stage-1", label: "שלב א׳ • יסודות החשמל וזרם ישר (DC)", chapters: ["electrostatics", "ohms-law", "dc-circuits"] },
+  { stageId: "stage-2", label: "שלב ב׳ • הספק, זרם חילופין (AC) ותלת־פאזי", chapters: ["power-energy", "ac-circuits", "three-phase"] },
+  { stageId: "stage-3", label: "שלב ג׳ • מעברים, תכנון ומגנטיות", chapters: ["transients", "power-factor-drop", "electromagnetism"] },
+];
+
 type HubMode = "chapters" | "dynamic" | "multimeter" | "exam";
 
 function getChapterCorrectMap(id: ElectricalTheoryChapterId): Record<string, number> {
@@ -79,10 +89,12 @@ const EXAM_POOL = [
 
 export function ElectricalTheoryHub({
   initialChapter = "electrostatics",
+  initialMode = "chapters",
 }: {
   initialChapter?: ElectricalTheoryChapterId;
+  initialMode?: HubMode;
 }) {
-  const [hubMode, setHubMode] = useState<HubMode>("chapters");
+  const [hubMode, setHubMode] = useState<HubMode>(initialMode);
   const [activeChapter, setActiveChapter] = useState<ElectricalTheoryChapterId>(initialChapter);
   const [searchQuery, setSearchQuery] = useState("");
   const [backupMessage, setBackupMessage] = useState<string | null>(null);
@@ -94,6 +106,29 @@ export function ElectricalTheoryHub({
   const [examSubmitted, setExamSubmitted] = useState(false);
 
   const progress = useElectricalTheoryProgress();
+
+  // Keep browser URL synchronized with active chapter & mode for clean sharing/reloads
+  useEffect(() => {
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set("chapter", activeChapter);
+      if (hubMode === "chapters") {
+        url.searchParams.delete("mode");
+      } else {
+        url.searchParams.set("mode", hubMode);
+      }
+      window.history.replaceState(null, "", url.toString());
+    } catch {
+      // Ignore history API errors in restricted contexts
+    }
+  }, [activeChapter, hubMode]);
+
+  const currentChapterIndex = CHAPTER_META.findIndex((c) => c.id === activeChapter);
+  const prevChapterMeta = currentChapterIndex > 0 ? CHAPTER_META[currentChapterIndex - 1] : null;
+  const nextChapterMeta =
+    currentChapterIndex >= 0 && currentChapterIndex < CHAPTER_META.length - 1
+      ? CHAPTER_META[currentChapterIndex + 1]
+      : null;
 
   useEffect(() => {
     if (!examStarted || examSubmitted) return;
@@ -301,40 +336,158 @@ export function ElectricalTheoryHub({
           </div>
 
           {hubMode === "chapters" && (
-            <nav className={styles.chapterGrid} aria-label="בחירת פרק בתורת החשמל">
-              {filteredChapters.map((ch) => {
-                const isActive = activeChapter === ch.id;
-                const sc = chapterScores[ch.id];
-                return (
-                  <button
-                    key={ch.id}
-                    type="button"
-                    aria-current={isActive ? "page" : undefined}
-                    className={`${styles.chapterBtn} ${isActive ? styles.chapterBtnActive : ""}`}
-                    onClick={() => setActiveChapter(ch.id)}
-                  >
-                    <div className={styles.chapterBtnTop}>
-                      <span className={styles.chapterNumBadge}>פרק {ch.num}</span>
-                      <span className={styles.chapterScorePill}>
-                        {sc.score} / {sc.total} ✓
-                      </span>
+            <nav aria-label="בחירת פרק בתורת החשמל" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              {searchQuery.trim() ? (
+                <div className={styles.chapterGrid}>
+                  {filteredChapters.map((ch) => {
+                    const isActive = activeChapter === ch.id;
+                    const sc = chapterScores[ch.id];
+                    return (
+                      <button
+                        key={ch.id}
+                        type="button"
+                        aria-current={isActive ? "page" : undefined}
+                        className={`${styles.chapterBtn} ${isActive ? styles.chapterBtnActive : ""}`}
+                        onClick={() => setActiveChapter(ch.id)}
+                      >
+                        <div className={styles.chapterBtnTop}>
+                          <span className={styles.chapterNumBadge}>פרק {ch.num}</span>
+                          <span className={styles.chapterScorePill}>{sc.score} / {sc.total} ✓</span>
+                        </div>
+                        <div className={styles.chapterBtnTitle}>{ch.title}</div>
+                        <div className={styles.chapterBtnSub}>{ch.subtitle}</div>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                CHAPTER_STAGES.map((stage) => (
+                  <div key={stage.stageId}>
+                    <div style={{ fontSize: "0.79rem", fontWeight: 800, color: "#7dd3fc", marginBottom: 6 }}>
+                      {stage.label}
                     </div>
-                    <div className={styles.chapterBtnTitle}>{ch.title}</div>
-                    <div className={styles.chapterBtnSub}>{ch.subtitle}</div>
-                  </button>
-                );
-              })}
+                    <div className={styles.chapterGrid}>
+                      {stage.chapters.map((chId) => {
+                        const ch = CHAPTER_META.find((m) => m.id === chId)!;
+                        const isActive = activeChapter === ch.id;
+                        const sc = chapterScores[ch.id];
+                        return (
+                          <button
+                            key={ch.id}
+                            type="button"
+                            aria-current={isActive ? "page" : undefined}
+                            className={`${styles.chapterBtn} ${isActive ? styles.chapterBtnActive : ""}`}
+                            onClick={() => setActiveChapter(ch.id)}
+                          >
+                            <div className={styles.chapterBtnTop}>
+                              <span className={styles.chapterNumBadge}>פרק {ch.num}</span>
+                              <span className={styles.chapterScorePill}>{sc.score} / {sc.total} ✓</span>
+                            </div>
+                            <div className={styles.chapterBtnTitle}>{ch.title}</div>
+                            <div className={styles.chapterBtnSub}>{ch.subtitle}</div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))
+              )}
             </nav>
           )}
         </header>
 
         {/* BODY VIEW BY MODE */}
-        {hubMode === "chapters" &&
-          (activeChapter === "electrostatics" ? (
-            <ChargesFieldsTutor />
-          ) : (
-            <TheoryChapterView key={activeChapter} chapter={CHAPTER_DEFS[activeChapter]} />
-          ))}
+        {hubMode === "chapters" && (
+          <>
+            {activeChapter === "electrostatics" ? (
+              <ChargesFieldsTutor />
+            ) : (
+              <TheoryChapterView key={activeChapter} chapter={CHAPTER_DEFS[activeChapter]} />
+            )}
+            <nav
+              aria-label="ניווט בין פרקי תורת החשמל"
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                flexWrap: "wrap",
+                gap: 10,
+                background: "#ffffff",
+                border: "1px solid #cbd5e1",
+                borderRadius: 14,
+                padding: "12px 16px",
+                marginTop: 14,
+              }}
+            >
+              {prevChapterMeta ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveChapter(prevChapterMeta.id);
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                  style={{
+                    background: "#f1f5f9",
+                    color: "#0f172a",
+                    border: "1px solid #cbd5e1",
+                    borderRadius: 10,
+                    padding: "8px 14px",
+                    fontWeight: 800,
+                    cursor: "pointer",
+                  }}
+                >
+                  → פרק {prevChapterMeta.num}: {prevChapterMeta.title}
+                </button>
+              ) : (
+                <span style={{ color: "#64748b", fontSize: "0.86rem", fontWeight: 700 }}>
+                  תחילת מסלול תורת החשמל
+                </span>
+              )}
+              <span style={{ color: "#0369a1", fontSize: "0.86rem", fontWeight: 800 }}>
+                פרק {currentChapterIndex + 1} מתוך {CHAPTER_META.length}
+              </span>
+              {nextChapterMeta ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveChapter(nextChapterMeta.id);
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                  style={{
+                    background: "#0284c7",
+                    color: "#ffffff",
+                    border: "none",
+                    borderRadius: 10,
+                    padding: "8px 14px",
+                    fontWeight: 800,
+                    cursor: "pointer",
+                  }}
+                >
+                  המשך לפרק {nextChapterMeta.num}: {nextChapterMeta.title} ←
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setHubMode("exam");
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                  style={{
+                    background: "#059669",
+                    color: "#ffffff",
+                    border: "none",
+                    borderRadius: 10,
+                    padding: "8px 14px",
+                    fontWeight: 800,
+                    cursor: "pointer",
+                  }}
+                >
+                  סיום הפרקים — למבחן המסכם ⏱️ ←
+                </button>
+              )}
+            </nav>
+          </>
+        )}
 
         {hubMode === "dynamic" && <DynamicPracticePanel />}
 
