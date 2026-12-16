@@ -10,11 +10,11 @@ test("electrical theory hub switches chapters, tabs, dynamic practice, and multi
   await expect(page.getByRole("heading", { name: /לומדת תורת החשמל המלאה/ })).toBeVisible();
 
   // Default Chapter 1 Formulas tab visible
-  await expect(page.getByText("מפת החלטות")).toBeVisible();
+  await expect(page.getByText(/מפת החלטות/).first()).toBeVisible();
 
   // Switch to Chapter 5 (AC/RLC)
-  await page.getByRole("button", { name: /פרק 5/ }).click();
-  await expect(page.getByText(/זרם חילופין \(AC\)/)).toBeVisible();
+  await page.getByRole("button", { name: /פרק 5/ }).first().click();
+  await expect(page.getByText(/פרק 5: זרם חילופין \(AC\)/)).toBeVisible();
 
   // Switch to Interactive Lab tab and verify canvases exist
   await page.getByRole("tab", { name: /מעבדת הנפשות אינטראקטיבית/ }).click();
@@ -22,8 +22,8 @@ test("electrical theory hub switches chapters, tabs, dynamic practice, and multi
 
   // Switch to Quiz tab, answer Q5-1, verify score persists across reload
   await page.getByRole("tab", { name: /תרגול ומבחן מסכם/ }).click();
-  await page.getByRole("button", { name: /20 ms/ }).click();
-  await expect(page.getByText("✓ תשובה נכונה!")).toBeVisible();
+  await page.getByRole("button", { name: /20 ms/ }).first().click();
+  await expect(page.getByText("✓ תשובה נכונה!").first()).toBeVisible();
 
   // Switch to Dynamic Practice & Multimeter modes
   await page.getByRole("button", { name: /תרגול אינסופי/ }).click();

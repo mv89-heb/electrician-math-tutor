@@ -14,7 +14,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "next": "16.4.3",
+    "next": "16.5.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "lucide-react": "0.468.0",
@@ -28,7 +28,7 @@
     "vitest": "^5.0.5",
     "baseline-browser-mapping": "latest",
     "eslint": "^9.0.0",
-    "eslint-config-next": "16.4.3",
+    "eslint-config-next": "16.5.2",
     "@playwright/test": "1.56.1"
   },
   "overrides": {
