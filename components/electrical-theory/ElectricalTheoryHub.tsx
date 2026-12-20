@@ -19,6 +19,7 @@ import { CHAPTER_7_TRANSIENTS } from "./chapter7Transients";
 import { CHAPTER_8_PF_DROP } from "./chapter8PowerFactorDrop";
 import { CHAPTER_9_ELECTROMAGNETISM } from "./chapter9Electromagnetism";
 import { DynamicPracticePanel } from "./DynamicPracticePanel";
+import { ExamStrategyPanel } from "./ExamStrategyPanel";
 import { FourStepPracticePanel } from "./FourStepPracticePanel";
 import styles from "./ElectricalTheoryHub.module.css";
 import { TheoryChapterView } from "./TheoryChapterView";
@@ -514,7 +515,9 @@ export function ElectricalTheoryHub({
         {hubMode === "multimeter" && <VirtualMultimeterLab />}
 
         {hubMode === "exam" && (
-          <section
+          <>
+            <ExamStrategyPanel />
+            <section
             style={{
               background: "#ffffff",
               border: "1px solid #cbd5e1",
@@ -664,6 +667,7 @@ export function ElectricalTheoryHub({
               </div>
             )}
           </section>
+          </>
         )}
 
         <aside className={styles.hubSafetyNote}>
