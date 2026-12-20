@@ -28,6 +28,7 @@ import { summarizeExamJournal } from "../../lib/licensing-exam";
 import { useExamJournal } from "../../lib/exam-journal-store";
 import { useElectricalTheoryProgress } from "../../components/electrical-theory/useElectricalTheoryProgress";
 import { ProgressEnergyCanvas } from "../../components/SystemMotionCanvases";
+import { CloudSyncCard } from "../../components/CloudSyncCard";
 import {
   notifyAllSystemProgressStores,
   useLearningProgress,
@@ -210,6 +211,8 @@ export default function ProgressPage() {
       </header>
 
       <ProgressEnergyCanvas theoryPct={theorySummary.percentage} mathPct={mathPct} unitsPct={unitsPct} />
+
+      <CloudSyncCard />
 
       <section className="progressMetrics">
         <article className="progressMetric">
