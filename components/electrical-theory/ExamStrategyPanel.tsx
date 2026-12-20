@@ -7,6 +7,7 @@ import styles from "./FourStepPracticePanel.module.css";
 import { Full50ExamPanel } from "./Full50ExamPanel";
 import { MarkerPromptBox } from "./MarkerPromptBox";
 import { NoHintsCheckPanel } from "./NoHintsCheckPanel";
+import { RoundATheoryPanel } from "./RoundATheoryPanel";
 
 type MiniSimQuestion = {
   id: string;
@@ -106,7 +107,7 @@ const CHECKLIST_ITEMS = [
 
 type MarkState = "none" | "star" | "circle";
 type OptionJudge = "none" | "check" | "cross";
-type StrategyTab = "minisim" | "nohints" | "full50" | "timeplan" | "checklist";
+type StrategyTab = "minisim" | "roundA" | "nohints" | "full50" | "timeplan" | "checklist";
 
 export function ExamStrategyPanel() {
   const [subTab, setSubTab] = useState<StrategyTab>("minisim");
@@ -193,6 +194,13 @@ export function ExamStrategyPanel() {
             onClick={() => setSubTab("minisim")}
           >
             ⚡ בוחן 15 דקות (5 שאלות)
+          </button>
+          <button
+            type="button"
+            className={`${styles.modeBtn} ${subTab === "roundA" ? styles.modeBtnActive : ""}`}
+            onClick={() => setSubTab("roundA")}
+          >
+            🍏 סבב א׳ (הבנה ו-&apos;אינו נכון&apos;)
           </button>
           <button
             type="button"
@@ -367,6 +375,9 @@ export function ExamStrategyPanel() {
           </div>
         </div>
       )}
+
+      {/* TAB 1-R: ROUND A CONCEPTUAL & "WHICH IS NOT TRUE" DRILL */}
+      {subTab === "roundA" && <RoundATheoryPanel />}
 
       {/* TAB 1A: 5-QUESTION NO-HINTS VERIFICATION CHECK */}
       {subTab === "nohints" && <NoHintsCheckPanel />}
