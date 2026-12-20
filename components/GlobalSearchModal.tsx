@@ -90,6 +90,22 @@ const TOOL_ITEMS: SearchItem[] = [
     keywords: "יומן מבחנים חוזקות חולשות היסטוריה רישוי",
   },
   {
+    id: "tool-flashcards",
+    title: "כרטיסיות שינון חכמות לחוק החשמל וערכי סף (32 כרטיסיות)",
+    subtitle: "חזרה מרווחת: 5Ω/20Ω, 0.60m/2.25m, מגר, פחת, ANSI, צבעים ו-PV/EV",
+    category: "מעבדות וכלים",
+    href: "/exam-prep?tab=flashcards",
+    keywords: "כרטיסיות שינון flashcards ערכי סף חוק החשמל צבעים",
+  },
+  {
+    id: "tool-wiring-sim",
+    title: "סימולטור חיווט מעשי (לוח דירתי + פחת, דוד דו-קוטבי ומנוע 3~)",
+    subtitle: "חיווט בצבעים תקניים עם הפעלת מתח חיה וזיהוי קצר / קפיצת פחת",
+    category: "מעבדות וכלים",
+    href: "/exam-prep?tab=wiring",
+    keywords: "חיווט לוח דירתי פחת דוד דו קוטבי מנוע תלת פאזי צבעי מוליכים",
+  },
+  {
     id: "tool-cable-sizing",
     title: "מחשבון שטח חתך כבל תלת-קריטריוני",
     subtitle: "בדיקת העמסה Ib≤In≤Iz, מפל מתח 3%/5% וקצר אדיאבטי",

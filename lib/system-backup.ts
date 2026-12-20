@@ -4,6 +4,12 @@ import {
   parseElectricalTheoryProgress,
   type ElectricalTheoryProgress,
 } from "./electrical-theory-progress";
+import {
+  emptyFlashcardsProgress,
+  FLASHCARDS_STORAGE_KEY,
+  parseFlashcardsProgress,
+  type FlashcardsProgressState,
+} from "./flashcards";
 import { emptyLearningState, loadLearningState, saveLearningState, type LearningState } from "./learning";
 import {
   emptyExamJournal,
@@ -27,6 +33,7 @@ export type SystemBackupPayload = {
   subjectProgress: SubjectProgress;
   electricalTheory: ElectricalTheoryProgress;
   examJournal?: ExamJournalState;
+  flashcards?: FlashcardsProgressState;
 };
 
 export function createSystemBackup(storage: Storage | null): SystemBackupPayload {
@@ -40,6 +47,9 @@ export function createSystemBackup(storage: Storage | null): SystemBackupPayload
   const examJournal = parseExamJournal(
     storage ? storage.getItem(EXAM_JOURNAL_STORAGE_KEY) : null,
   );
+  const flashcards = parseFlashcardsProgress(
+    storage ? storage.getItem(FLASHCARDS_STORAGE_KEY) : null,
+  );
 
   return {
     schema: "sparky-full-backup-v1",
@@ -48,6 +58,7 @@ export function createSystemBackup(storage: Storage | null): SystemBackupPayload
     subjectProgress,
     electricalTheory,
     examJournal,
+    flashcards,
   };
 }
 
@@ -92,6 +103,10 @@ export function parseSystemBackupJson(raw: string): ParsedBackupResult {
       parsed.examJournal ? JSON.stringify(parsed.examJournal) : null,
     );
 
+    const flashcards = parseFlashcardsProgress(
+      parsed.flashcards ? JSON.stringify(parsed.flashcards) : null,
+    );
+
     return {
       ok: true,
       payload: {
@@ -101,6 +116,7 @@ export function parseSystemBackupJson(raw: string): ParsedBackupResult {
         subjectProgress,
         electricalTheory,
         examJournal,
+        flashcards,
       },
     };
   } catch {
@@ -117,6 +133,10 @@ export function applySystemBackup(storage: Storage | null, payload: SystemBackup
     EXAM_JOURNAL_STORAGE_KEY,
     JSON.stringify(payload.examJournal ?? emptyExamJournal()),
   );
+  storage.setItem(
+    FLASHCARDS_STORAGE_KEY,
+    JSON.stringify(payload.flashcards ?? emptyFlashcardsProgress()),
+  );
 }
 
 export function clearAllSystemProgress(storage: Storage | null): void {
@@ -125,4 +145,5 @@ export function clearAllSystemProgress(storage: Storage | null): void {
   storage.setItem(SUBJECT_PROGRESS_STORAGE_KEY, JSON.stringify({ ...emptySubjectProgress }));
   storage.setItem(ELECTRICAL_THEORY_STORAGE_KEY, JSON.stringify(emptyElectricalTheoryProgress()));
   storage.setItem(EXAM_JOURNAL_STORAGE_KEY, JSON.stringify(emptyExamJournal()));
+  storage.setItem(FLASHCARDS_STORAGE_KEY, JSON.stringify(emptyFlashcardsProgress()));
 }

@@ -2,7 +2,10 @@ import { expect, test } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/exam-prep");
-  await page.evaluate(() => window.localStorage.removeItem("sparky-exam-journal-v1"));
+  await page.evaluate(() => {
+    window.localStorage.removeItem("sparky-exam-journal-v1");
+    window.localStorage.removeItem("sparky-flashcards-v1");
+  });
   await page.reload();
 });
 
@@ -48,4 +51,26 @@ test("licensed electrician exam-prep hub supports Quick 10, journal, cable sizin
 
   await page.getByRole("tab", { name: /תקנות, PV ו-EV/ }).click();
   await expect(page.getByRole("heading", { name: /תקציר תקנות החשמל/ })).toBeVisible();
+
+  // Verify Smart Flashcards tab flips and tracks mastery
+  await page.getByRole("tab", { name: /כרטיסיות שינון/ }).click();
+  await expect(page.getByRole("heading", { name: /כרטיסיות שינון חכמות/ })).toBeVisible();
+  await page.getByRole("button", { name: /חשוף תשובה/ }).click();
+  await page.getByRole("button", { name: /זוכר היטב/ }).click();
+  await expect(page.getByText(/1 \/ 32/)).toBeVisible();
+
+  // Verify Practical Wiring Simulator tab energizes and detects common fault
+  await page.getByRole("tab", { name: /סימולטור חיווט/ }).click();
+  await expect(page.getByRole("heading", { name: /סימולטור חיווט מעשי/ })).toBeVisible();
+  await expect(page.locator("canvas").first()).toBeVisible();
+  await page.getByRole("button", { name: /טען תקלה נפוצה/ }).click();
+  await expect(page.getByText(/מפסק המגן \(פחת 30mA\) קפץ/)).toBeVisible();
+});
+
+test("PWA manifest is served cleanly", async ({ request }) => {
+  const res = await request.get("/manifest.webmanifest");
+  expect(res.ok()).toBe(true);
+  const body = await res.json();
+  expect(body.short_name).toBe("ספארקי");
+  expect(body.display).toBe("standalone");
 });

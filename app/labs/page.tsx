@@ -126,6 +126,13 @@ const smartToolsLabs = [
     description: "בדיקת Ib ≤ In ≤ Iz, מפל מתח 3%/5% ועמידות תרמית אדיאבטית לזרם קצר.",
     tag: "תכנון מתקנים",
   },
+  {
+    href: "/exam-prep?tab=wiring",
+    icon: Wrench,
+    title: "סימולטור חיווט מעשי (לוח דירתי, דוד דו-קוטבי ומנוע 3~)",
+    description: "חיווט מוליכים בצבעי תקן ישראלי, הפעלת מתח חיה, קפיצת פחת 30mA והיפוך פאזות במנוע.",
+    tag: "חיווט מעשי",
+  },
 ];
 
 const professionalLabs = [

@@ -40,14 +40,18 @@ import {
   EvDlmChargingCanvas,
   InstallationInspectionCanvas,
 } from "./AdvancedFieldLabs";
+import { FlashcardsDeck } from "./FlashcardsDeck";
+import { WiringSimulatorLab } from "./WiringSimulatorLab";
 import styles from "./ExamPrepHub.module.css";
 
-type ExamPrepTab = "sims" | "journal" | "cable" | "visuals" | "formulas" | "regs";
+type ExamPrepTab = "sims" | "journal" | "flashcards" | "wiring" | "cable" | "visuals" | "formulas" | "regs";
 
 function parseTabParam(raw: string | null): ExamPrepTab {
   if (
     raw === "sims" ||
     raw === "journal" ||
+    raw === "flashcards" ||
+    raw === "wiring" ||
     raw === "cable" ||
     raw === "visuals" ||
     raw === "formulas" ||
@@ -504,6 +508,24 @@ export function ExamPrepHub() {
           onClick={() => setActiveTab("journal")}
         >
           📊 יומן מבחנים
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "flashcards"}
+          className={`${styles.tabBtn} ${activeTab === "flashcards" ? styles.tabBtnActive : ""}`}
+          onClick={() => setActiveTab("flashcards")}
+        >
+          🃏 כרטיסיות שינון (32)
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "wiring"}
+          className={`${styles.tabBtn} ${activeTab === "wiring" ? styles.tabBtnActive : ""}`}
+          onClick={() => setActiveTab("wiring")}
+        >
+          ⚡ סימולטור חיווט
         </button>
         <button
           type="button"
@@ -1060,6 +1082,16 @@ export function ExamPrepHub() {
           )}
         </section>
       )}
+
+      {/* ===================================================================
+          TAB 2B: SMART FLASHCARDS (32 THRESHOLD CARDS)
+         =================================================================== */}
+      {activeTab === "flashcards" && <FlashcardsDeck />}
+
+      {/* ===================================================================
+          TAB 2C: INTERACTIVE PRACTICAL WIRING SIMULATOR
+         =================================================================== */}
+      {activeTab === "wiring" && <WiringSimulatorLab />}
 
       {/* ===================================================================
           TAB 3: 3-CRITERION LV CABLE SIZING CALCULATOR
