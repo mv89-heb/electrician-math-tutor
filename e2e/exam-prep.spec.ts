@@ -23,7 +23,7 @@ test("licensed electrician exam-prep hub supports Quick 10, journal, cable sizin
   // Verify Exam Journal tab records the attempt
   await page.getByRole("tab", { name: /יומן מבחנים/ }).click();
   await expect(page.getByRole("heading", { name: /יומן המבחנים האישי/ })).toBeVisible();
-  await expect(page.getByText(/Quick 10/).first()).toBeVisible();
+  await expect(page.getByRole("cell", { name: /Quick 10/ }).first()).toBeVisible();
 
   // Verify 3-Criterion Cable Sizing Calculator
   await page.getByRole("tab", { name: /מחשבון שטח חתך/ }).click();
