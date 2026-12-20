@@ -539,8 +539,8 @@ export const CHAPTER_3_DC_CIRCUITS: ChapterDefinition = {
   chapterNumber: 3,
   shortTitle: "מעגלי זרם ישר וקירכהוף",
   fullTitle: "פרק 3: מעגלי זרם ישר (טורי, מקבילי, מעורב) וחוקי קירכהוף",
-  badgeText: "תרגילים 3-1 עד 3-8",
-  notebookTabLabel: "מחברת פתרונות (3-1 עד 3-8)",
+  badgeText: "תרגילים 3-1 עד 3-11",
+  notebookTabLabel: "מחברת פתרונות (3-1 עד 3-11)",
   quizBannerTitle: "מבחן תרגול מסכם (תרגילים 3-1 עד 3-8)",
   decisionCards: [
     {

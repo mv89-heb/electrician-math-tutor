@@ -430,8 +430,8 @@ export const CHAPTER_4_POWER_ENERGY: ChapterDefinition = {
   chapterNumber: 4,
   shortTitle: "הספק, אנרגיה, חום ונצילות",
   fullTitle: "פרק 4: הספק חשמלי, אנרגיה, חוק ג׳אול ונצילות",
-  badgeText: "תרגילים 4-1 עד 4-6",
-  notebookTabLabel: "מחברת פתרונות (4-1 עד 4-6)",
+  badgeText: "תרגילים 4-1 עד 4-8",
+  notebookTabLabel: "מחברת פתרונות (4-1 עד 4-8)",
   quizBannerTitle: "מבחן תרגול מסכם (תרגילים 4-1 עד 4-6)",
   decisionCards: [
     {

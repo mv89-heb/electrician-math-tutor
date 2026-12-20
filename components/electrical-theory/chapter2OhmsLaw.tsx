@@ -492,8 +492,8 @@ export const CHAPTER_2_OHMS_LAW: ChapterDefinition = {
   chapterNumber: 2,
   shortTitle: "מתח, זרם, התנגדות וחוק אוהם",
   fullTitle: "פרק 2: מתח, זרם, התנגדות, מוליך וחוק אוהם",
-  badgeText: "תרגילים 2-1 עד 2-8",
-  notebookTabLabel: "מחברת פתרונות (2-1 עד 2-8)",
+  badgeText: "תרגילים 2-1 עד 2-10",
+  notebookTabLabel: "מחברת פתרונות (2-1 עד 2-10)",
   quizBannerTitle: "מבחן תרגול מסכם (תרגילים 2-1 עד 2-8)",
   decisionCards: [
     {
