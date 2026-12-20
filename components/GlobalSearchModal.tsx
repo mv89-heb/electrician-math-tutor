@@ -20,7 +20,7 @@ const TOOL_ITEMS: SearchItem[] = [
   {
     id: "tool-hub",
     title: "לומדת תורת החשמל — 9 פרקים מלאים",
-    subtitle: "דפי נוסחאות, 64 תרגילים פתורים, מעבדות Canvas ומבחנים",
+    subtitle: "דפי נוסחאות, 71 תרגילים פתורים, מעבדות Canvas ומבחנים",
     category: "תורת החשמל",
     href: "/electrical-theory",
     keywords: "תורת החשמל לומדה נוסחאות פרקים",
@@ -54,7 +54,7 @@ const TOOL_ITEMS: SearchItem[] = [
     title: "סימולטור בקר מתוכנת (PLC Ladder)",
     subtitle: "תכנות מגעים NO/NC, סלילים, טיימרים והחזקה עצמית",
     category: "מעבדות וכלים",
-    href: "/subjects/plc/plc-fundamentals",
+    href: "/subjects/plc/plc-simulation",
     keywords: "plc בקר מתוכנת ladder סולם אוטומציה",
   },
   {

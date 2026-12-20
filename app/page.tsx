@@ -128,12 +128,12 @@ export default function HomePage() {
           </Link>
           <Link href="/electrical-theory" className="homeExploreCard theory">
             <span className="homeExploreIcon"><Zap size={24} /></span><span className="homeExploreEyebrow">שלב 2 • תורת החשמל</span>
-            <h3>לומדת תורת החשמל (9 פרקים)</h3><p>64 תרגילים פתורים, 17+ מעבדות Canvas, מחולל תרגילים, מולטימטר ומבחן מסכם.</p>
+            <h3>לומדת תורת החשמל (9 פרקים)</h3><p>71 תרגילים פתורים, 17+ מעבדות Canvas, מחולל תרגילים, מולטימטר ומבחן מסכם.</p>
             <span className="homeExploreLink">לכניסה ללומדה <ArrowLeft size={16} /></span>
           </Link>
           <Link href="/subjects" className="homeExploreCard subjects">
             <span className="homeExploreIcon"><Layers3 size={24} /></span><span className="homeExploreEyebrow">שלב 3 • כל המקצועות</span>
-            <h3>מקצועות ויחידות לימוד</h3><p>{coreSubjects} מקצועות ליבה, {totalUnits} יחידות מונפשות ו-{subjectCategories.length} תחומי ידע.</p>
+            <h3>מקצועות ויחידות לימוד</h3><p>{subjectCatalog.length} מקצועות ({coreSubjects} ליבה), {totalUnits} יחידות מונפשות ו-{subjectCategories.length} תחומי סינון.</p>
             <span className="homeExploreLink">לפתיחת מפת הלימודים <ArrowLeft size={16} /></span>
           </Link>
           <Link href="/labs" className="homeExploreCard labs">

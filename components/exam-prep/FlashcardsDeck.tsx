@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   buildOrderedFlashcardDeck,
   FLASHCARD_CATEGORIES,
@@ -36,6 +36,35 @@ export function FlashcardsDeck() {
     setFlipped(false);
     setCardIndex((prev) => (deck.length > 1 ? (prev + 1) % deck.length : 0));
   };
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT")) {
+        return;
+      }
+      if (e.code === "Space") {
+        e.preventDefault();
+        setFlipped((f) => !f);
+      } else if (e.key === "1" && flipped && currentCard) {
+        setFlashcardStatus(currentCard.id, "review");
+        setFlipped(false);
+        setCardIndex((prev) => (deck.length > 1 ? (prev + 1) % deck.length : 0));
+      } else if (e.key === "2" && flipped && currentCard) {
+        setFlashcardStatus(currentCard.id, "mastered");
+        setFlipped(false);
+        setCardIndex((prev) => (deck.length > 1 ? (prev + 1) % deck.length : 0));
+      } else if (e.key === "ArrowLeft" && deck.length > 1) {
+        setFlipped(false);
+        setCardIndex((prev) => (prev + 1) % deck.length);
+      } else if (e.key === "ArrowRight" && deck.length > 1) {
+        setFlipped(false);
+        setCardIndex((prev) => (prev - 1 + deck.length) % deck.length);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [currentCard, deck.length, flipped]);
 
   return (
     <section className={styles.card}>

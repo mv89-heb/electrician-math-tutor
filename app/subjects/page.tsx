@@ -60,7 +60,7 @@ export default function SubjectsPage() {
         .subjectsNotice{background:#fff8e8;border:1px solid #f1d89a;border-radius:14px;padding:13px 16px;color:#76531b;line-height:1.65;margin-bottom:18px;font-size:14px}
         .subjectsToolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
         .subjectsSearch{flex:1 1 260px;padding:10px 14px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;font:inherit;font-size:14px;color:var(--ink)}
-        .subjectsFilters{display:flex;gap:8px;overflow:auto;padding:2px 0 14px;margin-bottom:8px}
+        .subjectsFilters{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 14px;margin-bottom:8px}
         .subjectsFilter{white-space:nowrap;border:1px solid #d8e1ed;background:#fff;border-radius:999px;padding:9px 14px;color:#42536a;font:inherit;font-size:13px;cursor:pointer}
         .subjectsFilter.active{background:#183b63;color:white;border-color:#183b63}
         .subjectsGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
@@ -93,7 +93,7 @@ export default function SubjectsPage() {
       `}</style>
       <div className="subjectsWrap">
         <section className="subjectsHero">
-          <div className="subjectsEyebrow">מפת הלימודים המסודרת שלך • {coreCount} מקצועות ליבה • {totalUnitCount} יחידות</div>
+          <div className="subjectsEyebrow">מפת הלימודים המסודרת שלך • {subjectCatalog.length} מקצועות ({coreCount} ליבה) • {totalUnitCount} יחידות</div>
           <h1>לומדים חשמל. מבינים איך הכול מתחבר.</h1>
           <p>כל מקצוע בנוי מיחידות לימוד מונפשות עם הסבר, דוגמה, הנפשת HTML5 Canvas אינטראקטיבית ובדיקת הבנה — כשהמתמטיקה ותורת החשמל מחברות את הכול יחד.</p>
         </section>

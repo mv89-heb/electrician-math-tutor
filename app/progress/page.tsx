@@ -87,7 +87,7 @@ export default function ProgressPage() {
       URL.revokeObjectURL(url);
       setBackupFeedback({
         kind: "ok",
-        text: "קובץ הגיבוי המלא ירד בהצלחה (כולל תורת החשמל, מתמטיקה וכל המקצועות).",
+        text: "קובץ הגיבוי המלא ירד בהצלחה (כולל תורת החשמל, מתמטיקה, 54 יחידות, יומן מבחני הרישוי וכרטיסיות השינון).",
       });
     } catch {
       setBackupFeedback({ kind: "err", text: "לא ניתן היה ליצור קובץ גיבוי בדפדפן זה." });

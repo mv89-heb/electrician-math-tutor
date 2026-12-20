@@ -22,7 +22,7 @@ const electricalTheoryLabs = [
     href: "/electrical-theory",
     icon: Zap,
     title: "מרכז לומדת תורת החשמל המלאה (פרקים 1–9)",
-    description: "נקודת הכניסה הראשית לכל 9 פרקי תורת החשמל: 64 תרגילים פתורים, 17+ מעבדות Canvas ומד שליטה כולל.",
+    description: "נקודת הכניסה הראשית לכל 9 פרקי תורת החשמל: 71 תרגילים פתורים, 17+ מעבדות Canvas ומד שליטה כולל.",
     tag: "מסלול מלא • פרקים 1–9",
   },
   {
@@ -36,21 +36,21 @@ const electricalTheoryLabs = [
     href: "/electrical-theory?chapter=ohms-law",
     icon: Zap,
     title: "פרק 2: מתח, זרם, התנגדות וחוק אוהם",
-    description: "תרגילים 2-1 עד 2-8, סימולטור זרימת זרם ובונה התנגדות מוליך (R = ρ·L/A).",
+    description: "תרגילים 2-1 עד 2-10, סימולטור זרימת זרם, צפיפות זרם, טמפרטורה ובונה התנגדות מוליך (R = ρ·L/A).",
     tag: "שלב א׳ • פרק 2",
   },
   {
     href: "/electrical-theory?chapter=dc-circuits",
     icon: CircuitBoard,
     title: "פרק 3: מעגלי זרם ישר וחוקי קירכהוף",
-    description: "תרגילים 3-1 עד 3-8, מעגלים טורי/מקבילי/מעורב, KCL/KVL ומקור מתח מעשי.",
+    description: "תרגילים 3-1 עד 3-11, מעגלים טורי/מקבילי/מעורב, KCL/KVL, סוללות, ויטסטון ו-Δ→Y.",
     tag: "שלב א׳ • פרק 3",
   },
   {
     href: "/electrical-theory?chapter=power-energy",
     icon: Flame,
     title: "פרק 4: הספק, אנרגיה, חום ונצילות",
-    description: "תרגילים 4-1 עד 4-6, התחממות כבל תרמית (חוק ג׳אול) ודיאגרמת סנקי לנצילות ועלות kWh.",
+    description: "תרגילים 4-1 עד 4-8, התחממות כבל תרמית (חוק ג׳אול), דיאגרמת סנקי לנצילות ודוד חימום.",
     tag: "שלב ב׳ • פרק 4",
   },
   {
@@ -186,7 +186,7 @@ export default function LabsPage() {
       <section className="labsSection" aria-labelledby="labs-theory-title">
         <div className="labsSectionHead">
           <h2 id="labs-theory-title">1. לומדת תורת החשמל (פרקים 1 עד 9 לפי הסדר)</h2>
-          <span>10 מסלולים • 64 תרגילים • 17+ מעבדות Canvas</span>
+          <span>10 מסלולים • 71 תרגילים • 17+ מעבדות Canvas</span>
         </div>
         <div className="labsGrid">
           {electricalTheoryLabs.map(({ href, icon: Icon, title, description, tag }) => (
@@ -203,8 +203,8 @@ export default function LabsPage() {
 
       <section className="labsSection" aria-labelledby="labs-tools-title">
         <div className="labsSectionHead">
-          <h2 id="labs-tools-title">2. כלי תרגול חכמים, איתור תקלות ומבחן</h2>
-          <span>3 כלי תרגול אינטראקטיביים</span>
+          <h2 id="labs-tools-title">2. כלי תרגול חכמים, איתור תקלות, חיווט ורישוי</h2>
+          <span>6 כלי תרגול ורישוי אינטראקטיביים</span>
         </div>
         <div className="labsGrid">
           {smartToolsLabs.map(({ href, icon: Icon, title, description, tag }) => (

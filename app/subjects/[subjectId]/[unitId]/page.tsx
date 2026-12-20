@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { useParams } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 import { getSubjectById, getSubjectUnit, subjectCatalog } from "../../../../lib/subject-catalog";
 import { evaluateLessonAnswer, lessonForUnit } from "../../../../lib/subject-lessons";
 import { DcCircuitLab, OhmsLawLab } from "../../../../components/ElectricalLabs";
@@ -40,14 +40,7 @@ export default function SubjectUnitPage() {
   const checked = checkState.key === progressKey ? checkState.checked : false;
 
   if (!subject || !unit || !lesson) {
-    return (
-      <main dir="rtl" className="unitPage">
-        <div className="unitWrap">
-          <h1>יחידת הלימוד לא נמצאה</h1>
-          <Link href="/subjects">חזרה למפת הלימודים</Link>
-        </div>
-      </main>
-    );
+    notFound();
   }
 
   const allUnits = subjectCatalog.flatMap((item) => item.units.map((entry) => ({ subjectId: item.id, subjectTitle: item.title, unit: entry })));

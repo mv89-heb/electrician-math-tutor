@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   buildMockExam,
@@ -343,11 +343,30 @@ export function ExamPrepHub() {
   const [instantFeedbackPref, setInstantFeedbackPref] = useState(true);
 
   const sessionRunning = Boolean(session && !session.finishedRecord);
+  const sessionRef = useRef<ActiveExamSession | null>(session);
+  useEffect(() => {
+    sessionRef.current = session;
+  }, [session]);
 
   useEffect(() => {
     if (!sessionRunning) return;
     const id = window.setInterval(() => {
-      setElapsedSec((prev) => prev + 1);
+      setElapsedSec((prev) => {
+        const next = prev + 1;
+        const cur = sessionRef.current;
+        if (cur && !cur.finishedRecord && cur.timeLimitSec !== null && next >= cur.timeLimitSec) {
+          const record = evaluateExamSession({
+            mode: cur.mode,
+            label: cur.label,
+            questions: cur.questions,
+            answers: cur.answers,
+            durationSeconds: cur.timeLimitSec,
+          });
+          appendExamAttempt(record);
+          setSession({ ...cur, finishedRecord: record });
+        }
+        return next;
+      });
     }, 1000);
     return () => window.clearInterval(id);
   }, [sessionRunning]);
@@ -441,7 +460,7 @@ export function ExamPrepHub() {
       : null;
 
   return (
-    <div className={styles.pageWrap} dir="rtl">
+    <main className={styles.pageWrap} dir="rtl">
       {/* HERO BANNER */}
       <section className={styles.hero}>
         <div className={styles.heroTop}>
@@ -1472,6 +1491,6 @@ export function ExamPrepHub() {
           </div>
         </section>
       )}
-    </div>
+    </main>
   );
 }

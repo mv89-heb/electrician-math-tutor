@@ -5,7 +5,7 @@ import type { ElectricalTheoryChapterId } from "../../lib/electrical-theory-prog
 export const metadata: Metadata = {
   title: "לומדת תורת החשמל (9 פרקים)",
   description:
-    "לומדת תורת החשמל המלאה: 9 פרקים ב-3 שלבים, דפי נוסחאות, 64 תרגילים פתורים, מעבדות Canvas, מולטימטר וירטואלי ומבחן מסכם.",
+    "לומדת תורת החשמל המלאה: 9 פרקים ב-3 שלבים, דפי נוסחאות, 71 תרגילים פתורים, מעבדות Canvas, מולטימטר וירטואלי ומבחן מסכם.",
 };
 
 const VALID_CHAPTERS = new Set<ElectricalTheoryChapterId>([

@@ -1135,7 +1135,7 @@ export function ChargesFieldsTutor() {
                     <MathLtr>Q = ± ΔN · e</MathLtr>
                   </div>
                   <div className={styles.decisionMeta}>
-                    מתאים לשאלות: <strong>1-1, 1-13, 1-14</strong>
+                    מתאים לשאלות: <strong>1-1, 1-2, 1-4</strong>
                   </div>
                 </div>
                 <div className={styles.decisionCard} style={{ borderTopColor: "#0284c7" }}>
@@ -1174,7 +1174,7 @@ export function ChargesFieldsTutor() {
                     </MathLtr>
                   </div>
                   <div className={styles.decisionMeta}>
-                    מתאים לשאלות: <strong>1-10, 1-11, 1-12</strong>
+                    מתאים לשאלה: <strong>1-10</strong>
                   </div>
                 </div>
               </div>
