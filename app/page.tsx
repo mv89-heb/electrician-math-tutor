@@ -92,6 +92,7 @@ export default function HomePage() {
           <p>כל מסלול הלימוד שלך במקום אחד. בוחרים נושא, לומדים בקצב שלך ורואים איך המתמטיקה מתחברת לעולם החשמל.</p>
           <div className="homeHeroActions">
             <Link className="homePrimaryAction" href="/math"><Play size={17} fill="currentColor" /> {hasStarted ? "להמשיך לתרגול" : "להתחיל ללמוד"}</Link>
+            <Link className="homeSecondaryAction" href="/electrical-theory?mode=four-steps">🔤 שיטת 4 הצעדים (מצא את האותיות)</Link>
             <Link className="homeSecondaryAction" href="/electrical-theory">ללומדת תורת החשמל (9 פרקים) <ArrowLeft size={17} /></Link>
             <Link className="homeSecondaryAction" href="/exam-prep">🏅 הכנה לרישוי חשמלאי מוסמך</Link>
           </div>

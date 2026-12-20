@@ -19,6 +19,7 @@ import { CHAPTER_7_TRANSIENTS } from "./chapter7Transients";
 import { CHAPTER_8_PF_DROP } from "./chapter8PowerFactorDrop";
 import { CHAPTER_9_ELECTROMAGNETISM } from "./chapter9Electromagnetism";
 import { DynamicPracticePanel } from "./DynamicPracticePanel";
+import { FourStepPracticePanel } from "./FourStepPracticePanel";
 import styles from "./ElectricalTheoryHub.module.css";
 import { TheoryChapterView } from "./TheoryChapterView";
 import type { ChapterDefinition } from "./types";
@@ -64,7 +65,7 @@ const CHAPTER_STAGES: Array<{
   { stageId: "stage-3", label: "שלב ג׳ • מעברים, תכנון ומגנטיות", chapters: ["transients", "power-factor-drop", "electromagnetism"] },
 ];
 
-type HubMode = "chapters" | "dynamic" | "multimeter" | "exam";
+type HubMode = "chapters" | "four-steps" | "dynamic" | "multimeter" | "exam";
 
 function getChapterCorrectMap(id: ElectricalTheoryChapterId): Record<string, number> {
   if (id === "electrostatics") return QUIZ_CORRECT_ANSWERS;
@@ -307,6 +308,7 @@ export function ElectricalTheoryHub({
             {(
               [
                 ["chapters", "📚 9 פרקי הלימוד"],
+                ["four-steps", "🔤 שיטת 4 הצעדים (מצא את האותיות)"],
                 ["dynamic", "🎲 תרגול אינסופי (אבחון טעויות)"],
                 ["multimeter", "🛠️ מולטימטר ואיתור תקלות"],
                 ["exam", "⏱️ מבחן מסכם (טיימר)"],
@@ -504,6 +506,8 @@ export function ElectricalTheoryHub({
             </nav>
           </>
         )}
+
+        {hubMode === "four-steps" && <FourStepPracticePanel chapterId="all" />}
 
         {hubMode === "dynamic" && <DynamicPracticePanel />}
 

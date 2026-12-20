@@ -15,6 +15,7 @@ import {
   recordElectricalTheoryAnswer,
   useElectricalTheoryProgress,
 } from "./electrical-theory/useElectricalTheoryProgress";
+import { FourStepPracticePanel } from "./electrical-theory/FourStepPracticePanel";
 import {
   renderAtomLabCanvas,
   renderCoulombLabCanvas,
@@ -810,7 +811,7 @@ const QUIZ_QUESTIONS: QuizItem[] = [
 
 const HEBREW_LETTERS = ["א׳", "ב׳", "ג׳", "ד׳"] as const;
 
-type TutorTab = "formulas" | "notebook" | "lab" | "quiz";
+type TutorTab = "formulas" | "four-steps" | "notebook" | "lab" | "quiz";
 
 export function ChargesFieldsTutor() {
   const [activeTab, setActiveTab] = useState<TutorTab>("formulas");
@@ -1078,6 +1079,16 @@ export function ChargesFieldsTutor() {
           <button
             type="button"
             role="tab"
+            aria-selected={activeTab === "four-steps"}
+            className={`${styles.tabBtn} ${activeTab === "four-steps" ? styles.tabBtnActive : ""}`}
+            onClick={() => setActiveTab("four-steps")}
+          >
+            <span>🔤</span>
+            <span>תרגול 4 צעדים (אותיות ← נוסחה)</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
             aria-selected={activeTab === "notebook"}
             className={`${styles.tabBtn} ${activeTab === "notebook" ? styles.tabBtnActive : ""}`}
             onClick={() => setActiveTab("notebook")}
@@ -1126,6 +1137,15 @@ export function ChargesFieldsTutor() {
                 כשקוראים שאלה בתורת החשמל, מזהים את <strong>הנתונים ומילות המפתח</strong> בשאלה
                 ובוחרים מיד את הנוסחה המתאימה:
               </p>
+              <div style={{ marginTop: 10 }}>
+                <button
+                  type="button"
+                  className={styles.actionBtn}
+                  onClick={() => setActiveTab("four-steps")}
+                >
+                  🔤 עמוס מדי? תרגל ישר בשיטת 4 הצעדים (מצא את האותיות) ←
+                </button>
+              </div>
               <div className={styles.decisionGrid}>
                 <div className={styles.decisionCard} style={{ borderTopColor: "#0d9488" }}>
                   <div className={styles.decisionQ}>
@@ -1892,6 +1912,10 @@ export function ChargesFieldsTutor() {
               );
             })}
           </div>
+        )}
+        {/* TAB: 4-STEP PRACTICE */}
+        {activeTab === "four-steps" && (
+          <FourStepPracticePanel chapterId="electrostatics" />
         )}
       </div>
     </section>

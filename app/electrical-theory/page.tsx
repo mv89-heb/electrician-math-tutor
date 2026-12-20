@@ -20,7 +20,7 @@ const VALID_CHAPTERS = new Set<ElectricalTheoryChapterId>([
   "electromagnetism",
 ]);
 
-const VALID_MODES = new Set(["chapters", "dynamic", "multimeter", "exam"] as const);
+const VALID_MODES = new Set(["chapters", "four-steps", "dynamic", "multimeter", "exam"] as const);
 
 export default async function ElectricalTheoryPage({
   searchParams,
@@ -32,7 +32,7 @@ export default async function ElectricalTheoryPage({
   const initialChapter =
     candidate && VALID_CHAPTERS.has(candidate) ? candidate : "electrostatics";
 
-  const modeCandidate = params.mode as "chapters" | "dynamic" | "multimeter" | "exam" | undefined;
+  const modeCandidate = params.mode as "chapters" | "four-steps" | "dynamic" | "multimeter" | "exam" | undefined;
   const initialMode =
     modeCandidate && VALID_MODES.has(modeCandidate) ? modeCandidate : "chapters";
 
