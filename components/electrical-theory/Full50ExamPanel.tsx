@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ERROR_TAG_META, recordErrorEvent, type ErrorTag } from "../../lib/error-analytics";
 import {
+  appendFullExamHistory,
   FULL_EXAM_DURATION_SEC,
   FULL_EXAM_PASS_PERCENT,
   FULL_EXAM_TOTAL_QUESTIONS,
@@ -137,6 +138,33 @@ export function Full50ExamPanel() {
 
   const activeQuestion = questions[currentIdx] ?? questions[0];
 
+  // Keyboard shortcuts during exam: ArrowLeft/ArrowRight, 1-4 for options, S for star/circle mark
+  useEffect(() => {
+    if (!started) return;
+    function onKeyDown(e: KeyboardEvent) {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT")) {
+        return;
+      }
+      if (e.key === "ArrowLeft") {
+        setCurrentIdx((i) => Math.min(FULL_EXAM_TOTAL_QUESTIONS - 1, i + 1));
+      } else if (e.key === "ArrowRight") {
+        setCurrentIdx((i) => Math.max(0, i - 1));
+      } else if (!submitted && ["1", "2", "3", "4"].includes(e.key)) {
+        const optIdx = Number(e.key) - 1;
+        setAnswers((prev) => ({ ...prev, [activeQuestion.id]: optIdx }));
+      } else if (!submitted && (e.key === "s" || e.key === "S")) {
+        setMarks((prev) => {
+          const cur = prev[activeQuestion.id] ?? "none";
+          const next: MarkState = cur === "none" ? "star" : cur === "star" ? "circle" : "none";
+          return { ...prev, [activeQuestion.id]: next };
+        });
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [started, submitted, activeQuestion.id]);
+
   function resumeSavedExam() {
     const saved = loadPersistedExam();
     if (!saved) return;
@@ -185,10 +213,16 @@ export function Full50ExamPanel() {
   function handleSubmitExam() {
     if (submitted) return;
     setSubmitted(true);
-    // Log every wrong answer's ErrorTag into persistent analytics
+    let correct = 0;
+    const chapterStats: Record<number, { ok: number; total: number }> = {};
     for (const q of questions) {
+      chapterStats[q.chapterNumber] = chapterStats[q.chapterNumber] ?? { ok: 0, total: 0 };
+      chapterStats[q.chapterNumber].total++;
       const picked = answers[q.id];
-      if (picked !== undefined && picked !== q.correctIndex) {
+      if (picked === q.correctIndex) {
+        correct++;
+        chapterStats[q.chapterNumber].ok++;
+      } else if (picked !== undefined) {
         const chosenOpt = q.options[picked];
         if (chosenOpt?.errorTag) {
           recordErrorEvent(
@@ -200,6 +234,24 @@ export function Full50ExamPanel() {
         }
       }
     }
+    let weakestChapter: number | null = null;
+    let lowestRatio = 2;
+    for (const [chStr, st] of Object.entries(chapterStats)) {
+      const ratio = st.ok / st.total;
+      if (ratio < lowestRatio) {
+        lowestRatio = ratio;
+        weakestChapter = Number(chStr);
+      }
+    }
+    appendFullExamHistory({
+      id: `exam50-${Date.now()}`,
+      dateIso: new Date().toISOString(),
+      correct,
+      total: FULL_EXAM_TOTAL_QUESTIONS,
+      percentage: Math.round((correct / FULL_EXAM_TOTAL_QUESTIONS) * 100),
+      elapsedMinutes: Math.max(1, Math.round((FULL_EXAM_DURATION_SEC - secondsLeft) / 60)),
+      weakestChapter: lowestRatio < 1 ? weakestChapter : null,
+    });
   }
 
   const answeredCount = Object.keys(answers).length;
@@ -210,17 +262,21 @@ export function Full50ExamPanel() {
   const scoreSummary = useMemo(() => {
     let correct = 0;
     const tagCounts: Partial<Record<ErrorTag, number>> = {};
+    const byChapter: Record<number, { ok: number; total: number }> = {};
     for (const q of questions) {
+      byChapter[q.chapterNumber] = byChapter[q.chapterNumber] ?? { ok: 0, total: 0 };
+      byChapter[q.chapterNumber].total++;
       const picked = answers[q.id];
       if (picked === q.correctIndex) {
         correct++;
+        byChapter[q.chapterNumber].ok++;
       } else if (picked !== undefined) {
         const tag = q.options[picked]?.errorTag;
         if (tag) tagCounts[tag] = (tagCounts[tag] ?? 0) + 1;
       }
     }
     const pct = Math.round((correct / FULL_EXAM_TOTAL_QUESTIONS) * 100);
-    return { correct, pct, passed: pct >= FULL_EXAM_PASS_PERCENT, tagCounts };
+    return { correct, pct, passed: pct >= FULL_EXAM_PASS_PERCENT, tagCounts, byChapter };
   }, [questions, answers]);
 
   const filteredQuestions = useMemo(() => {
@@ -469,15 +525,25 @@ export function Full50ExamPanel() {
             </button>
           )}
         </div>
+        <div style={{ fontSize: "0.76rem", color: "#64748b", marginTop: 8 }}>
+          ⌨️ קיצורי מקלדת: חצים ←/→ לניווט | 1–4 לבחירת א׳–ד׳ | מקש S לסימון ⭐/⭕
+        </div>
       </article>
 
-      {/* Final Score & ErrorTag Summary */}
+      {/* Final Score, Per-Chapter Breakdown & ErrorTag Summary */}
       {submitted && (
         <div className={styles.recapCard}>
           <h4 className={styles.recapTitle}>
             {scoreSummary.passed ? "🎉 עברת את סף המעבר (80%)!" : "📊 סיכום מבחן — הנה בדיוק איפה לשפר:"}{" "}
             ציון: {scoreSummary.correct} / {FULL_EXAM_TOTAL_QUESTIONS} ({scoreSummary.pct}%)
           </h4>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 12 }}>
+            {Object.entries(scoreSummary.byChapter).map(([ch, st]) => (
+              <span key={ch} className={styles.exPill} style={{ cursor: "default" }}>
+                פרק {ch}: {st.ok}/{st.total}
+              </span>
+            ))}
+          </div>
           {Object.keys(scoreSummary.tagCounts).length > 0 && (
             <ul className={styles.recapList}>
               {(Object.entries(scoreSummary.tagCounts) as Array<[ErrorTag, number]>).map(([tag, count]) => (

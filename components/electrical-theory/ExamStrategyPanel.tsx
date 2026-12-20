@@ -6,6 +6,7 @@ import { recordErrorEvent, type ErrorTag } from "../../lib/error-analytics";
 import styles from "./FourStepPracticePanel.module.css";
 import { Full50ExamPanel } from "./Full50ExamPanel";
 import { MarkerPromptBox } from "./MarkerPromptBox";
+import { NoHintsCheckPanel } from "./NoHintsCheckPanel";
 
 type MiniSimQuestion = {
   id: string;
@@ -105,7 +106,7 @@ const CHECKLIST_ITEMS = [
 
 type MarkState = "none" | "star" | "circle";
 type OptionJudge = "none" | "check" | "cross";
-type StrategyTab = "minisim" | "full50" | "timeplan" | "checklist";
+type StrategyTab = "minisim" | "nohints" | "full50" | "timeplan" | "checklist";
 
 export function ExamStrategyPanel() {
   const [subTab, setSubTab] = useState<StrategyTab>("minisim");
@@ -192,6 +193,13 @@ export function ExamStrategyPanel() {
             onClick={() => setSubTab("minisim")}
           >
             ⚡ בוחן 15 דקות (5 שאלות)
+          </button>
+          <button
+            type="button"
+            className={`${styles.modeBtn} ${subTab === "nohints" ? styles.modeBtnActive : ""}`}
+            onClick={() => setSubTab("nohints")}
+          >
+            🧪 מבדק ללא רמזים (זמן)
           </button>
           <button
             type="button"
@@ -359,6 +367,9 @@ export function ExamStrategyPanel() {
           </div>
         </div>
       )}
+
+      {/* TAB 1A: 5-QUESTION NO-HINTS VERIFICATION CHECK */}
+      {subTab === "nohints" && <NoHintsCheckPanel />}
 
       {/* TAB 1B: FULL 50-QUESTION / 3-HOUR EXAM SIMULATION */}
       {subTab === "full50" && <Full50ExamPanel />}

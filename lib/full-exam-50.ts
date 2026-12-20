@@ -21,6 +21,49 @@ export type FullExamQuestion = {
 export const FULL_EXAM_TOTAL_QUESTIONS = 50;
 export const FULL_EXAM_DURATION_SEC = 180 * 60; // 3 hours = 180 minutes
 export const FULL_EXAM_PASS_PERCENT = 80; // 40/50
+export const FULL_EXAM_HISTORY_KEY = "sparky-full-exam-50-history-v1";
+export const FULL_EXAM_HISTORY_EVENT = "sparky-full-exam-50-history-change";
+
+export type FullExamHistoryEntry = {
+  id: string;
+  dateIso: string;
+  correct: number;
+  total: number;
+  percentage: number;
+  elapsedMinutes: number;
+  weakestChapter: number | null;
+};
+
+export function parseFullExamHistory(raw: string | null): FullExamHistoryEntry[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter(
+        (x): x is FullExamHistoryEntry =>
+          Boolean(x) &&
+          typeof x.id === "string" &&
+          typeof x.percentage === "number" &&
+          typeof x.correct === "number",
+      )
+      .slice(0, 20);
+  } catch {
+    return [];
+  }
+}
+
+export function appendFullExamHistory(entry: FullExamHistoryEntry): void {
+  if (typeof window === "undefined") return;
+  try {
+    const current = parseFullExamHistory(window.localStorage.getItem(FULL_EXAM_HISTORY_KEY));
+    const next = [entry, ...current].slice(0, 20);
+    window.localStorage.setItem(FULL_EXAM_HISTORY_KEY, JSON.stringify(next));
+    window.dispatchEvent(new Event(FULL_EXAM_HISTORY_EVENT));
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 function fmt(n: number): string {
   return Number.isInteger(n) ? n.toLocaleString("en-US") : Number(n.toFixed(2)).toString();

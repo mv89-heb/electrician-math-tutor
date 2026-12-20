@@ -1,5 +1,15 @@
-const CACHE_NAME = "sparky-pwa-v1";
-const PRECACHE_URLS = ["/", "/exam-prep", "/electrical-theory", "/icon.svg", "/manifest.webmanifest"];
+const CACHE_NAME = "sparky-pwa-v2";
+const PRECACHE_URLS = [
+  "/",
+  "/exam-prep",
+  "/electrical-theory",
+  "/math",
+  "/subjects",
+  "/labs",
+  "/progress",
+  "/icon.svg",
+  "/manifest.webmanifest",
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

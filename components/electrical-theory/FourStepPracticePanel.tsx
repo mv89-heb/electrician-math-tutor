@@ -11,6 +11,7 @@ import {
   FOUR_STEP_STORAGE_KEY,
   FOUR_STEP_TRAPS_STORAGE_KEY,
   getExerciseAnalogy,
+  getExerciseIsolationSteps,
   getExerciseLecturerTwist,
   getExerciseProgressiveHints,
   getExerciseSanityCheck,
@@ -468,6 +469,7 @@ export function FourStepPracticePanel({ chapterId = "all" }: FourStepPracticePan
   const lecturerTwist = getExerciseLecturerTwist(exercise);
   const threeColumns = getExerciseThreeColumns(exercise);
   const analogyHe = getExerciseAnalogy(exercise);
+  const isolationSteps = getExerciseIsolationSteps(exercise);
   const progressiveHints = getExerciseProgressiveHints(exercise);
   const glossarySymbols = Array.from(
     new Set(exercise.targets.map((t) => t.correctSymbol).filter((sym) => Boolean(SYMBOL_GLOSSARY[sym]))),
@@ -968,6 +970,20 @@ export function FourStepPracticePanel({ chapterId = "all" }: FourStepPracticePan
               }`}
             >
               {step3BFeedback.msg}
+              {isolationSolved && isolationSteps.length >= 2 && (
+                <div style={{ marginTop: 8, display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
+                  {isolationSteps.map((st, idx) => (
+                    <div key={idx} style={{ textAlign: "center" }}>
+                      {idx > 0 && <div style={{ fontSize: "1rem", lineHeight: 1, color: "#0284c7" }}>⇓</div>}
+                      {st.includes("=") ? (
+                        <FormulaKatex expr={st} />
+                      ) : (
+                        <span style={{ fontSize: "0.82rem", fontWeight: 700 }}>{st}</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </div>

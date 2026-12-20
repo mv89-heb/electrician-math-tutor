@@ -42,6 +42,12 @@ import {
   type ErrorLogEntry,
 } from "../../lib/error-analytics";
 import {
+  FULL_EXAM_HISTORY_EVENT,
+  FULL_EXAM_HISTORY_KEY,
+  parseFullExamHistory,
+  type FullExamHistoryEntry,
+} from "../../lib/full-exam-50";
+import {
   applySystemBackup,
   clearAllSystemProgress,
   createSystemBackup,
@@ -49,8 +55,33 @@ import {
 } from "../../lib/system-backup";
 
 const EMPTY_ERROR_LOG: ErrorLogEntry[] = [];
+const EMPTY_EXAM50_HISTORY: FullExamHistoryEntry[] = [];
 let cachedErrorLogRaw: string | null | undefined;
 let cachedErrorLogParsed: ErrorLogEntry[] = EMPTY_ERROR_LOG;
+let cachedExam50Raw: string | null | undefined;
+let cachedExam50Parsed: FullExamHistoryEntry[] = EMPTY_EXAM50_HISTORY;
+
+function getExam50HistorySnapshot(): FullExamHistoryEntry[] {
+  try {
+    const raw = window.localStorage.getItem(FULL_EXAM_HISTORY_KEY);
+    if (raw !== cachedExam50Raw) {
+      cachedExam50Raw = raw;
+      cachedExam50Parsed = parseFullExamHistory(raw);
+    }
+    return cachedExam50Parsed;
+  } catch {
+    return EMPTY_EXAM50_HISTORY;
+  }
+}
+
+function subscribeExam50History(listener: () => void) {
+  window.addEventListener("storage", listener);
+  window.addEventListener(FULL_EXAM_HISTORY_EVENT, listener);
+  return () => {
+    window.removeEventListener("storage", listener);
+    window.removeEventListener(FULL_EXAM_HISTORY_EVENT, listener);
+  };
+}
 
 function getErrorLogSnapshot(): ErrorLogEntry[] {
   try {
@@ -83,6 +114,11 @@ export default function ProgressPage() {
     subscribeErrorLog,
     getErrorLogSnapshot,
     () => EMPTY_ERROR_LOG,
+  );
+  const exam50History = useSyncExternalStore(
+    subscribeExam50History,
+    getExam50HistorySnapshot,
+    () => EMPTY_EXAM50_HISTORY,
   );
   const errorSummary = useMemo(() => summarizeErrorAnalytics(errorLog), [errorLog]);
 
@@ -312,6 +348,22 @@ export default function ProgressPage() {
             <Link href="/electrical-theory?mode=four-steps" className="progressAction">
               תרגל בשיטת 4 הצעדים <ArrowLeft size={16} />
             </Link>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              style={{
+                background: "transparent",
+                border: "1px solid #cbd5e1",
+                borderRadius: 10,
+                padding: "7px 12px",
+                fontSize: "0.82rem",
+                fontWeight: 700,
+                cursor: "pointer",
+                color: "inherit",
+              }}
+            >
+              🖨️ הדפס דף הכנה אישי למבחן
+            </button>
             {errorSummary.total > 0 && (
               <button
                 type="button"
@@ -331,6 +383,52 @@ export default function ProgressPage() {
               </button>
             )}
           </div>
+        </article>
+
+        <article className="progressPanelCard">
+          <div className="progressPanelTitle">
+            <span className="progressMetricIcon"><Award size={19} /></span>
+            <div>
+              <h2>🏆 היסטוריית מבחני 50 שאלות (3 שעות)</h2>
+              <p>
+                {exam50History.length > 0
+                  ? `בוצעו ${exam50History.length} מבחנים מלאים • ציון אחרון: ${exam50History[0].percentage}% (${exam50History[0].correct}/${exam50History[0].total})`
+                  : "טרם הוגש מבחן 50 שאלות — התחל סימולציה מלאה כדי לעקוב אחר מגמת השיפור שלך."}
+              </p>
+            </div>
+          </div>
+
+          {exam50History.length > 0 && (
+            <ul style={{ listStyle: "none", padding: 0, margin: "0 0 12px", display: "flex", flexDirection: "column", gap: 6 }}>
+              {exam50History.slice(0, 5).map((item) => (
+                <li
+                  key={item.id}
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    flexWrap: "wrap",
+                    gap: 6,
+                    fontSize: "0.84rem",
+                    fontWeight: 700,
+                    padding: "6px 10px",
+                    borderRadius: 8,
+                    border: "1px solid rgba(148,163,184,0.3)",
+                  }}
+                >
+                  <span>
+                    {item.percentage >= 80 ? "✅" : "📌"} {item.correct}/{item.total} ({item.percentage}%) • {item.elapsedMinutes} דק׳
+                  </span>
+                  <span>
+                    {item.weakestChapter ? `לחיזוק: פרק ${item.weakestChapter}` : "שליטה מלאה"}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <Link href="/electrical-theory?mode=exam" className="progressAction">
+            למבחן 50 השאלות ומבדק ללא רמזים <ArrowLeft size={16} />
+          </Link>
         </article>
       </section>
 
