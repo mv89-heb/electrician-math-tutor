@@ -99,11 +99,11 @@ const TOOL_ITEMS: SearchItem[] = [
   },
   {
     id: "tool-field-visuals",
-    title: "מעבדות שטח מונפשות: חדר רטוב, IP/IK, Form 1–4b ומפסק LSI",
-    subtitle: "4 סימולטורי Canvas אינטראקטיביים לתקנות החשמל ולוחות",
+    title: "מעבדות שטח מונפשות: בדיקת מתקן, EV DLM, חדר רטוב, IP/IK, Form ו-LSI",
+    subtitle: "6 סימולטורי Canvas אינטראקטיביים לתקנות החשמל, מגר/LT/פחת ולוחות",
     category: "מעבדות וכלים",
     href: "/exam-prep?tab=visuals",
-    keywords: "חדר רטוב אזור 0 1 2 3 IP IK Form 4b מידור לוחות LSI DIP מפסק אלקטרוני",
+    keywords: "בדיקת מתקן מגר פחת LT EV DLM 6mA חדר רטוב IP IK Form 4b מידור LSI DIP",
   },
   {
     id: "tool-formula-booklet",

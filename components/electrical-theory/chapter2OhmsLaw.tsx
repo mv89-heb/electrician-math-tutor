@@ -174,6 +174,46 @@ function renderCh2ExerciseAnim(id: string, canvas: HTMLCanvasElement, t: number)
     );
     ctx.fillStyle = "#94a3b8";
     ctx.fillText(isCu ? "ρ(Cu) = 0.0175 Ω·mm²/m" : "ρ(Al) = 0.028 Ω·mm²/m", W / 2, H - 20);
+  } else if (id === "2-9") {
+    // 2-9 Current Density J = I / A
+    ctx.fillStyle = "#1e293b";
+    ctx.strokeStyle = "#f97316";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(105, H / 2, 34, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + t * 1.2;
+      ctx.fillStyle = "#38bdf8";
+      ctx.beginPath();
+      ctx.arc(105 + Math.cos(a) * 16, H / 2 + Math.sin(a) * 16, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    drawArrow(ctx, 152, H / 2, 232, H / 2, "#fbbf24", 4);
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "800 12px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("צפיפות זרם: J = I / A = 15 A / 2.5 mm² = 6 A/mm²", W / 2, 26);
+    ctx.fillStyle = "#6ee7b7";
+    ctx.textAlign = "left";
+    ctx.fillText("J = 6 A/mm²", 244, H / 2 + 4);
+  } else if (id === "2-10") {
+    // 2-10 Temperature Dependence R_T = R_20(1 + alpha * dT)
+    const heat = 0.5 + 0.5 * Math.sin(t * 2);
+    const barW = 140 + heat * 60;
+    ctx.fillStyle = "#38bdf8";
+    ctx.fillRect(46, 56, 140, 26);
+    ctx.fillStyle = `rgb(${Math.round(180 + heat * 65)}, 85, 65)`;
+    ctx.fillRect(46, 94, barW, 26);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 11px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("20°C: R₂₀ = 10 Ω", 54, 73);
+    ctx.fillText("70°C: R₇₀ = 12 Ω (+20%)", 54, 111);
+    ctx.fillStyle = "#fcd34d";
+    ctx.textAlign = "center";
+    ctx.fillText("סליל נחושת מתחמם ⇒ התנגדותו עולה!", W / 2, 30);
   } else {
     // 2-8 Conductance
     const barW = 110 + Math.sin(t * 2) * 10;
@@ -710,6 +750,38 @@ export const CHAPTER_2_OHMS_LAW: ChapterDefinition = {
         { label: "שלב 2 — חישוב הזרם בעזרת המוליכות:", content: <MathLtr>I = V · G = 20 · 0.25 = 5 A</MathLtr> },
       ],
       finalAnswer: <><MathLtr>G = 0.25 S</MathLtr>{" | "}<MathLtr>I = 5 A</MathLtr></>,
+    },
+    {
+      id: "2-9",
+      topic: "צפיפות זרם",
+      title: "חישוב צפיפות זרם במוליך נחושת (J = I / A)",
+      statement: "דרך מוליך נחושת בשטח חתך 2.5 ממ״ר זורם זרם של 15 A. מהי צפיפות הזרם J במוליך?",
+      approach: "מחלקים את הזרם באמפר בשטח החתך בממ״ר. זהו מדד ישיר לעומס התרמי על המוליך.",
+      animCaption: "חתך 2.5 mm² הנושא 15 A ← צפיפות זרם 6 A/mm²",
+      given: [<MathLtr key="1">I = 15 A</MathLtr>, <MathLtr key="2">A = 2.5 mm²</MathLtr>, <MathLtr key="3">J = ?</MathLtr>],
+      steps: [
+        { label: "שלב 1 — נוסחת צפיפות זרם:", content: <MathLtr>J = <Frac num="I" den="A" /></MathLtr> },
+        { label: "שלב 2 — הצבה וחישוב:", content: <MathLtr>J = <Frac num="15 A" den="2.5 mm²" /> = 6 <Frac num="A" den="mm²" /></MathLtr> },
+      ],
+      finalAnswer: <MathLtr>J = 6 A/mm²</MathLtr>,
+    },
+    {
+      id: "2-10",
+      topic: "השפעת טמפרטורה על התנגדות",
+      title: "שינוי התנגדות סליל נחושת בעליית טמפרטורה",
+      statement: "התנגדות ליפוף נחושת (α = 0.004 1/°C) בטמפרטורת 20°C היא 10 Ω. מה תהיה התנגדותו בעבודה בטמפרטורה של 70°C?",
+      approach: "מחשבים את הפרש הטמפרטורה ΔT = 70 − 20 = 50°C ומציבים בנוסחת R_T = R₂₀ · (1 + α · ΔT).",
+      animCaption: "סליל נחושת ב-20°C (10 Ω) מתחמם ל-70°C (12 Ω)",
+      given: [
+        <MathLtr key="1">R<sub>20</sub> = 10 Ω</MathLtr>,
+        <MathLtr key="2">α = 0.004 1/°C</MathLtr>,
+        <MathLtr key="3">ΔT = 70 − 20 = 50°C</MathLtr>,
+      ],
+      steps: [
+        { label: "שלב 1 — נוסחת תלות בטמפרטורה:", content: <MathLtr>R<sub>T</sub> = R<sub>20</sub> · [1 + α · (T − 20)]</MathLtr> },
+        { label: "שלב 2 — הצבה וחישוב:", content: <MathLtr>R<sub>70</sub> = 10 · (1 + 0.004 · 50) = 10 · 1.2 = 12 Ω</MathLtr> },
+      ],
+      finalAnswer: <MathLtr>R<sub>70</sub> = 12 Ω</MathLtr>,
     },
   ],
   quiz: [

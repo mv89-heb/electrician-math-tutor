@@ -115,8 +115,8 @@ const smartToolsLabs = [
   {
     href: "/exam-prep?tab=visuals",
     icon: ShieldCheck,
-    title: "מעבדות שטח לרישוי: חדר רטוב, IP/IK, Form 1–4b ומפסק LSI",
-    description: "4 סימולטורי Canvas אינטראקטיביים לתקנות חדר אמבטיה, הגנת מעטפות, מידור לוחות וכוונון DIP.",
+    title: "6 מעבדות שטח לרישוי: בדיקת מתקן, EV DLM, חדר רטוב, IP/IK, Form ו-LSI",
+    description: "סימולטורי Canvas אינטראקטיביים לבדיקות מגר/LT/פחת לפני חח״י, עמדת EV עם DLM ו-6mA DC, חדר רטוב, IP/IK, מידור לוחות וכוונון DIP.",
     tag: "הכנה לרישוי מוסמך",
   },
   {

@@ -152,6 +152,43 @@ function renderCh4ExerciseAnim(id: string, canvas: HTMLCanvasElement, t: number)
     ctx.fillText("איבודי חום בכבל: P_loss = 10² · 0.4 = 40 W", W / 2, 34);
     ctx.fillStyle = "#fbbf24";
     ctx.fillText("הכפלת הזרם פי 2 מכפילה את החום פי 4!", W / 2, H - 18);
+  } else if (id === "4-7") {
+    // 4-7 Cascaded System Efficiency
+    ctx.fillStyle = "#0284c7";
+    ctx.fillRect(30, 56, 86, 48);
+    drawArrow(ctx, 120, 80, 152, 80, "#38bdf8", 3);
+    ctx.fillStyle = "#0d9488";
+    ctx.fillRect(156, 56, 86, 48);
+    drawArrow(ctx, 246, 80, 278, 80, "#10b981", 3);
+    ctx.fillStyle = "#10b981";
+    ctx.fillRect(282, 56, 86, 48);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 11px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("מנוע 90%", 73, 84);
+    ctx.fillText("משאבה 80%", 199, 84);
+    ctx.fillText("כולל 72%", 325, 84);
+    ctx.fillStyle = "#fcd34d";
+    ctx.fillText("נצילות מערכת בטור: η_total = 0.9 · 0.8 = 0.72 (72%)", W / 2, H - 16);
+  } else if (id === "4-8") {
+    // 4-8 Water Boiler Thermal Heating
+    const fillPct = 0.3 + 0.6 * ((t * 0.22) % 1);
+    ctx.fillStyle = "#1e293b";
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.roundRect(110, 34, 170, 94, 14);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = `rgba(239, 68, 68, ${(0.25 + fillPct * 0.45).toFixed(2)})`;
+    ctx.fillRect(114, 124 - fillPct * 86, 162, fillPct * 86);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 12px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("דוד 50 ליטר | ΔT = 40°C", 195, 76);
+    ctx.fillText("2.5 kW (η=90%) ≈ 62 דק׳", 195, 98);
+    ctx.fillStyle = "#7dd3fc";
+    ctx.fillText("Q = m · c · ΔT = P · t · η", W / 2, H - 12);
   } else {
     // 4-5 Efficiency
     ctx.fillStyle = "#38bdf8";
@@ -598,6 +635,38 @@ export const CHAPTER_4_POWER_ENERGY: ChapterDefinition = {
         { label: "שלב 2 — חישוב הזרם:", content: <MathLtr>I = <Frac num="1,000" den="230" /> ≈ 4.35 A</MathLtr> },
       ],
       finalAnswer: <><MathLtr>R = 52.9 Ω</MathLtr> | <MathLtr>I ≈ 4.35 A</MathLtr></>,
+    },
+    {
+      id: "4-7",
+      topic: "נצילות מערכת משולבת",
+      title: "נצילות כוללת של מנוע חשמלי המניע משאבת מים",
+      statement: "מנוע חשמלי בעל נצילות η₁ = 90% מניע משאבה בעלת נצילות η₂ = 80%. מהי הנצילות הכוללת של המערכת, ומהו הספק הכניסה החשמלי אם ההספק ההידראולי המועיל הוא 3.6 kW?",
+      approach: "במערכת של דרגות בטור כופלים את הנצילויות (בשבר עשרוני): η_total = η₁ · η₂, ואז P_in = P_out / η_total.",
+      animCaption: "מנוע (90%) ← משאבה (80%) ← נצילות כוללת 72%",
+      given: [<MathLtr key="1">η₁ = 0.90, η₂ = 0.80</MathLtr>, <MathLtr key="2">P<sub>out</sub> = 3.6 kW</MathLtr>],
+      steps: [
+        { label: "שלב 1 — נצילות כוללת:", content: <MathLtr>η<sub>total</sub> = 0.90 · 0.80 = 0.72 = 72%</MathLtr> },
+        { label: "שלב 2 — הספק כניסה נדרש מהרשת:", content: <MathLtr>P<sub>in</sub> = <Frac num="3.6 kW" den="0.72" /> = 5 kW</MathLtr> },
+      ],
+      finalAnswer: <><MathLtr>η<sub>total</sub> = 72%</MathLtr> | <MathLtr>P<sub>in</sub> = 5 kW</MathLtr></>,
+    },
+    {
+      id: "4-8",
+      topic: "חימום תרמי (דוד מים)",
+      title: "חישוב זמן חימום מים בדוד חשמלי",
+      statement: "דוד מים מכיל 50 ק״ג (50 ליטר) מים (c = 4,186 J/(kg·°C)). גוף חימום של 2,500 W בנצילות תרמית 90% מחמם את המים ב-ΔT = 40°C. כמה דקות יימשך החימום?",
+      approach: "מחשבים את אנרגיית החום הדרושה Q = m · c · ΔT ומחלקים בהספק החימום המועיל P · η.",
+      animCaption: "חימום 50 ליטר מים ב-40°C ע״י דוד 2.5 kW ← כ-62 דקות",
+      given: [
+        <MathLtr key="1">m = 50 kg, ΔT = 40°C</MathLtr>,
+        <MathLtr key="2">c = 4,186 J/(kg·°C)</MathLtr>,
+        <MathLtr key="3">P = 2,500 W, η = 0.90</MathLtr>,
+      ],
+      steps: [
+        { label: "שלב 1 — חישוב כמות החום הנדרשת Q:", content: <MathLtr>Q = 50 · 4,186 · 40 = 8,372,000 J</MathLtr> },
+        { label: "שלב 2 — זמן החימום בשניות ובדקות:", content: <MathLtr>t = <Frac num="8,372,000" den="2,500 · 0.9" /> ≈ 3,721 s ≈ 62 דקות</MathLtr> },
+      ],
+      finalAnswer: <><MathLtr>t ≈ 62</MathLtr> דקות (כשעה)</>,
     },
   ],
   quiz: [

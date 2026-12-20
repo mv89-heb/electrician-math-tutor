@@ -894,7 +894,7 @@ export const LICENSING_QUESTION_BANK: readonly LicensingQuestion[] = [
   },
 ];
 
-export type ExamModeKind = "quick10" | "topic" | "mock";
+export type ExamModeKind = "quick10" | "topic" | "mock" | "dynamic-calc";
 
 export type ExamAttemptTopicStat = {
   topicId: LicensingTopicId;
@@ -1012,6 +1012,191 @@ export function buildQuick10(weakTopicIds: readonly LicensingTopicId[] = [], see
 export function buildMockExam(count = 30, seed?: number): LicensingQuestion[] {
   const clamped = Math.max(10, Math.min(LICENSING_QUESTION_BANK.length, count));
   return shuffleItems(LICENSING_QUESTION_BANK, seed).slice(0, clamped);
+}
+
+/**
+ * Generates fresh parametric Licensed Electrician (חשמלאי מוסמך) calculation
+ * questions with exact arithmetic, unique distractors, and step-by-step formulas.
+ */
+export function generateDynamicLicensingQuestions(count = 10, seed?: number): LicensingQuestion[] {
+  let s = (seed ?? Date.now()) >>> 0;
+  const nextRand = () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 0x100000000;
+  };
+  const pick = <T,>(arr: readonly T[]): T => arr[Math.floor(nextRand() * arr.length)]!;
+
+  const buildChoice = (
+    id: string,
+    topicId: LicensingTopicId,
+    prompt: string,
+    correctText: string,
+    distractors: readonly string[],
+    explanation: string,
+    reference: string,
+  ): LicensingQuestion => {
+    const uniquePool: string[] = [correctText];
+    for (const d of distractors) {
+      if (!uniquePool.includes(d) && uniquePool.length < 4) uniquePool.push(d);
+    }
+    while (uniquePool.length < 4) {
+      uniquePool.push(`${uniquePool.length + 1} (לא מתאים)`);
+    }
+    const shuffled = shuffleItems(uniquePool, (s + uniquePool.length * 17) >>> 0);
+    const correctIndex = shuffled.indexOf(correctText) as 0 | 1 | 2 | 3;
+    return {
+      id,
+      topicId,
+      prompt,
+      options: [shuffled[0]!, shuffled[1]!, shuffled[2]!, shuffled[3]!],
+      correctIndex,
+      explanation,
+      reference,
+    };
+  };
+
+  const results: LicensingQuestion[] = [];
+  const safeCount = Math.max(1, Math.min(20, count));
+
+  for (let i = 0; i < safeCount; i++) {
+    const family = i % 6;
+    const qId = `dyn-calc-${i + 1}-${s % 10000}`;
+
+    if (family === 0) {
+      // 1. Fault Loop Impedance (LT) -> Prospective Short-Circuit Current Ik = 230 / Z_LT
+      const zOptions = [0.46, 0.5, 0.8, 1.0, 1.15, 2.0, 2.3] as const;
+      const zLt = pick(zOptions);
+      const ik = Math.round(230 / zLt);
+      const wrongLine = Math.round(400 / zLt);
+      const wrongMul = Math.round(230 * zLt);
+      const wrongHalf = Math.round(ik / 2);
+      results.push(
+        buildChoice(
+          qId,
+          "measurements-faults",
+          `בבדיקת לולאת תקלה (LT) בשקע חד-פאזי (Uph = 230V) נמדדה עכבה Z_LT = ${zLt} Ω. מהו זרם הקצר הצפוי (Ik) בנקודה?`,
+          `${ik} A`,
+          [`${wrongLine} A`, `${wrongMul} A`, `${wrongHalf} A`],
+          `זרם הקצר הפאזי לאדמה מחושב לפי חוק אוהם: Ik = Uph / Z_LT = 230 / ${zLt} = ${ik} A.`,
+          "מדידת לולאת תקלה (LT) — Ik = 230 / Z_LT",
+        ),
+      );
+    } else if (family === 1) {
+      // 2. Single-phase Copper Voltage Drop: dU = 2 * I * L / (56 * S)
+      const current = pick([10, 14, 16, 20, 28] as const);
+      const length = pick([28, 42, 56, 70] as const);
+      const section = pick([2.5, 4, 6, 10] as const);
+      const du = Number(((2 * current * length) / (56 * section)).toFixed(2));
+      const duPct = Number(((du / 230) * 100).toFixed(2));
+      const wrongNoTwo = Number((du / 2).toFixed(2));
+      const wrongDouble = Number((du * 2).toFixed(2));
+      const wrongAl = Number(((2 * current * length) / (35 * section)).toFixed(2));
+      results.push(
+        buildChoice(
+          qId,
+          "cables-panels",
+          `מעגל חד-פאזי (230V, cos φ = 1) מוזן בכבל נחושת (γ = 56 m/(Ω·mm²)) באורך L = ${length} m ובחתך S = ${section} mm² נושא זרם I = ${current} A. מהו מפל המתח ΔU לאורך הקו?`,
+          `${du} V (${duPct}%)`,
+          [
+            `${wrongNoTwo} V (${Number(((wrongNoTwo / 230) * 100).toFixed(2))}%)`,
+            `${wrongDouble} V (${Number(((wrongDouble / 230) * 100).toFixed(2))}%)`,
+            `${wrongAl} V (${Number(((wrongAl / 230) * 100).toFixed(2))}%)`,
+          ],
+          `במעגל חד-פאזי הזרם עובר הלוך וחזור (פקטור 2): ΔU = (2 · I · L) / (γ · S) = (2 · ${current} · ${length}) / (56 · ${section}) = ${du} V (${duPct}%).`,
+          "תכנון קווים — מפל מתח חד-פאזי (3% תאורה / 5% כוח)",
+        ),
+      );
+    } else if (family === 2) {
+      // 3. Temperature-dependent Resistance R_T = R_20 * (1 + alpha * dT)
+      const r20 = pick([5, 10, 15, 20, 25] as const);
+      const dT = pick([25, 50, 75, 100] as const);
+      const tFinal = 20 + dT;
+      const rT = Number((r20 * (1 + 0.004 * dT)).toFixed(2));
+      const wrongSub = Number((r20 * (1 - 0.004 * dT)).toFixed(2));
+      const wrongTen = Number((r20 * (1 + 0.04 * dT)).toFixed(2));
+      const wrongSame = r20;
+      results.push(
+        buildChoice(
+          qId,
+          "measurements-faults",
+          `התנגדותו של סליל נחושת (α = 0.004 1/°C) נמדדה ב-20°C והיא R20 = ${r20} Ω. מה תהיה התנגדות הסליל כאשר יתחמם ל-${tFinal}°C?`,
+          `${rT} Ω`,
+          [`${wrongSub} Ω`, `${wrongTen} Ω`, `${wrongSame} Ω`],
+          `לפי נוסחת תלות ההתנגדות בטמפרטורה: R_T = R20 · [1 + α · (T − 20)] = ${r20} · [1 + 0.004 · ${dT}] = ${rT} Ω.`,
+          "תורת החשמל — השפעת הטמפרטורה על התנגדות מוליכים",
+        ),
+      );
+    } else if (family === 3) {
+      // 4. Electronic Circuit Breaker LSI DIP Calibration
+      const inA = pick([63, 80, 100, 160] as const);
+      const lCombos = [
+        { switches: "+0.1 ו-+0.2", sum: 0.3 },
+        { switches: "+0.05 ו-+0.2", sum: 0.25 },
+        { switches: "+0.2 ו-+0.2", sum: 0.4 },
+        { switches: "+0.1, +0.2 ו-+0.2", sum: 0.5 },
+      ] as const;
+      const combo = pick(lCombos);
+      const factor = Number((0.4 + combo.sum).toFixed(2));
+      const i1 = Number((inA * factor).toFixed(1));
+      const wrongNoBase = Number((inA * combo.sum).toFixed(1));
+      const wrongFull = inA;
+      const wrongOver = Number((inA * (factor + 0.2)).toFixed(1));
+      results.push(
+        buildChoice(
+          qId,
+          "regulations",
+          `במפסק זרם אלקטרוני (LSI) בעל זרם נקוב In = ${inA} A הועלו במתגי ההגנה התרמית (L) המפסקים ${combo.switches} (בנוסף לבסיס 0.4). לאיזה זרם כוונון תרמי I1 מכוון המפסק?`,
+          `${i1} A`,
+          [`${wrongNoBase} A`, `${wrongFull} A`, `${wrongOver} A`],
+          `נוסחת כוונון L: I1 = In · (0.4 + ΣL) = ${inA} · (0.4 + ${combo.sum}) = ${inA} · ${factor} = ${i1} A.`,
+          "לוחות והגנות — כוונון מפסק זרם אלקטרוני (DIP L/S/N)",
+        ),
+      );
+    } else if (family === 4) {
+      // 5. Transformer Short-Circuit Current Isc = In * 100 / uk%
+      const inTr = pick([100, 200, 250, 400] as const);
+      const uk = pick([4, 5] as const);
+      const isc = Math.round((inTr * 100) / uk);
+      const wrongMul = Math.round(inTr * uk);
+      const wrongDiv10 = Math.round(isc / 10);
+      const wrongDouble = isc * 2;
+      results.push(
+        buildChoice(
+          qId,
+          "motors-control",
+          `לשנאי הספק זרם נקוב בצד המשני In = ${inTr} A ומתח קצר יחסי uk = ${uk}%. מהו זרם הקצר הסימטרי המרבי בהדקי השנאי (Isc)?`,
+          `${isc.toLocaleString("en-US")} A`,
+          [
+            `${wrongMul.toLocaleString("en-US")} A`,
+            `${wrongDiv10.toLocaleString("en-US")} A`,
+            `${wrongDouble.toLocaleString("en-US")} A`,
+          ],
+          `זרם הקצר בהדקי שנאי: Isc = (In · 100) / uk% = (${inTr} · 100) / ${uk} = ${isc.toLocaleString("en-US")} A.`,
+          "שנאים והגנות — חישוב זרם קצר משני (Isc)",
+        ),
+      );
+    } else {
+      // 6. Capacitor Bank Cable Design Current (×1.43 factor)
+      const inCap = pick([10, 20, 30, 40, 50] as const);
+      const iDesign = Number((inCap * 1.43).toFixed(1));
+      const wrongSame = inCap;
+      const wrongSqrt3 = Number((inCap * 1.73).toFixed(1));
+      const wrongLow = Number((inCap * 1.1).toFixed(1));
+      results.push(
+        buildChoice(
+          qId,
+          "pv-solar",
+          `לסוללת קבלים לשיפור מקדם הספק זרם נקוב In = ${inCap} A. לאיזה זרם תכנון מזערי (לפי מקדם 1.43 לקבלים) יש לתכנן את כבל ההזנה והמבטח?`,
+          `${iDesign} A`,
+          [`${wrongSame} A`, `${wrongSqrt3} A`, `${wrongLow} A`],
+          `עקב הרמוניות, סטיות קיבול ועליות מתח מתכננים קו ומבטח לקבלים לפי I_design = 1.43 · In = 1.43 · ${inCap} = ${iDesign} A.`,
+          "שיפור מקדם הספק — מקדם העמסה לקבלים (×1.43)",
+        ),
+      );
+    }
+  }
+
+  return results;
 }
 
 export function evaluateExamSession(params: {

@@ -189,6 +189,75 @@ function renderCh3ExerciseAnim(id: string, canvas: HTMLCanvasElement, t: number)
     ctx.font = "800 12px system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText("KVL בלולאה: +24 - 9 - V₂ - 5 = 0 ⇒ V₂ = 10 V", W / 2, H - 12);
+  } else if (id === "3-9") {
+    // 3-9 Battery cells in series vs parallel
+    for (let i = 0; i < 4; i++) {
+      const bx = 46 + i * 74;
+      ctx.fillStyle = "#1e293b";
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(bx, 58, 56, 44, 7);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#7dd3fc";
+      ctx.font = "800 10px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("1.5V", bx + 28, 76);
+      ctx.fillStyle = "#a7f3d0";
+      ctx.fillText("2Ah", bx + 28, 92);
+    }
+    drawFlowDots(ctx, [[46, 52], [326, 52]], t, 45, 24, "#fbbf24", 3.5);
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "800 12px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("טור: 6V / 2Ah  |  מקביל: 1.5V / 8Ah", W / 2, H - 16);
+  } else if (id === "3-10") {
+    // 3-10 Balanced Wheatstone Bridge
+    const cx = W / 2;
+    const cy = H / 2 - 4;
+    ctx.strokeStyle = "#94a3b8";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 46); ctx.lineTo(cx + 95, cy); ctx.lineTo(cx, cy + 46); ctx.lineTo(cx - 95, cy); ctx.closePath();
+    ctx.stroke();
+    ctx.strokeStyle = "#10b981";
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(cx - 95, cy); ctx.lineTo(cx + 95, cy);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    drawBadgeCircle(ctx, cx, cy, 18, "#059669", "Ig=0", 9);
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "800 11px ui-monospace, monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("R₁=10Ω", cx - 58, cy - 26);
+    ctx.fillText("R₂=20Ω", cx + 58, cy - 26);
+    ctx.fillText("R₃=15Ω", cx - 58, cy + 32);
+    ctx.fillText("Rx=30Ω", cx + 58, cy + 32);
+    ctx.fillStyle = "#6ee7b7";
+    ctx.fillText("גשר מאוזן: R₁·Rx = R₂·R₃ ⇒ Rx = 30 Ω", cx, H - 10);
+  } else if (id === "3-11") {
+    // 3-11 Delta to Star (Y) conversion
+    const cx = W / 2;
+    const cy = H / 2 - 4;
+    ctx.strokeStyle = "#f59e0b";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 46); ctx.lineTo(cx + 68, cy + 36); ctx.lineTo(cx - 68, cy + 36); ctx.closePath();
+    ctx.stroke();
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy); ctx.lineTo(cx, cy - 46);
+    ctx.moveTo(cx, cy); ctx.lineTo(cx + 68, cy + 36);
+    ctx.moveTo(cx, cy); ctx.lineTo(cx - 68, cy + 36);
+    ctx.stroke();
+    drawBadgeCircle(ctx, cx, cy, 7 + Math.sin(t * 4) * 1.5, "#38bdf8", "", 8);
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "800 12px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("משולש סימטרי Δ (12Ω) ← כוכב Y (R_Y = 12/3 = 4Ω)", cx, H - 10);
   } else {
     // 3-8 Real source
     ctx.strokeStyle = "#f59e0b";
@@ -715,6 +784,48 @@ export const CHAPTER_3_DC_CIRCUITS: ChapterDefinition = {
         { label: "שלב 2 — חישוב מתח ההדקים:", content: <MathLtr>V = E - I · r = 12 - 2 · 0.5 = 11 V</MathLtr> },
       ],
       finalAnswer: <><MathLtr>I = 2 A</MathLtr> | <MathLtr>V = 11 V</MathLtr></>,
+    },
+    {
+      id: "3-9",
+      topic: "חיבור סוללות ומצברים",
+      title: "השוואת חיבור 4 תאים בטור לעומת במקביל",
+      statement: "נתונים 4 תאים זהים, כל אחד במתח 1.5 V וקיבולת 2 Ah. מהו המתח הכולל והקיבולת הכוללת בחיבור טורי ובחיבור מקבילי?",
+      approach: "בטור המתחים מתחברים והקיבולת נשארת קבועה; במקביל המתח נשאר זהה והקיבולות (Ah) מתחברות.",
+      animCaption: "4 תאי 1.5V/2Ah: בטור 6V/2Ah, במקביל 1.5V/8Ah",
+      given: [<MathLtr key="1">n = 4 תאים</MathLtr>, <MathLtr key="2">E<sub>cell</sub> = 1.5 V, C<sub>cell</sub> = 2 Ah</MathLtr>],
+      steps: [
+        { label: "שלב 1 — חיבור טורי:", content: <MathLtr>E<sub>T</sub> = 4 · 1.5 = 6 V &nbsp;|&nbsp; C<sub>T</sub> = 2 Ah</MathLtr> },
+        { label: "שלב 2 — חיבור מקבילי:", content: <MathLtr>E<sub>T</sub> = 1.5 V &nbsp;|&nbsp; C<sub>T</sub> = 4 · 2 = 8 Ah</MathLtr> },
+      ],
+      finalAnswer: <>בטור: <MathLtr>6 V, 2 Ah</MathLtr> | במקביל: <MathLtr>1.5 V, 8 Ah</MathLtr></>,
+    },
+    {
+      id: "3-10",
+      topic: "גשר ויטסטון",
+      title: "מציאת נגד נעלם בגשר ויטסטון מאוזן",
+      statement: "בגשר ויטסטון מאוזן (זרם בגלוונומטר I_g = 0) נתונים R₁ = 10 Ω, R₂ = 20 Ω ו-R₃ = 15 Ω. מצאו את הנגד הנעלם R_x.",
+      approach: "בתנאי איזון של גשר ויטסטון מכפלת הזרועות הנגדיות שווה: R₁ · R_x = R₂ · R₃.",
+      animCaption: "גשר ויטסטון מאוזן (Ig = 0) ⇒ R_x = 30 Ω",
+      given: [<MathLtr key="1">R₁ = 10 Ω, R₂ = 20 Ω</MathLtr>, <MathLtr key="2">R₃ = 15 Ω, I<sub>g</sub> = 0</MathLtr>],
+      steps: [
+        { label: "שלב 1 — תנאי איזון גשר ויטסטון:", content: <MathLtr>R₁ · R<sub>x</sub> = R₂ · R₃</MathLtr> },
+        { label: "שלב 2 — בידוד R_x והצבה:", content: <MathLtr>R<sub>x</sub> = <Frac num="20 · 15" den="10" /> = <Frac num="300" den="10" /> = 30 Ω</MathLtr> },
+      ],
+      finalAnswer: <MathLtr>R<sub>x</sub> = 30 Ω</MathLtr>,
+    },
+    {
+      id: "3-11",
+      topic: "המרת משולש–כוכב (Δ ↔ Y)",
+      title: "המרת רשת נגדים סימטרית ממשולש (Δ) לכוכב (Y)",
+      statement: "שלושה נגדים זהים של 12 Ω מחוברים במשולש (Δ). מהו ערכו של כל נגד ברשת כוכב (Y) שקולה?",
+      approach: "במערכת סימטרית (כל הנגדים שווים), נגד בכוכב קטן פי 3 מנגד במשולש: R_Y = R_Δ / 3.",
+      animCaption: "המרה סימטרית Δ → Y: כל נגד של 12 Ω הופך ל-4 Ω",
+      given: [<MathLtr key="1">R<sub>Δ</sub> = 12 Ω (סימטרי)</MathLtr>, <MathLtr key="2">R<sub>Y</sub> = ?</MathLtr>],
+      steps: [
+        { label: "שלב 1 — נוסחת המרה סימטרית:", content: <MathLtr>R<sub>Y</sub> = <Frac num="R_Δ" den="3" /></MathLtr> },
+        { label: "שלב 2 — הצבה וחישוב:", content: <MathLtr>R<sub>Y</sub> = <Frac num="12" den="3" /> = 4 Ω</MathLtr> },
+      ],
+      finalAnswer: <MathLtr>R<sub>Y</sub> = 4 Ω</MathLtr>,
     },
   ],
   quiz: [

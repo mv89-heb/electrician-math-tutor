@@ -4,6 +4,7 @@ import {
   buildQuick10,
   buildTopicSimulation,
   evaluateExamSession,
+  generateDynamicLicensingQuestions,
   LICENSING_QUESTION_BANK,
   LICENSING_TOPICS,
   summarizeExamJournal,
@@ -71,5 +72,19 @@ describe("licensing-exam engine (חשמלאי מוסמך)", () => {
     expect(overview.totalAttempts).toBe(1);
     expect(overview.strongTopics.map((t) => t.topicId)).toContain("earthing");
     expect(overview.weakTopics.map((t) => t.topicId)).toContain("ev-charging");
+  });
+
+  it("generates deterministic parametric calculation questions with 4 unique options", () => {
+    const first = generateDynamicLicensingQuestions(12, 2026);
+    const second = generateDynamicLicensingQuestions(12, 2026);
+    expect(first).toHaveLength(12);
+    expect(first.map((q) => q.prompt)).toEqual(second.map((q) => q.prompt));
+
+    for (const q of first) {
+      expect(new Set(q.options).size).toBe(4);
+      expect(q.correctIndex).toBeGreaterThanOrEqual(0);
+      expect(q.correctIndex).toBeLessThanOrEqual(3);
+      expect(q.explanation.length).toBeGreaterThan(10);
+    }
   });
 });

@@ -7,6 +7,7 @@ import {
   buildQuick10,
   buildTopicSimulation,
   evaluateExamSession,
+  generateDynamicLicensingQuestions,
   LICENSING_QUESTION_BANK,
   LICENSING_TOPICS,
   PASSING_PERCENTAGE,
@@ -35,6 +36,10 @@ import {
   PanelFormsCanvas,
   WetRoomZonesCanvas,
 } from "./FieldReferenceCanvases";
+import {
+  EvDlmChargingCanvas,
+  InstallationInspectionCanvas,
+} from "./AdvancedFieldLabs";
 import styles from "./ExamPrepHub.module.css";
 
 type ExamPrepTab = "sims" | "journal" | "cable" | "visuals" | "formulas" | "regs";
@@ -457,7 +462,7 @@ export function ExamPrepHub() {
         <h1>מרכז ההכנה למבחן רישוי חשמלאי מוסמך</h1>
         <p className={styles.heroLead}>
           סימולציות מבחן לפי נושאים, תרגול Quick 10 מותאם לנקודות החולשה שלך, יומן מבחנים אישי,
-          מחשבון שטח חתך כבל תלת-קריטריוני, 4 מעבדות שטח מונפשות, נוסחאון מורחב ותקציר תקנות (כולל PV ו-EV).
+          מחשבון שטח חתך כבל תלת-קריטריוני, 6 מעבדות שטח מונפשות, נוסחאון מורחב ותקציר תקנות (כולל PV ו-EV).
         </p>
 
         <div className={styles.heroStats}>
@@ -616,6 +621,28 @@ export function ExamPrepHub() {
                     }
                   >
                     התחל מבחן מתוזמן
+                  </button>
+                </article>
+
+                <article className={styles.modeCard}>
+                  <div>
+                    <h3>🧮 אימון חישובי אינסופי (מספרים חדשים)</h3>
+                    <p>מחולל אוטומטית 10 שאלות חישוב עם נתונים חדשים בכל הפעלה: LT, מפל מתח, טמפרטורה α, כוונון LSI, קצר שנאי וקבלים ×1.43.</p>
+                  </div>
+                  <button
+                    type="button"
+                    className={styles.tealBtn}
+                    onClick={() =>
+                      startSession(
+                        "dynamic-calc",
+                        "אימון חישובי דינמי (10 שאלות)",
+                        generateDynamicLicensingQuestions(10),
+                        null,
+                        instantFeedbackPref,
+                      )
+                    }
+                  >
+                    הגרל 10 שאלות חישוב חדשות
                   </button>
                 </article>
               </div>
@@ -1298,10 +1325,12 @@ export function ExamPrepHub() {
       )}
 
       {/* ===================================================================
-          TAB 4: 4 INTERACTIVE ANIMATED FIELD REFERENCE CANVASES
+          TAB 4: 6 INTERACTIVE ANIMATED FIELD REFERENCE CANVASES
          =================================================================== */}
       {activeTab === "visuals" && (
         <section className={styles.refLabsStack}>
+          <InstallationInspectionCanvas />
+          <EvDlmChargingCanvas />
           <WetRoomZonesCanvas />
           <IpIkGuideCanvas />
           <PanelFormsCanvas />

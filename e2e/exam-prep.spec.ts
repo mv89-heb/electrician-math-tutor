@@ -30,10 +30,17 @@ test("licensed electrician exam-prep hub supports Quick 10, journal, cable sizin
   await expect(page.getByRole("heading", { name: /מחשבון שטח חתך כבל/ })).toBeVisible();
   await expect(page.getByText(/mm²/).first()).toBeVisible();
 
-  // Verify all 4 animated HTML5 Canvas field references render
+  // Verify all 6 animated HTML5 Canvas field references render (including Inspection & EV DLM labs)
   await page.getByRole("tab", { name: /עזרים מונפשים/ }).click();
-  await expect(page.locator("canvas")).toHaveCount(4);
+  await expect(page.locator("canvas")).toHaveCount(6);
   await expect(page.locator("canvas").first()).toBeVisible();
+
+  // Verify dynamic calculation mode generates 10 fresh questions
+  await page.getByRole("tab", { name: /Quick 10 וסימולציות/ }).click();
+  await page.getByRole("button", { name: /חזרה לבחירת סימולציה/ }).click();
+  await page.getByRole("button", { name: /הגרל 10 שאלות חישוב חדשות/ }).click();
+  await expect(page.getByText(/אימון חישובי דינמי/)).toBeVisible();
+  await expect(page.getByText(/שאלה 1 מתוך 10/)).toBeVisible();
 
   // Verify Extended Formula Booklet & Regulations tabs
   await page.getByRole("tab", { name: /נוסחאון וטיפים/ }).click();
