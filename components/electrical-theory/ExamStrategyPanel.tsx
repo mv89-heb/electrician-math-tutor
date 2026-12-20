@@ -78,17 +78,18 @@ const CHECKLIST_ITEMS = [
   },
   {
     id: "c3",
-    title: "בדיקת סימנים (+ / −)",
-    desc: "בדוק פוטנציאל ומתח (U_AB מול U_BA), עודף אלקטרונים (שלילי) וכיוון משיכה/דחייה.",
+    title: "בדיקת סימנים (+ / −) ותאומים",
+    desc: "בדוק פוטנציאל ומתח (U_AB מול U_BA), עודף אלקטרונים (שלילי) וזוגות 'תאומים' באופציות התשובה.",
   },
   {
     id: "c4",
-    title: "השוואה בין המחברת לדף התשובות",
-    desc: "עבור שורה-שורה וודא שמה שסימנת בטיוטה הועתק בדיוק לאותה שורה ואות בדף התשובות.",
+    title: "טריק Ans במחשבון + השוואה לדף התשובות",
+    desc: "בחישובי שבר (קולון / צפיפות זרם) חשב מכנה ← '=' ואז מונה ÷ Ans; לבסוף השווה שורה-שורה מול דף התשובות.",
   },
 ] as const;
 
 type MarkState = "none" | "star" | "circle";
+type OptionJudge = "none" | "check" | "cross";
 type StrategyTab = "minisim" | "timeplan" | "checklist";
 
 export function ExamStrategyPanel() {
@@ -99,6 +100,7 @@ export function ExamStrategyPanel() {
   const [secondsLeft, setSecondsLeft] = useState(15 * 60);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [marks, setMarks] = useState<Record<string, MarkState>>({});
+  const [optionJudges, setOptionJudges] = useState<Record<string, OptionJudge>>({});
   const [submitted, setSubmitted] = useState(false);
 
   // 10-minute final checklist state
@@ -126,11 +128,21 @@ export function ExamStrategyPanel() {
     });
   }
 
+  function cycleOptionJudge(qId: string, optIdx: number) {
+    const key = `${qId}-${optIdx}`;
+    setOptionJudges((prev) => {
+      const cur = prev[key] ?? "none";
+      const next: OptionJudge = cur === "none" ? "cross" : cur === "cross" ? "check" : "none";
+      return { ...prev, [key]: next };
+    });
+  }
+
   function resetMiniSim() {
     setSimStarted(true);
     setSecondsLeft(15 * 60);
     setAnswers({});
     setMarks({});
+    setOptionJudges({});
     setSubmitted(false);
   }
 
@@ -223,40 +235,56 @@ export function ExamStrategyPanel() {
 
                   <MarkerPromptBox key={q.id} text={q.promptHe} compact />
 
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 8 }}>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(175px, 1fr))", gap: 8 }}>
                     {q.options.map((opt, optIdx) => {
                       const isPicked = picked === optIdx;
                       const showRight = submitted && optIdx === q.correctIndex;
                       const showWrong = submitted && isPicked && !isCorrect;
+                      const judge = optionJudges[`${q.id}-${optIdx}`] ?? "none";
                       return (
-                        <button
-                          key={optIdx}
-                          type="button"
-                          disabled={submitted}
-                          onClick={() => {
-                            if (!simStarted) setSimStarted(true);
-                            setAnswers((prev) => ({ ...prev, [q.id]: optIdx }));
-                          }}
-                          className={`${styles.optionBtn} ${
-                            showRight
-                              ? styles.optionBtnCorrect
-                              : showWrong
-                                ? styles.optionBtnEliminated
-                                : isPicked
-                                  ? styles.exPillActive
-                                  : ""
-                          }`}
-                          style={{ padding: "9px 12px", fontSize: "0.9rem" }}
-                        >
-                          <span>
-                            <strong>{HEBREW_OPT[optIdx]}</strong>{" "}
-                            <span dir="ltr" style={{ unicodeBidi: "isolate" }}>
-                              {opt}
+                        <div key={optIdx} style={{ display: "flex", gap: 4, alignItems: "stretch" }}>
+                          <button
+                            type="button"
+                            disabled={submitted}
+                            onClick={() => {
+                              if (!simStarted) setSimStarted(true);
+                              setAnswers((prev) => ({ ...prev, [q.id]: optIdx }));
+                            }}
+                            className={`${styles.optionBtn} ${
+                              showRight
+                                ? styles.optionBtnCorrect
+                                : showWrong
+                                  ? styles.optionBtnEliminated
+                                  : isPicked
+                                    ? styles.exPillActive
+                                    : judge === "cross"
+                                      ? styles.optionBtnEliminated
+                                      : ""
+                            }`}
+                            style={{ padding: "9px 10px", fontSize: "0.9rem", flex: 1 }}
+                          >
+                            <span>
+                              <strong>{HEBREW_OPT[optIdx]}</strong>{" "}
+                              <span dir="ltr" style={{ unicodeBidi: "isolate" }}>
+                                {opt}
+                              </span>
                             </span>
-                          </span>
-                          {showRight && <span>✅</span>}
-                          {showWrong && <span>❌</span>}
-                        </button>
+                            {showRight && <span>✅</span>}
+                            {showWrong && <span>❌</span>}
+                          </button>
+                          {!submitted && (
+                            <button
+                              type="button"
+                              onClick={() => cycleOptionJudge(q.id, optIdx)}
+                              className={styles.trapRemoveBtn}
+                              title="פסילה מהירה (✗) או סימון מועמד (✓)"
+                              aria-label={`סמן פסילה או אישור לאפשרות ${HEBREW_OPT[optIdx]}`}
+                              style={{ minWidth: 32, padding: "0 6px" }}
+                            >
+                              {judge === "none" ? "✗/✓" : judge === "cross" ? "✗" : "✓"}
+                            </button>
+                          )}
+                        </div>
                       );
                     })}
                   </div>
