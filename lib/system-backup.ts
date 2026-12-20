@@ -10,6 +10,13 @@ import {
   parseFlashcardsProgress,
   type FlashcardsProgressState,
 } from "./flashcards";
+import {
+  FOUR_STEP_STORAGE_KEY,
+  FOUR_STEP_TRAPS_STORAGE_KEY,
+  parseCompletedFourStepIds,
+  parsePersonalTraps,
+  type PersonalTrapEntry,
+} from "./four-step-practice";
 import { emptyLearningState, loadLearningState, saveLearningState, type LearningState } from "./learning";
 import {
   emptyExamJournal,
@@ -34,6 +41,8 @@ export type SystemBackupPayload = {
   electricalTheory: ElectricalTheoryProgress;
   examJournal?: ExamJournalState;
   flashcards?: FlashcardsProgressState;
+  fourStepCompleted?: string[];
+  fourStepTraps?: PersonalTrapEntry[];
 };
 
 export function createSystemBackup(storage: Storage | null): SystemBackupPayload {
@@ -50,6 +59,12 @@ export function createSystemBackup(storage: Storage | null): SystemBackupPayload
   const flashcards = parseFlashcardsProgress(
     storage ? storage.getItem(FLASHCARDS_STORAGE_KEY) : null,
   );
+  const fourStepCompleted = parseCompletedFourStepIds(
+    storage ? storage.getItem(FOUR_STEP_STORAGE_KEY) : null,
+  );
+  const fourStepTraps = parsePersonalTraps(
+    storage ? storage.getItem(FOUR_STEP_TRAPS_STORAGE_KEY) : null,
+  );
 
   return {
     schema: "sparky-full-backup-v1",
@@ -59,6 +74,8 @@ export function createSystemBackup(storage: Storage | null): SystemBackupPayload
     electricalTheory,
     examJournal,
     flashcards,
+    fourStepCompleted,
+    fourStepTraps,
   };
 }
 
@@ -106,6 +123,12 @@ export function parseSystemBackupJson(raw: string): ParsedBackupResult {
     const flashcards = parseFlashcardsProgress(
       parsed.flashcards ? JSON.stringify(parsed.flashcards) : null,
     );
+    const fourStepCompleted = parseCompletedFourStepIds(
+      parsed.fourStepCompleted ? JSON.stringify(parsed.fourStepCompleted) : null,
+    );
+    const fourStepTraps = parsePersonalTraps(
+      parsed.fourStepTraps ? JSON.stringify(parsed.fourStepTraps) : null,
+    );
 
     return {
       ok: true,
@@ -117,6 +140,8 @@ export function parseSystemBackupJson(raw: string): ParsedBackupResult {
         electricalTheory,
         examJournal,
         flashcards,
+        fourStepCompleted,
+        fourStepTraps,
       },
     };
   } catch {
@@ -137,6 +162,14 @@ export function applySystemBackup(storage: Storage | null, payload: SystemBackup
     FLASHCARDS_STORAGE_KEY,
     JSON.stringify(payload.flashcards ?? emptyFlashcardsProgress()),
   );
+  storage.setItem(
+    FOUR_STEP_STORAGE_KEY,
+    JSON.stringify(payload.fourStepCompleted ?? []),
+  );
+  storage.setItem(
+    FOUR_STEP_TRAPS_STORAGE_KEY,
+    JSON.stringify(payload.fourStepTraps ?? []),
+  );
 }
 
 export function clearAllSystemProgress(storage: Storage | null): void {
@@ -146,4 +179,6 @@ export function clearAllSystemProgress(storage: Storage | null): void {
   storage.setItem(ELECTRICAL_THEORY_STORAGE_KEY, JSON.stringify(emptyElectricalTheoryProgress()));
   storage.setItem(EXAM_JOURNAL_STORAGE_KEY, JSON.stringify(emptyExamJournal()));
   storage.setItem(FLASHCARDS_STORAGE_KEY, JSON.stringify(emptyFlashcardsProgress()));
+  storage.setItem(FOUR_STEP_STORAGE_KEY, JSON.stringify([]));
+  storage.setItem(FOUR_STEP_TRAPS_STORAGE_KEY, JSON.stringify([]));
 }

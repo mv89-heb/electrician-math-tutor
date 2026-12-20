@@ -129,6 +129,9 @@ export function notifyAllSystemProgressStores(): void {
   cachedLearningRaw = undefined;
   cachedSubjectRaw = undefined;
   dispatchSyncEvent();
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event("sparky-four-step-store-change"));
+  }
 }
 
 /* =========================================================================

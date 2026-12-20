@@ -13,7 +13,7 @@ type MarkerPromptBoxProps = {
 };
 
 const QUESTION_WORD_PATTERN =
-  /^(מהו|מהי|מה|חשב|חשבו|כמה|מצא|מצאו|השדה|החשמלי\?|המטען|ההתנגדות|הכוח|הזרם|המתח|ההספק|העכבה|קבוע|הזמן|השטף|מקדם|צפיפות|האנרגיה|היגב|U_BA\?|U₂\?|R_T\?|X_L\?|Z\?|U_rms\?|U_ph\?|P\?|I_L\?|τ\?|W_C\?|S\?|ΔU\?|I\?|Φ\?|F\?|U₂\?|α)$/;
+  /^(מהו|מהי|מה|חשב|חשבו|כמה|מצא|מצאו|השדה|החשמלי|המטען|ההתנגדות|הכוח|הזרם|המתח|ההספק|העכבה|קבוע|הזמן|השטף|מקדם|צפיפות|האנרגיה|היגב|U_BA|U₂|R_T|X_L|Z|U_rms|U_ph|P|I_L|τ|W_C|S|ΔU|I|Φ|F|α)$/;
 
 function isLikelyDataToken(token: string, nextToken?: string): boolean {
   if (/\d/.test(token)) return true;

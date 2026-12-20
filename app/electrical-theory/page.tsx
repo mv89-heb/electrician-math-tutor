@@ -36,5 +36,11 @@ export default async function ElectricalTheoryPage({
   const initialMode =
     modeCandidate && VALID_MODES.has(modeCandidate) ? modeCandidate : "chapters";
 
-  return <ElectricalTheoryHub initialChapter={initialChapter} initialMode={initialMode} />;
+  return (
+    <ElectricalTheoryHub
+      key={`${initialChapter}-${initialMode}`}
+      initialChapter={initialChapter}
+      initialMode={initialMode}
+    />
+  );
 }

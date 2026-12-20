@@ -307,7 +307,9 @@ export function ExamStrategyPanel() {
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, marginTop: 14, flexWrap: "wrap" }}>
             {!submitted ? (
               <button type="button" className={styles.primaryBtn} onClick={() => setSubmitted(true)}>
-                ✓ בדוק את הבוחן ({Object.keys(answers).length}/{MINI_SIM_QUESTIONS.length})
+                {Object.keys(answers).length < MINI_SIM_QUESTIONS.length
+                  ? `✓ בדוק את הבוחן (${Object.keys(answers).length}/${MINI_SIM_QUESTIONS.length} — נותרו ${MINI_SIM_QUESTIONS.length - Object.keys(answers).length} ריקות!)`
+                  : `✓ בדוק את הבוחן (${MINI_SIM_QUESTIONS.length}/${MINI_SIM_QUESTIONS.length})`}
               </button>
             ) : (
               <div style={{ fontWeight: 900, fontSize: "1.02rem", color: score >= 4 ? "#166534" : "#9a3412" }}>

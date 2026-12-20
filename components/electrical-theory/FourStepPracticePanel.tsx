@@ -200,7 +200,7 @@ export function FourStepPracticePanel({ chapterId = "all" }: FourStepPracticePan
 
   // 10-minute no-calculator sprint state
   const [sprintSecondsLeft, setSprintSecondsLeft] = useState(600);
-  const [sprintSolvedCount, setSprintSolvedCount] = useState(0);
+  const [sprintSolvedIds, setSprintSolvedIds] = useState<string[]>([]);
 
   // Persisted progress & personal traps (SSR-safe external store)
   const completedIds = useSyncExternalStore(
@@ -226,13 +226,16 @@ export function FourStepPracticePanel({ chapterId = "all" }: FourStepPracticePan
 
   const exercise: FourStepExercise = exercises[exerciseIndex % exercises.length] ?? exercises[0];
 
+  const sprintFinishedAll =
+    trackMode === "sprint" && sprintSolvedIds.length >= exercises.length;
+
   useEffect(() => {
-    if (trackMode !== "sprint") return;
+    if (trackMode !== "sprint" || sprintFinishedAll) return;
     const timerId = window.setInterval(() => {
       setSprintSecondsLeft((sec) => (sec > 0 ? sec - 1 : 0));
     }, 1000);
     return () => window.clearInterval(timerId);
-  }, [trackMode]);
+  }, [trackMode, sprintFinishedAll]);
 
   function resetExerciseState(nextEx?: FourStepExercise) {
     setActiveTargetId(nextEx?.targets[0]?.id ?? null);
@@ -258,7 +261,7 @@ export function FourStepPracticePanel({ chapterId = "all" }: FourStepPracticePan
     setExerciseIndex(0);
     if (nextMode === "sprint") {
       setSprintSecondsLeft(600);
-      setSprintSolvedCount(0);
+      setSprintSolvedIds([]);
       resetExerciseState(buildSprintDeck(selectedChapter, 5)[0]);
     } else {
       resetExerciseState(getFourStepExercisesByChapter(selectedChapter)[0]);
@@ -365,7 +368,7 @@ export function FourStepPracticePanel({ chapterId = "all" }: FourStepPracticePan
       setIsolationSolved(true);
       setStep3BFeedback({ ok: true, msg: opt.feedbackHe });
       if (trackMode === "sprint") {
-        setSprintSolvedCount((c) => Math.min(exercises.length, c + 1));
+        setSprintSolvedIds((prev) => (prev.includes(exercise.id) ? prev : [...prev, exercise.id]));
         markCompleted(exercise.id);
       }
     } else {
@@ -597,7 +600,9 @@ export function FourStepPracticePanel({ chapterId = "all" }: FourStepPracticePan
       {trackMode === "sprint" && (
         <div className={styles.sprintBar} role="status" aria-live="polite">
           <span>
-            ⏱️ אימון ספרינט (ללא מחשבון): אותיות ← נוסחה ← המרת SI ← נוסחה מבודדת | הושלמו {sprintSolvedCount} / {exercises.length}
+            {sprintFinishedAll
+              ? `🏆 כל הכבוד! השלמת את כל ${exercises.length} שאלות הספרינט ללא מחשבון!`
+              : `⏱️ אימון ספרינט (ללא מחשבון): אותיות ← נוסחה ← המרת SI ← נוסחה מבודדת | הושלמו ${sprintSolvedIds.length} / ${exercises.length}`}
           </span>
           <span className={styles.sprintTimer} dir="ltr">
             {sprintMins}:{sprintSecs}
@@ -905,7 +910,7 @@ export function FourStepPracticePanel({ chapterId = "all" }: FourStepPracticePan
             {trackMode === "formulas-only"
               ? "⚡ סבב נוסחאות הושלם (בלי מחשבון)!"
               : trackMode === "sprint"
-                ? `⏱️ שאלת ספרינט הושלמה (ללא מחשבון)! (${sprintSolvedCount}/${exercises.length})`
+                ? `⏱️ שאלת ספרינט הושלמה (ללא מחשבון)! (${sprintSolvedIds.length}/${exercises.length})`
                 : "🎉 פתרת את התרגיל לפי תבנית 4 הצעדים!"}
           </h4>
           <ol className={styles.recapList}>

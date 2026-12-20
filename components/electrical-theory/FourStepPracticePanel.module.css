@@ -764,4 +764,170 @@
   font-weight: 800;
 }
 
+/* =========================================================
+   DARK MODE SUPPORT (html[data-theme="dark"])
+   ========================================================= */
+:global(html[data-theme="dark"]) .panel {
+  background: #0f172a;
+  border-color: #1e293b;
+  color: #f1f5f9;
+}
+
+:global(html[data-theme="dark"]) .header {
+  border-bottom-color: #1e293b;
+}
+
+:global(html[data-theme="dark"]) .titleWrap h3,
+:global(html[data-theme="dark"]) .stepTitle,
+:global(html[data-theme="dark"]) .targetPhrase,
+:global(html[data-theme="dark"]) .promptText {
+  color: #f8fafc;
+}
+
+:global(html[data-theme="dark"]) .titleWrap p,
+:global(html[data-theme="dark"]) .stepSub,
+:global(html[data-theme="dark"]) .targetRole {
+  color: #94a3b8;
+}
+
+:global(html[data-theme="dark"]) .modeBtn,
+:global(html[data-theme="dark"]) .filterChip,
+:global(html[data-theme="dark"]) .exPill,
+:global(html[data-theme="dark"]) .trapRemoveBtn,
+:global(html[data-theme="dark"]) .markerToolBtn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+:global(html[data-theme="dark"]) .modeBtnActive {
+  background: #0284c7;
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+:global(html[data-theme="dark"]) .filterChipActive {
+  background: #38bdf8;
+  border-color: #38bdf8;
+  color: #0f172a;
+}
+
+:global(html[data-theme="dark"]) .exPillActive {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: #38bdf8;
+  color: #7dd3fc;
+}
+
+:global(html[data-theme="dark"]) .exPillDone {
+  background: rgba(34, 197, 94, 0.18);
+  border-color: #22c55e;
+  color: #86efac;
+}
+
+:global(html[data-theme="dark"]) .stepBadge {
+  background: #1e293b;
+  border-color: #334155;
+  color: #94a3b8;
+}
+
+:global(html[data-theme="dark"]) .stepBadgeActive {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: #38bdf8;
+  color: #7dd3fc;
+}
+
+:global(html[data-theme="dark"]) .stepBadgeDone {
+  background: rgba(34, 197, 94, 0.18);
+  border-color: #22c55e;
+  color: #86efac;
+}
+
+:global(html[data-theme="dark"]) .promptCard,
+:global(html[data-theme="dark"]) .stepCard,
+:global(html[data-theme="dark"]) .calcSummary,
+:global(html[data-theme="dark"]) .threeColWrap {
+  background: #111827;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
+:global(html[data-theme="dark"]) .markerPromptText,
+:global(html[data-theme="dark"]) .optionBtn,
+:global(html[data-theme="dark"]) .symbolChip,
+:global(html[data-theme="dark"]) .calcInput,
+:global(html[data-theme="dark"]) .trapItem,
+:global(html[data-theme="dark"]) .whatIfBox {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+:global(html[data-theme="dark"]) .symbolLetter,
+:global(html[data-theme="dark"]) .unitTag {
+  background: #334155;
+  color: #f8fafc;
+}
+
+:global(html[data-theme="dark"]) .targetSlot {
+  background: #1e293b;
+  border-color: #475569;
+}
+
+:global(html[data-theme="dark"]) .targetSlotGiven {
+  background: rgba(250, 204, 21, 0.14);
+  border-color: #ca8a04;
+}
+
+:global(html[data-theme="dark"]) .targetSlotUnknown {
+  background: rgba(244, 114, 182, 0.14);
+  border-color: #db2777;
+}
+
+:global(html[data-theme="dark"]) .targetSlotMatched {
+  background: rgba(34, 197, 94, 0.16);
+  border-color: #22c55e;
+}
+
+:global(html[data-theme="dark"]) .targetAnswer {
+  background: #0f172a;
+  color: #f8fafc;
+}
+
+:global(html[data-theme="dark"]) .sanityBox {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.35);
+  color: #bae6fd;
+}
+
+:global(html[data-theme="dark"]) .recapCard {
+  background: rgba(22, 163, 74, 0.14);
+  border-color: #22c55e;
+}
+
+:global(html[data-theme="dark"]) .recapTitle,
+:global(html[data-theme="dark"]) .recapList {
+  color: #bbf7d0;
+}
+
+:global(html[data-theme="dark"]) .threeColTable th {
+  background: #1e293b;
+  color: #f8fafc;
+  border-bottom-color: #334155;
+}
+
+:global(html[data-theme="dark"]) .threeColTable td {
+  color: #e2e8f0;
+  border-bottom-color: #1e293b;
+}
+
+:global(html[data-theme="dark"]) .threeColWarn {
+  background: rgba(245, 158, 11, 0.14);
+  color: #fde68a;
+}
+
+:global(html[data-theme="dark"]) .markerToken:hover {
+  background: #334155;
+}
+
+
 
