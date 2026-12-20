@@ -23,6 +23,7 @@ import {
   type PracticeTrackMode,
 } from "../../lib/four-step-practice";
 import styles from "./FourStepPracticePanel.module.css";
+import { MarkerPromptBox } from "./MarkerPromptBox";
 
 type FourStepPracticePanelProps = {
   /** Pass a specific chapterId when embedded inside a chapter, or "all" for the hub-wide trainer */
@@ -602,10 +603,11 @@ export function FourStepPracticePanel({ chapterId = "all" }: FourStepPracticePan
                 : "🧮 מצב מלא: 4 צעדים"}
           </span>
         </div>
-        <div className={styles.promptText}>{exercise.promptHe}</div>
+        <MarkerPromptBox key={exercise.id} text={exercise.promptHe} />
         <div className={styles.markerLegend}>
-          <span className={styles.markerGiven}>🟡 צהוב = נתונים שיש לי</span>
-          <span className={styles.markerUnknown}>🩷 ורוד = מה ששואלים (הנעלם)</span>
+          <span style={{ fontSize: "0.78rem", color: "#475569" }}>
+            💡 לחץ על מילים בשאלה למעלה כדי למרקר אותן בצהוב (נתונים) או בוורוד (מה ששואלים)
+          </span>
           <button
             type="button"
             className={styles.trapRemoveBtn}

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import styles from "./FourStepPracticePanel.module.css";
+import { MarkerPromptBox } from "./MarkerPromptBox";
 
 type MiniSimQuestion = {
   id: string;
@@ -220,7 +221,7 @@ export function ExamStrategyPanel() {
                     </button>
                   </div>
 
-                  <div style={{ fontWeight: 800, fontSize: "0.98rem", marginBottom: 10 }}>{q.promptHe}</div>
+                  <MarkerPromptBox key={q.id} text={q.promptHe} compact />
 
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 8 }}>
                     {q.options.map((opt, optIdx) => {
