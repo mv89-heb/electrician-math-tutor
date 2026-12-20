@@ -131,6 +131,7 @@ export function notifyAllSystemProgressStores(): void {
   dispatchSyncEvent();
   if (typeof window !== "undefined") {
     window.dispatchEvent(new Event("sparky-four-step-store-change"));
+    window.dispatchEvent(new Event("sparky-error-analytics-change"));
   }
 }
 

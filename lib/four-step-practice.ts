@@ -2848,3 +2848,91 @@ export function buildSprintDeck(
   }
   return picked;
 }
+
+export type SymbolGlossaryEntry = {
+  symbol: string;
+  nameHe: string;
+  unitHe: string;
+  simpleMeaningHe: string;
+};
+
+export const SYMBOL_GLOSSARY: Record<string, SymbolGlossaryEntry> = {
+  F: { symbol: "F", nameHe: "כוח חשמלי / מגנטי", unitHe: "ניוטון (N)", simpleMeaningHe: "עוצמת הדחיפה או המשיכה שפועלת על מטען או מוליך." },
+  q: { symbol: "q", nameHe: "מטען בוחן", unitHe: "קולון (C)", simpleMeaningHe: "כמות המטען החשמלי שמונחת בתוך השדה." },
+  "q₁, q₂": { symbol: "q₁, q₂", nameHe: "שני מטענים נקודתיים", unitHe: "קולון (C)", simpleMeaningHe: "שני הגופים הטעונים שדוחים או מושכים זה את זה." },
+  Q: { symbol: "Q", nameHe: "מטען חשמלי כולל", unitHe: "קולון (C)", simpleMeaningHe: "סך האלקטרונים העודפים/חסרים או המטען שעבר במוליך." },
+  E: { symbol: "E", nameHe: "שדה חשמלי / כא״מ", unitHe: "N/C (או V)", simpleMeaningHe: "כוח ל-1 קולון בנקודה; או המתח הפנימי המלא של סוללה (כא״מ)." },
+  r: { symbol: "r", nameHe: "מרחק / התנגדות פנימית", unitHe: "מטר (m) / אוהם (Ω)", simpleMeaningHe: "המרחק בין מטענים (חובה במטרים!), או ההתנגדות שבתוך הסוללה." },
+  I: { symbol: "I", nameHe: "זרם חשמלי", unitHe: "אמפר (A)", simpleMeaningHe: "קצב זרימת המטען בחוט (כמו כמות המים בצינור לשנייה)." },
+  t: { symbol: "t", nameHe: "זמן", unitHe: "שניות (s)", simpleMeaningHe: "משך הפעולה — בחישובי זרם/מטען חובה בשניות, ב-kWh בשעות." },
+  U: { symbol: "U", nameHe: "מתח חשמלי", unitHe: "וולט (V)", simpleMeaningHe: "הפרש הלחץ החשמלי שדוחף את הזרם (כמו הפרש קומות)." },
+  R: { symbol: "R", nameHe: "התנגדות חשמלית", unitHe: "אוהם (Ω)", simpleMeaningHe: "כמה החוט או הצרכן 'מפריעים' לזרם לעבור." },
+  ρ: { symbol: "ρ", nameHe: "התנגדות סגולית", unitHe: "Ω·mm²/m", simpleMeaningHe: "תכונת החומר עצמו (נחושת 0.0175, אלומיניום 0.028)." },
+  L: { symbol: "L", nameHe: "אורך מוליך / השראות", unitHe: "מטר (m) / הנרי (H)", simpleMeaningHe: "אורך הכבל במטרים, או ההשראות של סליל בהנרי." },
+  S: { symbol: "S", nameHe: "שטח חתך / הספק מדומה", unitHe: "ממ״ר (mm²) / kVA", simpleMeaningHe: "עובי המוליך (ככל שגדול יותר ההתנגדות יורדת), או ההספק המדומה." },
+  "R₁": { symbol: "R₁", nameHe: "נגד ראשון", unitHe: "אוהם (Ω)", simpleMeaningHe: "התנגדות הנגד הראשון במעגל." },
+  "R₂": { symbol: "R₂", nameHe: "נגד שני", unitHe: "אוהם (Ω)", simpleMeaningHe: "התנגדות הנגד השני במעגל." },
+  "R₁, R₂": { symbol: "R₁, R₂", nameHe: "שני נגדים במעגל", unitHe: "אוהם (Ω)", simpleMeaningHe: "התנגדויות שני הנגדים המחוברים בטור או במקביל." },
+  "R_T": { symbol: "R_T", nameHe: "התנגדות שקולה כוללת", unitHe: "אוהם (Ω)", simpleMeaningHe: "ההתנגדות הכוללת שהמקור 'רואה' מהמעגל כולו." },
+  "U₂": { symbol: "U₂", nameHe: "מתח על הנגד השני / משני", unitHe: "וולט (V)", simpleMeaningHe: "חלק המתח שנופל על R₂ או המתח ביציאת השנאי." },
+  P: { symbol: "P", nameHe: "הספק פעיל", unitHe: "וואט (W) / kW", simpleMeaningHe: "קצב ביצוע העבודה בפועל (חימום, תאורה, סיבוב מנוע)." },
+  W: { symbol: "W", nameHe: "אנרגיה חשמלית", unitHe: "kWh / ג׳אול (J)", simpleMeaningHe: "סך ההספק לאורך זמן — מה שמשלמים עליו בחשבון החשמל." },
+  "P_out": { symbol: "P_out", nameHe: "הספק מוצא (מופק)", unitHe: "W / kW", simpleMeaningHe: "ההספק השימושי שיוצא מציר המנוע." },
+  "P_in": { symbol: "P_in", nameHe: "הספק כניסה (נצרך)", unitHe: "W / kW", simpleMeaningHe: "ההספק החשמלי שהמנוע שואב מהרשת — תמיד גדול מ-P_out." },
+  η: { symbol: "η", nameHe: "נצילות", unitHe: "ללא יחידות (0 עד 1)", simpleMeaningHe: "איזה אחוז מההספק הפך לעבודה ולא התבזבז כחום (80% = 0.8)." },
+  f: { symbol: "f", nameHe: "תדר", unitHe: "הרץ (Hz)", simpleMeaningHe: "כמה מחזורים בשנייה (ברשת הישראלית תמיד 50 Hz)." },
+  "X_L": { symbol: "X_L", nameHe: "היגב השראתי (סליל)", unitHe: "אוהם (Ω)", simpleMeaningHe: "ההתנגדות של סליל לזרם חילופין — גדלה ככל שהתדר עולה." },
+  Z: { symbol: "Z", nameHe: "עכבה כוללת (AC)", unitHe: "אוהם (Ω)", simpleMeaningHe: "השילוב הפיתגורי של R עם X_L/X_C במעגל AC." },
+  "U_max": { symbol: "U_max", nameHe: "מתח שיא (אמפליטודה)", unitHe: "וולט (V)", simpleMeaningHe: "הפסגה הגבוהה ביותר של גל הסינוס (גדול פי √2 מהאפקטיבי)." },
+  "U_rms": { symbol: "U_rms", nameHe: "מתח אפקטיבי", unitHe: "וולט (V)", simpleMeaningHe: "המתח שמודד רב-מודד (למשל 230 V בשקע)." },
+  "U_L": { symbol: "U_L", nameHe: "מתח קו (בין פאזות)", unitHe: "וולט (V)", simpleMeaningHe: "המתח בין שתי פאזות ברשת תלת-פאזית (בישראל 400 V)." },
+  "U_ph": { symbol: "U_ph", nameHe: "מתח פאזי", unitHe: "וולט (V)", simpleMeaningHe: "המתח על סליל/ענף אחד בצרכן (בכוכב 400/√3 ≈ 230 V)." },
+  "I_L": { symbol: "I_L", nameHe: "זרם קו", unitHe: "אמפר (A)", simpleMeaningHe: "הזרם שזורם בכבל ההזנה הראשי מהלוח." },
+  "I_ph": { symbol: "I_ph", nameHe: "זרם פאזי", unitHe: "אמפר (A)", simpleMeaningHe: "הזרם שזורם בתוך ענף אחד של הצרכן." },
+  "cos φ": { symbol: "cos φ", nameHe: "כופל הספק", unitHe: "ללא יחידות (0 עד 1)", simpleMeaningHe: "יעילות ניצול הרשת (היחס P / S)." },
+  C: { symbol: "C", nameHe: "קיבול קבל", unitHe: "פאראד (F)", simpleMeaningHe: "כמה מטען הקבל יודע לאגור לכל וולט (בפועל µF = 10⁻⁶ F)." },
+  τ: { symbol: "τ", nameHe: "קבוע זמן (טאו)", unitHe: "שניות (s)", simpleMeaningHe: "הזמן להגיע ל-63.2% טעינה; אחרי 5τ הקבל/סליל יציב." },
+  "W_C": { symbol: "W_C", nameHe: "אנרגיה אגורה בקבל", unitHe: "ג׳אול (J)", simpleMeaningHe: "האנרגיה האגורה בשדה החשמלי שבין לוחות הקבל." },
+  "ΔU": { symbol: "ΔU", nameHe: "מפל מתח בכבל", unitHe: "וולט (V)", simpleMeaningHe: "המתח ש'הולך לאיבוד' בדרך לאורך הכבל בגלל התנגדות החוט." },
+  B: { symbol: "B", nameHe: "צפיפות שטף מגנטי", unitHe: "טסלה (T)", simpleMeaningHe: "עוצמת השדה המגנטי ליחידת שטח." },
+  A: { symbol: "A", nameHe: "שטח חתך מגנטי", unitHe: "מ״ר (m²)", simpleMeaningHe: "שטח הליבה שדרכו עובר השטף (זהירות: cm² ÷ 10,000 = m²)." },
+  Φ: { symbol: "Φ", nameHe: "שטף מגנטי", unitHe: "וובר (Wb)", simpleMeaningHe: "סך קווי השדה המגנטי שעוברים דרך השטח." },
+  "N₁": { symbol: "N₁", nameHe: "כריכות ראשוני", unitHe: "כריכות", simpleMeaningHe: "מספר הליפופים בצד הכניסה של השנאי." },
+  "N₂": { symbol: "N₂", nameHe: "כריכות משני", unitHe: "כריכות", simpleMeaningHe: "מספר הליפופים בצד היציאה של השנאי." },
+  "U₁": { symbol: "U₁", nameHe: "מתח ראשוני", unitHe: "וולט (V)", simpleMeaningHe: "מתח הכניסה לשנאי." },
+};
+
+export function getExerciseAnalogy(exercise: FourStepExercise): string {
+  switch (exercise.chapterId) {
+    case "electrostatics":
+      return "דמיין שדה חשמלי כמו רוח חזקה במגרש: ככל שהמטען (המפרש q) גדול יותר, הרוח (E) דוחפת אותו בכוח (F) חזק יותר.";
+    case "ohms-law":
+      return "תחשוב על צינור מים: המתח (U) הוא לחץ המים, הזרם (I) הוא קצב הזרימה, וההתנגדות (R) היא עד כמה הצינור צר וארוך.";
+    case "dc-circuits":
+      return "נגדים במקביל הם כמו פתיחת קופות נוספות בסופר — ככל שיש יותר מסלולים מקבילים, התור (ההתנגדות השקולה) קטן!";
+    case "power-energy":
+      return "הספק (W) הוא קצב שריפת הדלק ברגע זה; אנרגיה (kWh) היא סך הדלק שצרכת בנסיעה כולה; נצילות היא כמה באמת הגיע לגלגלים.";
+    case "ac-circuits":
+      return "ב-AC נגד וסליל לא מושכים באותו כיוון אלא ב-90° זה לזה — בדיוק כמו צעידה מזרחה ואז צפונה, לכן המרחק הכולל הוא פיתגורס.";
+    case "three-phase":
+      return "מערכת תלת-פאזית היא כמו 3 פועלים שדוחפים קרון בתורות חלקות (הפרש 120°) — כוכב (Y) מחלק מתח, משולש (Δ) מחלק זרם.";
+    case "transients":
+      return "טעינת קבל היא כמו מילוי דלי מים דרך ברז צר (נגד R): ככל שהדלי גדול יותר (C) או הברז צר יותר (R), לוקח יותר זמן (τ = R·C).";
+    case "power-factor-drop":
+      return "תחשוב על כוס בירה: הנוזל הוא ההספק הפעיל (P), הקצף הוא ההיגבי (Q), וכל הכוס היא המדומה (S). כופל הספק גבוה = יותר בירה, פחות קצף.";
+    case "electromagnetism":
+      return "שנאי הוא כמו תיבת הילוכים באופניים: כשמורידים מתח (פחות כריכות במשני), מקבלים יותר זרם (כוח) — וההספק הכולל נשמר.";
+  }
+}
+
+export function getExerciseProgressiveHints(exercise: FourStepExercise): [string, string, string] {
+  const correctFormula = exercise.formulaOptions.find((f) => f.isCorrect)?.formulaText ?? "";
+  const correctUnit = exercise.unitTrapOptions.find((u) => u.isCorrect)?.labelHe ?? "";
+  const correctIsolation = exercise.isolationOptions.find((i) => i.isCorrect)?.formulaText ?? correctFormula;
+
+  return [
+    `רמז 1 (איזו נוסחה?): חפש בדף הנוסחאות נוסחה שמכילה בדיוק את האותיות ${exercise.targets.map((t) => t.correctSymbol).join(", ")} ← זו הנוסחה ${correctFormula}.`,
+    `רמז 2 (מלכודת יחידות): ${correctUnit}.`,
+    `רמז 3 (בידוד הנעלם — טכניקת 2, 3, 6): סדר את הנוסחה כך ש-${exercise.unknownSymbol} יעמוד לבד ← ${correctIsolation}. (טיפ: בדוק תמיד עם 6 = 3 × 2 אם כופלים או מחלקים!).`,
+  ];
+}

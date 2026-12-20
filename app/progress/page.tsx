@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   ArrowLeft,
   Award,
@@ -34,17 +34,57 @@ import {
   useSubjectProgressStore,
 } from "../../lib/useSystemProgress";
 import {
+  clearErrorAnalytics,
+  ERROR_ANALYTICS_EVENT,
+  ERROR_ANALYTICS_STORAGE_KEY,
+  parseErrorAnalytics,
+  summarizeErrorAnalytics,
+  type ErrorLogEntry,
+} from "../../lib/error-analytics";
+import {
   applySystemBackup,
   clearAllSystemProgress,
   createSystemBackup,
   parseSystemBackupJson,
 } from "../../lib/system-backup";
 
+const EMPTY_ERROR_LOG: ErrorLogEntry[] = [];
+let cachedErrorLogRaw: string | null | undefined;
+let cachedErrorLogParsed: ErrorLogEntry[] = EMPTY_ERROR_LOG;
+
+function getErrorLogSnapshot(): ErrorLogEntry[] {
+  try {
+    const raw = window.localStorage.getItem(ERROR_ANALYTICS_STORAGE_KEY);
+    if (raw !== cachedErrorLogRaw) {
+      cachedErrorLogRaw = raw;
+      cachedErrorLogParsed = parseErrorAnalytics(raw);
+    }
+    return cachedErrorLogParsed;
+  } catch {
+    return EMPTY_ERROR_LOG;
+  }
+}
+
+function subscribeErrorLog(listener: () => void) {
+  window.addEventListener("storage", listener);
+  window.addEventListener(ERROR_ANALYTICS_EVENT, listener);
+  return () => {
+    window.removeEventListener("storage", listener);
+    window.removeEventListener(ERROR_ANALYTICS_EVENT, listener);
+  };
+}
+
 export default function ProgressPage() {
   const learning = useLearningProgress();
   const subjectProgress = useSubjectProgressStore();
   const theoryProgress = useElectricalTheoryProgress();
   const examJournal = useExamJournal();
+  const errorLog = useSyncExternalStore(
+    subscribeErrorLog,
+    getErrorLogSnapshot,
+    () => EMPTY_ERROR_LOG,
+  );
+  const errorSummary = useMemo(() => summarizeErrorAnalytics(errorLog), [errorLog]);
 
   const [backupFeedback, setBackupFeedback] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -233,6 +273,64 @@ export default function ProgressPage() {
           <Link href="/exam-prep?tab=journal" className="progressAction">
             ליומן המבחנים והכנה לרישוי <ArrowLeft size={16} />
           </Link>
+        </article>
+
+        <article className="progressPanelCard">
+          <div className="progressPanelTitle">
+            <span className="progressMetricIcon"><Target size={19} /></span>
+            <div>
+              <h2>📊 לוח מעקב טעויות אישי (לפי סוג טעות)</h2>
+              <p>
+                {errorSummary.topTag
+                  ? `${errorSummary.topTag.percentage}% מהטעויות שלך הן ב-${errorSummary.topTag.meta.shortHe} (${errorSummary.total} טעויות תועדו)`
+                  : "עדיין אין טעויות מתועדות — תרגל בשיטת 4 הצעדים או במבחן 50 השאלות והמערכת תזהה אוטומטית איפה נופלים."}
+              </p>
+            </div>
+          </div>
+
+          <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
+            {errorSummary.rows.map((row) => (
+              <div key={row.tag}>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.84rem", fontWeight: 700, marginBottom: 3 }}>
+                  <span>{row.meta.labelHe}</span>
+                  <span>{row.count} ({row.percentage}%)</span>
+                </div>
+                <div className="progressBarTrack" style={{ height: 8 }}>
+                  <span style={{ width: `${row.percentage}%`, background: row.meta.color }} />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {errorSummary.topTag && (
+            <p style={{ fontSize: "0.85rem", margin: "0 0 10px", fontWeight: 700 }}>
+              💡 המלצה ממוקדת: {errorSummary.topTag.meta.adviceHe}
+            </p>
+          )}
+
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+            <Link href="/electrical-theory?mode=four-steps" className="progressAction">
+              תרגל בשיטת 4 הצעדים <ArrowLeft size={16} />
+            </Link>
+            {errorSummary.total > 0 && (
+              <button
+                type="button"
+                onClick={clearErrorAnalytics}
+                style={{
+                  background: "transparent",
+                  border: "1px solid #cbd5e1",
+                  borderRadius: 10,
+                  padding: "7px 12px",
+                  fontSize: "0.82rem",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  color: "inherit",
+                }}
+              >
+                נקה היסטוריית טעויות
+              </button>
+            )}
+          </div>
         </article>
       </section>
 

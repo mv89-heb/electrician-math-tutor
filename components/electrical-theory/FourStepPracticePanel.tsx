@@ -10,7 +10,9 @@ import {
   evaluateFourStepCalculation,
   FOUR_STEP_STORAGE_KEY,
   FOUR_STEP_TRAPS_STORAGE_KEY,
+  getExerciseAnalogy,
   getExerciseLecturerTwist,
+  getExerciseProgressiveHints,
   getExerciseSanityCheck,
   getExerciseThreeColumns,
   getExerciseUnitProof,
@@ -18,10 +20,12 @@ import {
   getFourStepExercisesByChapter,
   parseCompletedFourStepIds,
   parsePersonalTraps,
+  SYMBOL_GLOSSARY,
   type FourStepExercise,
   type PersonalTrapEntry,
   type PracticeTrackMode,
 } from "../../lib/four-step-practice";
+import { recordErrorEvent } from "../../lib/error-analytics";
 import styles from "./FourStepPracticePanel.module.css";
 import { MarkerPromptBox } from "./MarkerPromptBox";
 
@@ -197,6 +201,8 @@ export function FourStepPracticePanel({ chapterId = "all" }: FourStepPracticePan
   const [showWhatIfAnswer, setShowWhatIfAnswer] = useState(false);
   const [showLecturerTwist, setShowLecturerTwist] = useState(false);
   const [showThreeColumns, setShowThreeColumns] = useState(false);
+  const [hintLevel, setHintLevel] = useState(0);
+  const [activeGlossarySymbol, setActiveGlossarySymbol] = useState<string | null>(null);
 
   // 10-minute no-calculator sprint state
   const [sprintSecondsLeft, setSprintSecondsLeft] = useState(600);
@@ -254,6 +260,8 @@ export function FourStepPracticePanel({ chapterId = "all" }: FourStepPracticePan
     setShowWhatIfAnswer(false);
     setShowLecturerTwist(false);
     setShowThreeColumns(false);
+    setHintLevel(0);
+    setActiveGlossarySymbol(null);
   }
 
   function switchTrackMode(nextMode: PracticeTrackMode) {
@@ -341,6 +349,7 @@ export function FourStepPracticePanel({ chapterId = "all" }: FourStepPracticePan
     } else {
       setEliminatedFormulas((prev) => ({ ...prev, [optionId]: true }));
       setStep2Feedback({ ok: false, msg: opt.feedbackHe });
+      recordErrorEvent("formula_selection", exercise.chapterNumber, "four-step", opt.feedbackHe);
     }
   }
 
@@ -357,6 +366,7 @@ export function FourStepPracticePanel({ chapterId = "all" }: FourStepPracticePan
     } else {
       setStep3AFeedback({ ok: false, msg: opt.feedbackHe });
       addPersonalTrap(`פרק ${exercise.chapterNumber}: ${opt.feedbackHe}`);
+      recordErrorEvent("unit_conversion", exercise.chapterNumber, "four-step", opt.feedbackHe);
     }
   }
 
@@ -373,6 +383,7 @@ export function FourStepPracticePanel({ chapterId = "all" }: FourStepPracticePan
       }
     } else {
       setStep3BFeedback({ ok: false, msg: opt.feedbackHe });
+      recordErrorEvent("formula_isolation", exercise.chapterNumber, "four-step", opt.feedbackHe);
     }
   }
 
@@ -387,6 +398,13 @@ export function FourStepPracticePanel({ chapterId = "all" }: FourStepPracticePan
       setCalcFeedback({ ok: false, msg: res.messageHe });
       if (res.status === "wrong") {
         addPersonalTrap(`פרק ${exercise.chapterNumber} (${exercise.titleHe}): ${res.messageHe}`);
+        const isUnitMsg = /להמיר|דקות|מילי|מיקרו|סמ״ר|cm|mA|kW|µF/.test(res.messageHe);
+        recordErrorEvent(
+          isUnitMsg ? "unit_conversion" : "calculation_or_power",
+          exercise.chapterNumber,
+          "four-step",
+          res.messageHe,
+        );
       }
     }
   }
@@ -402,6 +420,12 @@ export function FourStepPracticePanel({ chapterId = "all" }: FourStepPracticePan
   const whatIf = getExerciseWhatIf(exercise);
   const lecturerTwist = getExerciseLecturerTwist(exercise);
   const threeColumns = getExerciseThreeColumns(exercise);
+  const analogyHe = getExerciseAnalogy(exercise);
+  const progressiveHints = getExerciseProgressiveHints(exercise);
+  const glossarySymbols = Array.from(
+    new Set(exercise.targets.map((t) => t.correctSymbol).filter((sym) => Boolean(SYMBOL_GLOSSARY[sym]))),
+  );
+  const activeGlossaryEntry = activeGlossarySymbol ? SYMBOL_GLOSSARY[activeGlossarySymbol] : null;
   const sprintMins = String(Math.floor(sprintSecondsLeft / 60)).padStart(2, "0");
   const sprintSecs = String(sprintSecondsLeft % 60).padStart(2, "0");
 
@@ -625,18 +649,54 @@ export function FourStepPracticePanel({ chapterId = "all" }: FourStepPracticePan
           </span>
         </div>
         <MarkerPromptBox key={exercise.id} text={exercise.promptHe} />
+        <div className={styles.sanityBox} style={{ marginTop: 8, marginBottom: 10 }}>
+          💬 <strong>הסבר פשוט מהחיים:</strong> {analogyHe}
+        </div>
         <div className={styles.markerLegend}>
-          <span style={{ fontSize: "0.78rem", color: "#475569" }}>
-            💡 לחץ על מילים בשאלה למעלה כדי למרקר אותן בצהוב (נתונים) או בוורוד (מה ששואלים)
-          </span>
+          <button
+            type="button"
+            className={styles.trapRemoveBtn}
+            onClick={() => setHintLevel((lvl) => Math.min(3, lvl + 1))}
+            disabled={hintLevel >= 3}
+          >
+            💡 נתקעתי — רמז ({hintLevel}/3)
+          </button>
           <button
             type="button"
             className={styles.trapRemoveBtn}
             onClick={() => setShowThreeColumns((v) => !v)}
           >
-            {showThreeColumns ? "הסתר דף 3 עמודות" : "📋 נתקעת? פתח דף 3 עמודות"}
+            {showThreeColumns ? "הסתר דף 3 עמודות" : "📋 דף 3 עמודות"}
           </button>
+          {glossarySymbols.map((sym) => (
+            <button
+              key={sym}
+              type="button"
+              className={`${styles.trapRemoveBtn} ${activeGlossarySymbol === sym ? styles.exPillActive : ""}`}
+              onClick={() => setActiveGlossarySymbol((prev) => (prev === sym ? null : sym))}
+              title={`לחץ לפירוש האות ${sym}`}
+            >
+              🔎 מקרא: <span dir="ltr">{sym}</span>
+            </button>
+          ))}
         </div>
+
+        {activeGlossaryEntry && (
+          <div className={styles.feedbackBox} style={{ background: "#f0f9ff", border: "1px solid #7dd3fc", color: "#0c4a6e" }}>
+            <strong dir="ltr">{activeGlossaryEntry.symbol}</strong> — <strong>{activeGlossaryEntry.nameHe}</strong>{" "}
+            ({activeGlossaryEntry.unitHe}): {activeGlossaryEntry.simpleMeaningHe}
+          </div>
+        )}
+
+        {hintLevel > 0 && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 10 }}>
+            {progressiveHints.slice(0, hintLevel).map((hint, idx) => (
+              <div key={idx} className={styles.sanityBox} style={{ marginBottom: 0 }}>
+                {hint}
+              </div>
+            ))}
+          </div>
+        )}
 
         {showThreeColumns && (
           <div className={styles.threeColWrap}>

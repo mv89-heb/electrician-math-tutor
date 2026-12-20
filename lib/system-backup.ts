@@ -11,6 +11,11 @@ import {
   type FlashcardsProgressState,
 } from "./flashcards";
 import {
+  ERROR_ANALYTICS_STORAGE_KEY,
+  parseErrorAnalytics,
+  type ErrorLogEntry,
+} from "./error-analytics";
+import {
   FOUR_STEP_STORAGE_KEY,
   FOUR_STEP_TRAPS_STORAGE_KEY,
   parseCompletedFourStepIds,
@@ -43,6 +48,7 @@ export type SystemBackupPayload = {
   flashcards?: FlashcardsProgressState;
   fourStepCompleted?: string[];
   fourStepTraps?: PersonalTrapEntry[];
+  errorAnalytics?: ErrorLogEntry[];
 };
 
 export function createSystemBackup(storage: Storage | null): SystemBackupPayload {
@@ -65,6 +71,9 @@ export function createSystemBackup(storage: Storage | null): SystemBackupPayload
   const fourStepTraps = parsePersonalTraps(
     storage ? storage.getItem(FOUR_STEP_TRAPS_STORAGE_KEY) : null,
   );
+  const errorAnalytics = parseErrorAnalytics(
+    storage ? storage.getItem(ERROR_ANALYTICS_STORAGE_KEY) : null,
+  );
 
   return {
     schema: "sparky-full-backup-v1",
@@ -76,6 +85,7 @@ export function createSystemBackup(storage: Storage | null): SystemBackupPayload
     flashcards,
     fourStepCompleted,
     fourStepTraps,
+    errorAnalytics,
   };
 }
 
@@ -129,6 +139,9 @@ export function parseSystemBackupJson(raw: string): ParsedBackupResult {
     const fourStepTraps = parsePersonalTraps(
       parsed.fourStepTraps ? JSON.stringify(parsed.fourStepTraps) : null,
     );
+    const errorAnalytics = parseErrorAnalytics(
+      parsed.errorAnalytics ? JSON.stringify(parsed.errorAnalytics) : null,
+    );
 
     return {
       ok: true,
@@ -142,6 +155,7 @@ export function parseSystemBackupJson(raw: string): ParsedBackupResult {
         flashcards,
         fourStepCompleted,
         fourStepTraps,
+        errorAnalytics,
       },
     };
   } catch {
@@ -170,6 +184,10 @@ export function applySystemBackup(storage: Storage | null, payload: SystemBackup
     FOUR_STEP_TRAPS_STORAGE_KEY,
     JSON.stringify(payload.fourStepTraps ?? []),
   );
+  storage.setItem(
+    ERROR_ANALYTICS_STORAGE_KEY,
+    JSON.stringify(payload.errorAnalytics ?? []),
+  );
 }
 
 export function clearAllSystemProgress(storage: Storage | null): void {
@@ -181,4 +199,5 @@ export function clearAllSystemProgress(storage: Storage | null): void {
   storage.setItem(FLASHCARDS_STORAGE_KEY, JSON.stringify(emptyFlashcardsProgress()));
   storage.setItem(FOUR_STEP_STORAGE_KEY, JSON.stringify([]));
   storage.setItem(FOUR_STEP_TRAPS_STORAGE_KEY, JSON.stringify([]));
+  storage.setItem(ERROR_ANALYTICS_STORAGE_KEY, JSON.stringify([]));
 }

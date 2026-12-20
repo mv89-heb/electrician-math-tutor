@@ -1,15 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { recordErrorEvent, type ErrorTag } from "../../lib/error-analytics";
 import styles from "./FourStepPracticePanel.module.css";
+import { Full50ExamPanel } from "./Full50ExamPanel";
 import { MarkerPromptBox } from "./MarkerPromptBox";
 
 type MiniSimQuestion = {
   id: string;
+  chapterNumber: number;
   chapterLabel: string;
   promptHe: string;
   options: [string, string, string, string];
   correctIndex: number;
+  errorTagOnWrong: ErrorTag;
   explanationHe: string;
 };
 
@@ -18,48 +22,58 @@ const HEBREW_OPT = ["א׳", "ב׳", "ג׳", "ד׳"] as const;
 const MINI_SIM_QUESTIONS: readonly MiniSimQuestion[] = [
   {
     id: "ms-1",
+    chapterNumber: 1,
     chapterLabel: "פרק 1 – חוק קולון",
     promptHe:
       "שני מטענים נקודתיים נמצאים במרחק 10 cm זה מזה ודוחים זה את זה בכוח של 18 N. מה יהיה הכוח ביניהם אם ירחיקו אותם למרחק של 30 cm?",
     options: ["6 N", "2 N", "54 N", "9 N"],
     correctIndex: 1,
+    errorTagOnWrong: "calculation_or_power",
     explanationHe:
       "המרחק גדל פי 3 (מ-10 cm ל-30 cm). לפי חוק קולון הכוח הפוך לריבוע המרחק (r²), לכן הכוח קטן פי 3² = 9: F = 18 / 9 = 2 N.",
   },
   {
     id: "ms-2",
+    chapterNumber: 2,
     chapterLabel: "פרק 2 – עבודה ופוטנציאל",
     promptHe: "הפוטנציאל בנקודה A הוא 40 V ובנקודה B הוא 15 V. מהו המתח U_BA?",
     options: ["25 V", "-25 V", "55 V", "40 V"],
     correctIndex: 1,
+    errorTagOnWrong: "sign_or_direction",
     explanationHe:
       "המתח U_BA מוגדר כהפרש הפוטנציאלים V_B − V_A (האות הראשונה פחות השנייה): 15 − 40 = -25 V. זהירות ממלכודת הסימן!",
   },
   {
     id: "ms-3",
+    chapterNumber: 2,
     chapterLabel: "פרק 3 – זרם ומטען",
     promptHe: "במוליך זורם זרם קבוע של 500 mA במשך 4 דקות. מהי כמות המטען החשמלי שעברה בחתך המוליך?",
     options: ["2,000 C", "2 C", "120 C", "1,200 C"],
     correctIndex: 2,
+    errorTagOnWrong: "unit_conversion",
     explanationHe:
       "מלכודת כפולה של יחידות: I = 500 mA = 0.5 A, ו-t = 4 × 60 = 240 s. מציבים ב-Q = I · t = 0.5 × 240 = 120 C.",
   },
   {
     id: "ms-4",
+    chapterNumber: 2,
     chapterLabel: "פרק 3 – צפיפות זרם",
     promptHe: "דרך מוליך בעל שטח חתך של 20 mm² זורם זרם של 4 A. מהי צפיפות הזרם במוליך (ב-A/m²)?",
     options: ["0.2 A/m²", "2 × 10⁵ A/m²", "80 A/m²", "5 × 10⁵ A/m²"],
     correctIndex: 1,
+    errorTagOnWrong: "unit_conversion",
     explanationHe:
       "ממירים ממ״ר למ״ר: 1 mm² = 10⁻⁶ m², לכן S = 20 × 10⁻⁶ = 2 × 10⁻⁵ m². צפיפות הזרם: J = I / S = 4 / (2 × 10⁻⁵) = 2 × 10⁵ A/m².",
   },
   {
     id: "ms-5",
+    chapterNumber: 4,
     chapterLabel: "פרק 4 – התנגדות וטמפרטורה",
     promptHe:
       "התנגדותו של מוליך ב-20°C היא 100 Ω. לאחר שחומם ל-70°C עלתה התנגדותו ל-120 Ω. מהו מקדם הטמפרטורה α של המוליך?",
     options: ["0.004 1/°C", "0.002 1/°C", "0.005 1/°C", "0.04 1/°C"],
     correctIndex: 0,
+    errorTagOnWrong: "formula_isolation",
     explanationHe:
       "ΔR = 120 − 100 = 20 Ω, ΔT = 70 − 20 = 50°C. מתוך ΔR = R₂₀ · α · ΔT מקבלים α = 20 / (100 × 50) = 20 / 5,000 = 0.004 1/°C.",
   },
@@ -90,7 +104,7 @@ const CHECKLIST_ITEMS = [
 
 type MarkState = "none" | "star" | "circle";
 type OptionJudge = "none" | "check" | "cross";
-type StrategyTab = "minisim" | "timeplan" | "checklist";
+type StrategyTab = "minisim" | "full50" | "timeplan" | "checklist";
 
 export function ExamStrategyPanel() {
   const [subTab, setSubTab] = useState<StrategyTab>("minisim");
@@ -137,6 +151,16 @@ export function ExamStrategyPanel() {
     });
   }
 
+  function handleSubmitMiniSim() {
+    setSubmitted(true);
+    for (const q of MINI_SIM_QUESTIONS) {
+      const picked = answers[q.id];
+      if (picked !== undefined && picked !== q.correctIndex) {
+        recordErrorEvent(q.errorTagOnWrong, q.chapterNumber, "mini-sim", `${q.chapterLabel}: ${q.explanationHe}`);
+      }
+    }
+  }
+
   function resetMiniSim() {
     setSimStarted(true);
     setSecondsLeft(15 * 60);
@@ -167,6 +191,13 @@ export function ExamStrategyPanel() {
             onClick={() => setSubTab("minisim")}
           >
             ⚡ בוחן 15 דקות (5 שאלות)
+          </button>
+          <button
+            type="button"
+            className={`${styles.modeBtn} ${subTab === "full50" ? styles.modeBtnActive : ""}`}
+            onClick={() => setSubTab("full50")}
+          >
+            🏆 מבחן מלא (50 שאלות / 3 שעות)
           </button>
           <button
             type="button"
@@ -306,7 +337,7 @@ export function ExamStrategyPanel() {
 
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, marginTop: 14, flexWrap: "wrap" }}>
             {!submitted ? (
-              <button type="button" className={styles.primaryBtn} onClick={() => setSubmitted(true)}>
+              <button type="button" className={styles.primaryBtn} onClick={handleSubmitMiniSim}>
                 {Object.keys(answers).length < MINI_SIM_QUESTIONS.length
                   ? `✓ בדוק את הבוחן (${Object.keys(answers).length}/${MINI_SIM_QUESTIONS.length} — נותרו ${MINI_SIM_QUESTIONS.length - Object.keys(answers).length} ריקות!)`
                   : `✓ בדוק את הבוחן (${MINI_SIM_QUESTIONS.length}/${MINI_SIM_QUESTIONS.length})`}
@@ -324,6 +355,9 @@ export function ExamStrategyPanel() {
           </div>
         </div>
       )}
+
+      {/* TAB 1B: FULL 50-QUESTION / 3-HOUR EXAM SIMULATION */}
+      {subTab === "full50" && <Full50ExamPanel />}
 
       {/* TAB 2: 3-ROUND TIME PLAN */}
       {subTab === "timeplan" && (
