@@ -25,7 +25,14 @@ import {
   type PersonalTrapEntry,
   type PracticeTrackMode,
 } from "../../lib/four-step-practice";
-import { recordErrorEvent } from "../../lib/error-analytics";
+import {
+  ERROR_ANALYTICS_EVENT,
+  ERROR_ANALYTICS_STORAGE_KEY,
+  parseErrorAnalytics,
+  recordErrorEvent,
+  type ErrorLogEntry,
+} from "../../lib/error-analytics";
+import { FormulaKatex } from "./FormulaKatex";
 import styles from "./FourStepPracticePanel.module.css";
 import { MarkerPromptBox } from "./MarkerPromptBox";
 
@@ -36,7 +43,33 @@ type FourStepPracticePanelProps = {
 
 const EMPTY_IDS: string[] = [];
 const EMPTY_TRAPS: PersonalTrapEntry[] = [];
+const EMPTY_ERRORS: ErrorLogEntry[] = [];
 const FOUR_STEP_EVENT = "sparky-four-step-store-change";
+
+let cachedErrorRaw: string | null | undefined;
+let cachedErrorParsed: ErrorLogEntry[] = EMPTY_ERRORS;
+
+function getErrorsSnapshot(): ErrorLogEntry[] {
+  try {
+    const raw = window.localStorage.getItem(ERROR_ANALYTICS_STORAGE_KEY);
+    if (raw !== cachedErrorRaw) {
+      cachedErrorRaw = raw;
+      cachedErrorParsed = parseErrorAnalytics(raw);
+    }
+    return cachedErrorParsed;
+  } catch {
+    return EMPTY_ERRORS;
+  }
+}
+
+function subscribeErrors(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener(ERROR_ANALYTICS_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(ERROR_ANALYTICS_EVENT, callback);
+  };
+}
 
 let cachedIdsRaw: string | null | undefined;
 let cachedIdsParsed: string[] = EMPTY_IDS;
@@ -174,9 +207,10 @@ const QUICK_TIPS: Array<{ title: string; body: string }> = [
 ];
 
 export function FourStepPracticePanel({ chapterId = "all" }: FourStepPracticePanelProps) {
-  const [hubChapterFilter, setHubChapterFilter] = useState<ElectricalTheoryChapterId | "all">("all");
-  const selectedChapter: ElectricalTheoryChapterId | "all" =
+  const [hubChapterFilter, setHubChapterFilter] = useState<ElectricalTheoryChapterId | "all" | "weak">("all");
+  const selectedChapter: ElectricalTheoryChapterId | "all" | "weak" =
     chapterId === "all" ? hubChapterFilter : chapterId;
+  const errorLog = useSyncExternalStore(subscribeErrors, getErrorsSnapshot, () => EMPTY_ERRORS);
   const [trackMode, setTrackMode] = useState<PracticeTrackMode>("full");
   const [exerciseIndex, setExerciseIndex] = useState(0);
 
@@ -222,13 +256,22 @@ export function FourStepPracticePanel({ chapterId = "all" }: FourStepPracticePan
   const [trapsOpen, setTrapsOpen] = useState(false);
   const [tipsOpen, setTipsOpen] = useState(false);
 
-  const exercises = useMemo(
-    () =>
-      trackMode === "sprint"
-        ? buildSprintDeck(selectedChapter, 5)
-        : getFourStepExercisesByChapter(selectedChapter),
-    [selectedChapter, trackMode],
+  const weakChapterNumbers = useMemo(
+    () => new Set(errorLog.map((e) => e.chapterNumber)),
+    [errorLog],
   );
+
+  const exercises = useMemo(() => {
+    if (trackMode === "sprint") {
+      return buildSprintDeck(selectedChapter === "weak" ? "all" : selectedChapter, 5);
+    }
+    if (selectedChapter === "weak") {
+      const all = getFourStepExercisesByChapter("all");
+      const filtered = all.filter((ex) => weakChapterNumbers.has(ex.chapterNumber));
+      return filtered.length > 0 ? filtered : all;
+    }
+    return getFourStepExercisesByChapter(selectedChapter);
+  }, [selectedChapter, trackMode, weakChapterNumbers]);
 
   const exercise: FourStepExercise = exercises[exerciseIndex % exercises.length] ?? exercises[0];
 
@@ -267,17 +310,21 @@ export function FourStepPracticePanel({ chapterId = "all" }: FourStepPracticePan
   function switchTrackMode(nextMode: PracticeTrackMode) {
     setTrackMode(nextMode);
     setExerciseIndex(0);
+    const effectiveCh = selectedChapter === "weak" ? "all" : selectedChapter;
     if (nextMode === "sprint") {
       setSprintSecondsLeft(600);
       setSprintSolvedIds([]);
-      resetExerciseState(buildSprintDeck(selectedChapter, 5)[0]);
+      resetExerciseState(buildSprintDeck(effectiveCh, 5)[0]);
     } else {
-      resetExerciseState(getFourStepExercisesByChapter(selectedChapter)[0]);
+      resetExerciseState(getFourStepExercisesByChapter(effectiveCh)[0]);
     }
   }
 
-  function selectHubChapter(nextChapter: ElectricalTheoryChapterId | "all") {
-    const nextList = getFourStepExercisesByChapter(nextChapter);
+  function selectHubChapter(nextChapter: ElectricalTheoryChapterId | "all" | "weak") {
+    const nextList =
+      nextChapter === "weak"
+        ? getFourStepExercisesByChapter("all")
+        : getFourStepExercisesByChapter(nextChapter);
     setHubChapterFilter(nextChapter);
     setExerciseIndex(0);
     resetExerciseState(nextList[0]);
@@ -547,6 +594,15 @@ export function FourStepPracticePanel({ chapterId = "all" }: FourStepPracticePan
           >
             כל 9 הפרקים ({getFourStepExercisesByChapter("all").length})
           </button>
+          {weakChapterNumbers.size > 0 && (
+            <button
+              type="button"
+              className={`${styles.filterChip} ${selectedChapter === "weak" ? styles.filterChipActive : ""}`}
+              onClick={() => selectHubChapter("weak")}
+            >
+              🎯 סבב תיקון טעויות ({weakChapterNumbers.size} פרקים)
+            </button>
+          )}
           {ELECTRICAL_THEORY_CHAPTERS.map((ch) => (
             <button
               key={ch.id}
@@ -813,11 +869,14 @@ export function FourStepPracticePanel({ chapterId = "all" }: FourStepPracticePan
                   type="button"
                   disabled={formulaSolved || isEliminated}
                   onClick={() => handlePickFormula(opt.id)}
+                  aria-label={opt.formulaText}
                   className={`${styles.optionBtn} ${
                     isEliminated ? styles.optionBtnEliminated : ""
                   } ${isChosenCorrect ? styles.optionBtnCorrect : ""}`}
                 >
-                  <span className={styles.formulaCode}>{opt.formulaText}</span>
+                  <span className={styles.formulaCode}>
+                    <FormulaKatex expr={opt.formulaText} />
+                  </span>
                   <span>
                     {isChosenCorrect ? "✅ בול! זו הנוסחה" : isEliminated ? "❌ נפסלה" : "בדוק נוסחה ←"}
                   </span>
@@ -891,9 +950,12 @@ export function FourStepPracticePanel({ chapterId = "all" }: FourStepPracticePan
                 type="button"
                 disabled={isolationSolved}
                 onClick={() => handlePickIsolation(opt.id)}
+                aria-label={opt.formulaText}
                 className={`${styles.optionBtn} ${isolationSolved && opt.isCorrect ? styles.optionBtnCorrect : ""}`}
               >
-                <span className={styles.formulaCode}>{opt.formulaText}</span>
+                <span className={styles.formulaCode}>
+                  <FormulaKatex expr={opt.formulaText} />
+                </span>
                 {isolationSolved && opt.isCorrect && <span>✅</span>}
               </button>
             ))}

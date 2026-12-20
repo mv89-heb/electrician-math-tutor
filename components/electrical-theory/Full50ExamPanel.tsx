@@ -32,11 +32,56 @@ function getRoundBanner(secondsLeft: number): string {
   return "10 דקות אחרונות: בקרת איכות — אפס שאלות ריקות, יחידות וסימנים!";
 }
 
+const FULL_EXAM_STATE_KEY = "sparky-full-exam-50-state-v1";
+
+type PersistedFullExamState = {
+  seed: number;
+  started: boolean;
+  paused: boolean;
+  secondsLeft: number;
+  currentIdx: number;
+  answers: Record<string, number>;
+  marks: Record<string, MarkState>;
+  submitted: boolean;
+};
+
+function loadPersistedExam(): PersistedFullExamState | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(FULL_EXAM_STATE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<PersistedFullExamState>;
+    if (typeof parsed.seed !== "number" || typeof parsed.started !== "boolean") return null;
+    return {
+      seed: parsed.seed,
+      started: parsed.started,
+      paused: Boolean(parsed.paused),
+      secondsLeft:
+        typeof parsed.secondsLeft === "number" && parsed.secondsLeft >= 0
+          ? parsed.secondsLeft
+          : FULL_EXAM_DURATION_SEC,
+      currentIdx:
+        typeof parsed.currentIdx === "number" &&
+        parsed.currentIdx >= 0 &&
+        parsed.currentIdx < FULL_EXAM_TOTAL_QUESTIONS
+          ? parsed.currentIdx
+          : 0,
+      answers: parsed.answers && typeof parsed.answers === "object" ? parsed.answers : {},
+      marks: parsed.marks && typeof parsed.marks === "object" ? parsed.marks : {},
+      submitted: Boolean(parsed.submitted),
+    };
+  } catch {
+    return null;
+  }
+}
+
 export function Full50ExamPanel() {
   const [seed, setSeed] = useState(1);
   const questions = useMemo(() => generateFull50Exam(seed), [seed]);
 
   const [started, setStarted] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [hasSavedExam, setHasSavedExam] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(FULL_EXAM_DURATION_SEC);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [navFilter, setNavFilter] = useState<NavFilter>("all");
@@ -45,8 +90,39 @@ export function Full50ExamPanel() {
   const [optionJudges, setOptionJudges] = useState<Record<string, OptionJudge>>({});
   const [submitted, setSubmitted] = useState(false);
 
+  // Detect saved exam on mount without calling setState synchronously inside effect
   useEffect(() => {
-    if (!started || submitted) return;
+    const timer = window.setTimeout(() => {
+      const saved = loadPersistedExam();
+      if (saved && saved.started) {
+        setHasSavedExam(true);
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  // Auto-save exam state whenever started
+  useEffect(() => {
+    if (!started) return;
+    try {
+      const payload: PersistedFullExamState = {
+        seed,
+        started,
+        paused,
+        secondsLeft,
+        currentIdx,
+        answers,
+        marks,
+        submitted,
+      };
+      window.localStorage.setItem(FULL_EXAM_STATE_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [seed, started, paused, secondsLeft, currentIdx, answers, marks, submitted]);
+
+  useEffect(() => {
+    if (!started || paused || submitted) return;
     const id = window.setInterval(() => {
       setSecondsLeft((sec) => {
         if (sec <= 1) {
@@ -57,13 +133,29 @@ export function Full50ExamPanel() {
       });
     }, 1000);
     return () => window.clearInterval(id);
-  }, [started, submitted]);
+  }, [started, paused, submitted]);
 
   const activeQuestion = questions[currentIdx] ?? questions[0];
+
+  function resumeSavedExam() {
+    const saved = loadPersistedExam();
+    if (!saved) return;
+    setSeed(saved.seed);
+    setStarted(true);
+    setPaused(saved.paused);
+    setSecondsLeft(saved.secondsLeft);
+    setCurrentIdx(saved.currentIdx);
+    setAnswers(saved.answers);
+    setMarks(saved.marks);
+    setSubmitted(saved.submitted);
+    setHasSavedExam(false);
+  }
 
   function startFreshExam(nextSeed = seed + 1) {
     setSeed(nextSeed);
     setStarted(true);
+    setPaused(false);
+    setHasSavedExam(false);
     setSecondsLeft(FULL_EXAM_DURATION_SEC);
     setCurrentIdx(0);
     setNavFilter("all");
@@ -148,9 +240,16 @@ export function Full50ExamPanel() {
           מבחן דטרמיניסטי מאומת על פני כל 9 פרקי תורת החשמל. יעד מעבר: <strong>{FULL_EXAM_PASS_PERCENT}% (40/50)</strong>.
           כולל טיימר 3:00:00 עם מחוון 3 הסבבים, סימון כוכבית (⭐) ועיגול (⭕), מרקר שני צבעים, כלי פסילת מסיחים (✗/✓) וניתוח טעויות אוטומטי לפי <code>error_tag</code>.
         </p>
-        <button type="button" className={styles.primaryBtn} onClick={() => setStarted(true)}>
-          ▶ התחל סימולציית 50 שאלות (3:00:00)
-        </button>
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+          <button type="button" className={styles.primaryBtn} onClick={() => setStarted(true)}>
+            ▶ התחל סימולציית 50 שאלות (3:00:00)
+          </button>
+          {hasSavedExam && (
+            <button type="button" className={styles.modeBtn} onClick={resumeSavedExam}>
+              ⏯️ המשך מבחן שמור מהמקום שעצרת
+            </button>
+          )}
+        </div>
       </div>
     );
   }
@@ -166,10 +265,19 @@ export function Full50ExamPanel() {
         <span>
           🧭 {getRoundBanner(secondsLeft)} • נענו {answeredCount}/{FULL_EXAM_TOTAL_QUESTIONS}
         </span>
-        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
           <span className={styles.sprintTimer} dir="ltr">
             {formatClock(secondsLeft)}
           </span>
+          {!submitted && (
+            <button
+              type="button"
+              className={styles.modeBtn}
+              onClick={() => setPaused((p) => !p)}
+            >
+              {paused ? "▶ המשך טיימר" : "⏸ השהה טיימר"}
+            </button>
+          )}
           <button type="button" className={styles.modeBtn} onClick={() => startFreshExam(seed + 1)}>
             ↻ מבחן חדש
           </button>

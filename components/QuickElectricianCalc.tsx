@@ -30,10 +30,12 @@ export function QuickElectricianCalc({
 }) {
   const [tab, setTab] = useState<CalcTab>("ohm");
 
-  // 1. Prefix converter state
+  // 1. Prefix & exam-trap converter state
   const [prefixVal, setPrefixVal] = useState("20");
   const [fromPrefix, setFromPrefix] = useState<SiPrefixKey>("u");
   const [toPrefix, setToPrefix] = useState<SiPrefixKey>("base");
+  const [trapVal, setTrapVal] = useState("20");
+  const [trapKind, setTrapKind] = useState<"mm2" | "cm2" | "min" | "cm">("mm2");
 
   // 2. Ohm / Power state (enter any 2)
   const [ohmV, setOhmV] = useState("230");
@@ -198,6 +200,37 @@ export function QuickElectricianCalc({
               <div className="sparkyCalcResultBox">
                 <div className="sparkyCalcBigAnswer" dir="ltr">
                   {prefixVal || "0"} {fromSym || "(base)"} = <strong>{formatEngineeringValue(convertedVal)}</strong> {toSym || "(base)"}
+                </div>
+              </div>
+
+              <hr style={{ border: "none", borderTop: "1px solid rgba(148,163,184,0.3)", margin: "14px 0" }} />
+              <p className="sparkyCalcHint">
+                🎯 <strong>ממיר מלכודות המבחן (שטחים, אורך וזמן):</strong> <span dir="ltr">mm² / cm² → m²</span>, <span dir="ltr">min → s</span>
+              </p>
+              <div className="sparkyCalcGrid2">
+                <label>
+                  <span>ערך להמרה</span>
+                  <input type="number" inputMode="decimal" dir="ltr" value={trapVal} onChange={(e) => setTrapVal(e.target.value)} />
+                </label>
+                <label>
+                  <span>סוג המרה</span>
+                  <select value={trapKind} onChange={(e) => setTrapKind(e.target.value as "mm2" | "cm2" | "min" | "cm")}>
+                    <option value="mm2">mm² → m² (÷ 1,000,000)</option>
+                    <option value="cm2">cm² → m² (÷ 10,000)</option>
+                    <option value="cm">cm → m (÷ 100)</option>
+                    <option value="min">דקות → שניות (× 60)</option>
+                  </select>
+                </label>
+              </div>
+              <div className="sparkyCalcResultBox">
+                <div className="sparkyCalcBigAnswer" dir="ltr">
+                  {(() => {
+                    const num = Number(trapVal.replace(",", ".")) || 0;
+                    if (trapKind === "mm2") return `${num} mm² = ${num * 1e-6} m² (${(num * 1e-6).toExponential(2)} m²)`;
+                    if (trapKind === "cm2") return `${num} cm² = ${num * 1e-4} m²`;
+                    if (trapKind === "cm") return `${num} cm = ${num / 100} m`;
+                    return `${num} min = ${num * 60} s`;
+                  })()}
                 </div>
               </div>
             </div>

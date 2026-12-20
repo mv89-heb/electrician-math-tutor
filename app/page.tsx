@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import {
   Activity, ArrowLeft, ArrowUpLeft, BookOpen, CheckCircle2, CircuitBoard,
   GraduationCap, Layers3, Play, Sparkles, Target, TrendingUp, Zap
@@ -14,6 +14,13 @@ import { summarizeOverallElectricalTheory } from "../lib/electrical-theory-progr
 import { summarizeExamJournal } from "../lib/licensing-exam";
 import { summarizeFlashcards } from "../lib/flashcards";
 import { computeLicensingReadiness } from "../lib/readiness";
+import {
+  ERROR_ANALYTICS_EVENT,
+  ERROR_ANALYTICS_STORAGE_KEY,
+  parseErrorAnalytics,
+  summarizeErrorAnalytics,
+  type ErrorLogEntry,
+} from "../lib/error-analytics";
 import { useExamJournal } from "../lib/exam-journal-store";
 import { useFlashcardsProgress } from "../lib/flashcards-store";
 import { useStudyStreak } from "../lib/user-preferences";
@@ -24,6 +31,32 @@ import { useLearningProgress, useSubjectProgressStore } from "../lib/useSystemPr
 const totalUnits = subjectCatalog.reduce((sum, subject) => sum + subject.units.length, 0);
 const coreSubjects = subjectCatalog.filter((subject) => subject.status === "core").length;
 
+const EMPTY_HOME_ERRORS: ErrorLogEntry[] = [];
+let cachedHomeErrRaw: string | null | undefined;
+let cachedHomeErrParsed: ErrorLogEntry[] = EMPTY_HOME_ERRORS;
+
+function getHomeErrorsSnapshot(): ErrorLogEntry[] {
+  try {
+    const raw = window.localStorage.getItem(ERROR_ANALYTICS_STORAGE_KEY);
+    if (raw !== cachedHomeErrRaw) {
+      cachedHomeErrRaw = raw;
+      cachedHomeErrParsed = parseErrorAnalytics(raw);
+    }
+    return cachedHomeErrParsed;
+  } catch {
+    return EMPTY_HOME_ERRORS;
+  }
+}
+
+function subscribeHomeErrors(listener: () => void) {
+  window.addEventListener("storage", listener);
+  window.addEventListener(ERROR_ANALYTICS_EVENT, listener);
+  return () => {
+    window.removeEventListener("storage", listener);
+    window.removeEventListener(ERROR_ANALYTICS_EVENT, listener);
+  };
+}
+
 export default function HomePage() {
   const learning = useLearningProgress();
   const subjectProgress = useSubjectProgressStore();
@@ -31,6 +64,12 @@ export default function HomePage() {
   const examJournal = useExamJournal();
   const flashcardsProgress = useFlashcardsProgress();
   const streak = useStudyStreak();
+  const errorLog = useSyncExternalStore(
+    subscribeHomeErrors,
+    getHomeErrorsSnapshot,
+    () => EMPTY_HOME_ERRORS,
+  );
+  const errorSummary = useMemo(() => summarizeErrorAnalytics(errorLog), [errorLog]);
 
   const completedUnits = useMemo(
     () => countCompletedSubjectUnits(subjectProgress.completedUnitIds),
@@ -64,6 +103,13 @@ export default function HomePage() {
         unitsPct: subjectPercent,
         mathPct: mathPercent,
         weakTopic: journalSummary.weakTopics[0] ?? null,
+        topErrorTag: errorSummary.topTag
+          ? {
+              shortHe: errorSummary.topTag.meta.shortHe,
+              percentage: errorSummary.topTag.percentage,
+              adviceHe: errorSummary.topTag.meta.adviceHe,
+            }
+          : null,
       }),
     [
       theorySummary.percentage,
@@ -73,6 +119,7 @@ export default function HomePage() {
       flashcardsSummary.percentage,
       subjectPercent,
       mathPercent,
+      errorSummary.topTag,
     ],
   );
   const hasStarted =

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { recordErrorEvent, type ErrorTag } from "../../lib/error-analytics";
 import styles from "./FourStepPracticePanel.module.css";
@@ -213,6 +214,9 @@ export function ExamStrategyPanel() {
           >
             ✅ צ׳קליסט 10 דק׳ אחרונות
           </button>
+          <Link href="/exam-prep" className={styles.modeBtn} style={{ textDecoration: "none" }}>
+            🏅 למבחני רישוי Quick 10 ←
+          </Link>
         </div>
       </div>
 

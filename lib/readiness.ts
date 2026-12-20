@@ -15,6 +15,7 @@ export type ReadinessInput = {
   unitsPct: number;         // 0..100
   mathPct: number;          // 0..100
   weakTopic?: { topicId: LicensingTopicId; shortTitle: string } | null;
+  topErrorTag?: { shortHe: string; percentage: number; adviceHe: string } | null;
 };
 
 export type ReadinessSummary = {
@@ -43,6 +44,15 @@ export function computeLicensingReadiness(input: ReadinessInput): ReadinessSumma
           ? "בתהליך בניית שליטה טובה"
           : "תחילת המסלול — בוא נצבור תנופה";
 
+  if (input.topErrorTag && input.topErrorTag.percentage >= 30) {
+    return {
+      score,
+      levelLabel,
+      nextActionTitle: `תיקון מוקש עיקרי: ${input.topErrorTag.shortHe} (${input.topErrorTag.percentage}%)`,
+      nextActionDesc: input.topErrorTag.adviceHe,
+      nextActionHref: "/electrical-theory?mode=four-steps",
+    };
+  }
   if (input.weakTopic) {
     return {
       score,

@@ -1228,3 +1228,28 @@
     box-shadow: none;
   }
 }
+
+/* =========================================================
+   DARK MODE SUPPORT FOR EXAM PREP HUB
+   ========================================================= */
+:global(html[data-theme="dark"]) .card,
+:global(html[data-theme="dark"]) .formulaCard,
+:global(html[data-theme="dark"]) .regCard,
+:global(html[data-theme="dark"]) .kpiBox,
+:global(html[data-theme="dark"]) .topicBarRow {
+  background: #0f172a;
+  border-color: #1e293b;
+  color: #f1f5f9;
+}
+
+:global(html[data-theme="dark"]) .kpiBox strong,
+:global(html[data-theme="dark"]) .card h2,
+:global(html[data-theme="dark"]) .card h3 {
+  color: #f8fafc;
+}
+
+:global(html[data-theme="dark"]) .kpiBox span,
+:global(html[data-theme="dark"]) .card p {
+  color: #94a3b8;
+}
+

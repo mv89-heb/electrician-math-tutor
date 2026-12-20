@@ -1059,3 +1059,63 @@
   flex-direction: column;
   gap: 6px;
 }
+
+/* =========================================================
+   DARK MODE SUPPORT FOR CHAPTERS 1–9, NOTEBOOKS & SIMS
+   ========================================================= */
+:global(html[data-theme="dark"]) .tutorRoot {
+  background: #0b1120;
+  border-color: #1e293b;
+  color: #f1f5f9;
+}
+
+:global(html[data-theme="dark"]) .notebookSheet,
+:global(html[data-theme="dark"]) .formulaCard,
+:global(html[data-theme="dark"]) .simCard,
+:global(html[data-theme="dark"]) .quizCard,
+:global(html[data-theme="dark"]) .decisionCard {
+  background: #0f172a;
+  border-color: #1e293b;
+  color: #f1f5f9;
+}
+
+:global(html[data-theme="dark"]) .nbTitle,
+:global(html[data-theme="dark"]) .simTitle,
+:global(html[data-theme="dark"]) .quizQuestion,
+:global(html[data-theme="dark"]) .decisionQ,
+:global(html[data-theme="dark"]) .nbStatementText {
+  color: #f8fafc;
+}
+
+:global(html[data-theme="dark"]) .simSub,
+:global(html[data-theme="dark"]) .decisionMeta,
+:global(html[data-theme="dark"]) .nbStatementLabel {
+  color: #94a3b8;
+}
+
+:global(html[data-theme="dark"]) .nbStatement,
+:global(html[data-theme="dark"]) .feedbackPanel {
+  background: #111827;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+:global(html[data-theme="dark"]) .dataTable th {
+  background: #1e293b;
+  color: #f8fafc;
+  border-color: #334155;
+}
+
+:global(html[data-theme="dark"]) .dataTable td {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-color: #1e293b;
+}
+
+:global(html[data-theme="dark"]) .quizOptBtn,
+:global(html[data-theme="dark"]) .exChip {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
