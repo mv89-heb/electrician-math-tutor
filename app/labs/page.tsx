@@ -112,6 +112,20 @@ const smartToolsLabs = [
     description: "בדיקת מוכנות של 10 דקות על כל 9 פרקי תורת החשמל עם ציון מיידי.",
     tag: "בדיקת מוכנות",
   },
+  {
+    href: "/exam-prep?tab=visuals",
+    icon: ShieldCheck,
+    title: "מעבדות שטח לרישוי: חדר רטוב, IP/IK, Form 1–4b ומפסק LSI",
+    description: "4 סימולטורי Canvas אינטראקטיביים לתקנות חדר אמבטיה, הגנת מעטפות, מידור לוחות וכוונון DIP.",
+    tag: "הכנה לרישוי מוסמך",
+  },
+  {
+    href: "/exam-prep?tab=cable",
+    icon: Gauge,
+    title: "מחשבון שטח חתך כבל (העמסה + מפל מתח + קצר)",
+    description: "בדיקת Ib ≤ In ≤ Iz, מפל מתח 3%/5% ועמידות תרמית אדיאבטית לזרם קצר.",
+    tag: "תכנון מתקנים",
+  },
 ];
 
 const professionalLabs = [

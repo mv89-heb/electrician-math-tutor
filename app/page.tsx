@@ -56,6 +56,7 @@ export default function HomePage() {
           <div className="homeHeroActions">
             <Link className="homePrimaryAction" href="/math"><Play size={17} fill="currentColor" /> {hasStarted ? "להמשיך לתרגול" : "להתחיל ללמוד"}</Link>
             <Link className="homeSecondaryAction" href="/electrical-theory">ללומדת תורת החשמל (9 פרקים) <ArrowLeft size={17} /></Link>
+            <Link className="homeSecondaryAction" href="/exam-prep">🏅 הכנה לרישוי חשמלאי מוסמך</Link>
           </div>
         </div>
         <div className="homeWelcomeVisual" aria-hidden="true">

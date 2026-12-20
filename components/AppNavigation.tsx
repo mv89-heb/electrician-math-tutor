@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
+  Award,
   BookOpen,
   Calculator,
   ChartNoAxesCombined,
@@ -23,6 +24,7 @@ import { setGlobalMotionEnabled, useGlobalMotionEnabled } from "../lib/useSystem
 const items = [
   { href: "/", label: "מסך הבית", short: "בית", description: "תמונת מצב וקיצורי דרך", icon: Home, matches: (path: string) => path === "/" },
   { href: "/electrical-theory", label: "לומדת תורת החשמל", short: "תורת החשמל", description: "9 פרקים, נוסחאות ומעבדות Canvas", icon: Zap, matches: (path: string) => path.startsWith("/electrical-theory") },
+  { href: "/exam-prep", label: "הכנה לרישוי מוסמך", short: "רישוי", description: "Quick 10, יומן, כבלים ו-PV/EV", icon: Award, matches: (path: string) => path.startsWith("/exam-prep") },
   { href: "/subjects", label: "מקצועות לימוד", short: "מקצועות", description: "54 יחידות לימוד מונפשות", icon: Layers3, matches: (path: string) => path.startsWith("/subjects") },
   { href: "/math", label: "מתמטיקה לחשמל", short: "מתמטיקה", description: "תרגול והסברים אישיים", icon: BookOpen, matches: (path: string) => path.startsWith("/math") },
   { href: "/labs", label: "מעבדות וסימולטורים", short: "מעבדות", description: "למידה מעשית ואינטראקטיבית", icon: FlaskConical, matches: (path: string) => path.startsWith("/labs") },

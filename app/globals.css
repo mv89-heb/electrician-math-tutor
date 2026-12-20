@@ -1075,14 +1075,14 @@ body{background:#f5f7fb}
 @media(max-width:760px){
   .appSidebar{display:none}
   #main-content{margin-right:0;min-height:100vh;padding-bottom:78px}
-  .appUnifiedMobileNav{position:fixed;z-index:130;inset:auto 0 0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:8px 5px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #e5eaf2;box-shadow:0 -8px 28px rgba(24,43,72,.08);backdrop-filter:blur(16px)}
-  .appNavItem.mobile{min-height:53px;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:4px 2px;border:0;border-radius:11px;text-align:center}
+  .appUnifiedMobileNav{position:fixed;z-index:130;inset:auto 0 0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;padding:8px 4px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #e5eaf2;box-shadow:0 -8px 28px rgba(24,43,72,.08);backdrop-filter:blur(16px)}
+  .appNavItem.mobile{min-height:53px;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:4px 1px;border:0;border-radius:11px;text-align:center}
   .appNavItem.mobile.active{background:#edf4ff}
   .appNavItem.mobile.active::before{inset:0 25% auto;width:auto;height:2px}
   .appNavItem.mobile .appNavItemIcon{width:auto;height:auto;background:transparent;color:#8290a4}
   .appNavItem.mobile.active .appNavItemIcon{background:transparent;color:#245bd4}
   .appNavItem.mobile .appNavItemCopy{flex:none}
-  .appNavItem.mobile .appNavItemCopy strong{font-size:9px;white-space:nowrap}
+  .appNavItem.mobile .appNavItemCopy strong{font-size:8.5px;white-space:nowrap}
 }
 @media(prefers-reduced-motion:reduce){.appNavItem{transition:none}}
 

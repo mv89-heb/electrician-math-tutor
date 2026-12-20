@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
+  Award,
   BookOpen,
   CheckCircle2,
   Download,
@@ -23,6 +24,8 @@ import {
   summarizeChapterProgress,
   summarizeOverallElectricalTheory,
 } from "../../lib/electrical-theory-progress";
+import { summarizeExamJournal } from "../../lib/licensing-exam";
+import { useExamJournal } from "../../lib/exam-journal-store";
 import { useElectricalTheoryProgress } from "../../components/electrical-theory/useElectricalTheoryProgress";
 import { ProgressEnergyCanvas } from "../../components/SystemMotionCanvases";
 import {
@@ -41,6 +44,7 @@ export default function ProgressPage() {
   const learning = useLearningProgress();
   const subjectProgress = useSubjectProgressStore();
   const theoryProgress = useElectricalTheoryProgress();
+  const examJournal = useExamJournal();
 
   const [backupFeedback, setBackupFeedback] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -50,6 +54,7 @@ export default function ProgressPage() {
     () => summarizeOverallElectricalTheory(theoryProgress),
     [theoryProgress],
   );
+  const journalSummary = useMemo(() => summarizeExamJournal(examJournal), [examJournal]);
 
   const completedSet = useMemo(
     () => new Set(subjectProgress.completedUnitIds),
@@ -193,6 +198,41 @@ export default function ProgressPage() {
             <span>{units} מתוך {totalUnits} יחידות</span>
           </div>
           <Link href="/subjects" className="progressAction">למפת המקצועות <ArrowLeft size={16} /></Link>
+        </article>
+
+        <article className="progressPanelCard">
+          <div className="progressPanelTitle">
+            <span className="progressMetricIcon"><Award size={19} /></span>
+            <div>
+              <h2>הכנה לרישוי חשמלאי מוסמך</h2>
+              <p>יומן מבחני Quick 10 וסימולציות לפי 8 נושאי הרישוי</p>
+            </div>
+          </div>
+          <div
+            className="progressBarTrack"
+            role="progressbar"
+            aria-label="ממוצע במבחני רישוי"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={journalSummary.averagePercentage}
+          >
+            <span style={{ width: `${journalSummary.averagePercentage}%` }} />
+          </div>
+          <div className="progressBarMeta">
+            <strong>
+              {journalSummary.totalAttempts > 0
+                ? `${journalSummary.averagePercentage}% ממוצע (${journalSummary.totalAttempts} סימולציות)`
+                : "טרם בוצעו סימולציות"}
+            </strong>
+            <span>
+              {journalSummary.weakTopics.length > 0
+                ? `לחיזוק: ${journalSummary.weakTopics[0].shortTitle}`
+                : "מוכן לתרגול Quick 10"}
+            </span>
+          </div>
+          <Link href="/exam-prep?tab=journal" className="progressAction">
+            ליומן המבחנים והכנה לרישוי <ArrowLeft size={16} />
+          </Link>
         </article>
       </section>
 

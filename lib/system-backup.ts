@@ -6,6 +6,12 @@ import {
 } from "./electrical-theory-progress";
 import { emptyLearningState, loadLearningState, saveLearningState, type LearningState } from "./learning";
 import {
+  emptyExamJournal,
+  EXAM_JOURNAL_STORAGE_KEY,
+  parseExamJournal,
+  type ExamJournalState,
+} from "./licensing-exam";
+import {
   emptySubjectProgress,
   parseSubjectProgress,
   SUBJECT_PROGRESS_STORAGE_KEY,
@@ -20,6 +26,7 @@ export type SystemBackupPayload = {
   mathLearning: LearningState;
   subjectProgress: SubjectProgress;
   electricalTheory: ElectricalTheoryProgress;
+  examJournal?: ExamJournalState;
 };
 
 export function createSystemBackup(storage: Storage | null): SystemBackupPayload {
@@ -30,6 +37,9 @@ export function createSystemBackup(storage: Storage | null): SystemBackupPayload
   const electricalTheory = parseElectricalTheoryProgress(
     storage ? storage.getItem(ELECTRICAL_THEORY_STORAGE_KEY) : null,
   );
+  const examJournal = parseExamJournal(
+    storage ? storage.getItem(EXAM_JOURNAL_STORAGE_KEY) : null,
+  );
 
   return {
     schema: "sparky-full-backup-v1",
@@ -37,6 +47,7 @@ export function createSystemBackup(storage: Storage | null): SystemBackupPayload
     mathLearning,
     subjectProgress,
     electricalTheory,
+    examJournal,
   };
 }
 
@@ -77,6 +88,10 @@ export function parseSystemBackupJson(raw: string): ParsedBackupResult {
       parsed.electricalTheory ? JSON.stringify(parsed.electricalTheory) : null,
     );
 
+    const examJournal = parseExamJournal(
+      parsed.examJournal ? JSON.stringify(parsed.examJournal) : null,
+    );
+
     return {
       ok: true,
       payload: {
@@ -85,6 +100,7 @@ export function parseSystemBackupJson(raw: string): ParsedBackupResult {
         mathLearning,
         subjectProgress,
         electricalTheory,
+        examJournal,
       },
     };
   } catch {
@@ -97,6 +113,10 @@ export function applySystemBackup(storage: Storage | null, payload: SystemBackup
   saveLearningState(storage, payload.mathLearning);
   storage.setItem(SUBJECT_PROGRESS_STORAGE_KEY, JSON.stringify(payload.subjectProgress));
   storage.setItem(ELECTRICAL_THEORY_STORAGE_KEY, JSON.stringify(payload.electricalTheory));
+  storage.setItem(
+    EXAM_JOURNAL_STORAGE_KEY,
+    JSON.stringify(payload.examJournal ?? emptyExamJournal()),
+  );
 }
 
 export function clearAllSystemProgress(storage: Storage | null): void {
@@ -104,4 +124,5 @@ export function clearAllSystemProgress(storage: Storage | null): void {
   saveLearningState(storage, { ...emptyLearningState });
   storage.setItem(SUBJECT_PROGRESS_STORAGE_KEY, JSON.stringify({ ...emptySubjectProgress }));
   storage.setItem(ELECTRICAL_THEORY_STORAGE_KEY, JSON.stringify(emptyElectricalTheoryProgress()));
+  storage.setItem(EXAM_JOURNAL_STORAGE_KEY, JSON.stringify(emptyExamJournal()));
 }
