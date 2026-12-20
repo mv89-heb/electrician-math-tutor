@@ -4,52 +4,65 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
+  Accessibility,
   Award,
   BookOpen,
   Calculator,
   ChartNoAxesCombined,
   ChevronLeft,
+  Contrast,
   FlaskConical,
   Home,
   Layers3,
+  Menu,
+  Moon,
   Pause,
   Play,
   Search,
+  Sun,
+  X,
   Zap,
 } from "lucide-react";
 import { GlobalSearchModal } from "./GlobalSearchModal";
 import { QuickElectricianCalc } from "./QuickElectricianCalc";
 import { setGlobalMotionEnabled, useGlobalMotionEnabled } from "../lib/useSystemProgress";
+import {
+  updateAccessibilityPrefs,
+  useAccessibilityPrefs,
+  type FontScale,
+} from "../lib/user-preferences";
 
 const items = [
-  { href: "/", label: "מסך הבית", short: "בית", description: "תמונת מצב וקיצורי דרך", icon: Home, matches: (path: string) => path === "/" },
-  { href: "/electrical-theory", label: "לומדת תורת החשמל", short: "תורת החשמל", description: "9 פרקים, נוסחאות ומעבדות Canvas", icon: Zap, matches: (path: string) => path.startsWith("/electrical-theory") },
-  { href: "/exam-prep", label: "הכנה לרישוי מוסמך", short: "רישוי", description: "Quick 10, יומן, כבלים ו-PV/EV", icon: Award, matches: (path: string) => path.startsWith("/exam-prep") },
+  { href: "/", label: "מסך הבית", short: "בית", description: "מוכנות לרישוי וקיצורי דרך", icon: Home, matches: (path: string) => path === "/" },
+  { href: "/electrical-theory", label: "לומדת תורת החשמל", short: "תורת החשמל", description: "9 פרקים, 71 תרגילים ומעבדות", icon: Zap, matches: (path: string) => path.startsWith("/electrical-theory") },
+  { href: "/exam-prep", label: "הכנה לרישוי מוסמך", short: "רישוי", description: "Quick 10, כרטיסיות, חיווט וכבלים", icon: Award, matches: (path: string) => path.startsWith("/exam-prep") },
   { href: "/subjects", label: "מקצועות לימוד", short: "מקצועות", description: "54 יחידות לימוד מונפשות", icon: Layers3, matches: (path: string) => path.startsWith("/subjects") },
   { href: "/math", label: "מתמטיקה לחשמל", short: "מתמטיקה", description: "תרגול והסברים אישיים", icon: BookOpen, matches: (path: string) => path.startsWith("/math") },
   { href: "/labs", label: "מעבדות וסימולטורים", short: "מעבדות", description: "למידה מעשית ואינטראקטיבית", icon: FlaskConical, matches: (path: string) => path.startsWith("/labs") },
   { href: "/progress", label: "ההתקדמות שלי", short: "התקדמות", description: "פירוט, מעקב וגיבוי מערכת", icon: ChartNoAxesCombined, matches: (path: string) => path.startsWith("/progress") },
 ];
 
-function NavigationLinks({ mobile = false }: { mobile?: boolean }) {
+const MOBILE_PRIMARY_HREFS = new Set(["/", "/electrical-theory", "/exam-prep", "/subjects"]);
+
+function DesktopNavigationLinks() {
   const pathname = usePathname();
   return (
     <>
-      {items.map(({ href, label, short, description, icon: Icon, matches }) => {
+      {items.map(({ href, label, description, icon: Icon, matches }) => {
         const active = matches(pathname);
         return (
           <Link
             key={href}
             href={href}
-            className={["appNavItem", active ? "active" : "", mobile ? "mobile" : ""].filter(Boolean).join(" ")}
+            className={["appNavItem", active ? "active" : ""].filter(Boolean).join(" ")}
             aria-current={active ? "page" : undefined}
           >
-            <span className="appNavItemIcon"><Icon size={mobile ? 20 : 19} strokeWidth={2} /></span>
+            <span className="appNavItemIcon"><Icon size={18} strokeWidth={2} /></span>
             <span className="appNavItemCopy">
-              <strong>{mobile ? short : label}</strong>
-              {!mobile && <small>{description}</small>}
+              <strong>{label}</strong>
+              <small>{description}</small>
             </span>
-            {!mobile && <ChevronLeft className="appNavChevron" size={16} />}
+            <ChevronLeft className="appNavChevron" size={16} />
           </Link>
         );
       })}
@@ -58,37 +71,58 @@ function NavigationLinks({ mobile = false }: { mobile?: boolean }) {
 }
 
 export function AppNavigation() {
+  const pathname = usePathname();
   const [searchOpen, setSearchOpen] = useState(false);
   const [calcOpen, setCalcOpen] = useState(false);
+  const [a11yOpen, setA11yOpen] = useState(false);
+  const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
+
   const motionEnabled = useGlobalMotionEnabled();
+  const prefs = useAccessibilityPrefs();
 
   useEffect(() => {
     document.documentElement.dataset.motion = motionEnabled ? "on" : "paused";
   }, [motionEnabled]);
 
   useEffect(() => {
+    document.documentElement.dataset.theme = prefs.theme;
+    document.documentElement.dataset.fontScale = prefs.fontScale;
+    document.documentElement.dataset.contrast = prefs.highContrast ? "high" : "normal";
+  }, [prefs.theme, prefs.fontScale, prefs.highContrast]);
+
+  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setCalcOpen(false);
+        setA11yOpen(false);
+        setMobileMoreOpen(false);
         setSearchOpen((prev) => !prev);
       } else if (e.altKey && e.key.toLowerCase() === "c") {
         e.preventDefault();
         setSearchOpen(false);
+        setA11yOpen(false);
+        setMobileMoreOpen(false);
         setCalcOpen((prev) => !prev);
+      } else if (e.key === "Escape") {
+        setA11yOpen(false);
+        setMobileMoreOpen(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  const cycleFontScale = (next: FontScale) => updateAccessibilityPrefs({ fontScale: next });
+  const isMoreRouteActive = items.some((it) => !MOBILE_PRIMARY_HREFS.has(it.href) && it.matches(pathname));
+
   return (
     <>
       <a className="skipToContent" href="#main-content">דלג לתוכן</a>
       <aside className="appSidebar" dir="rtl" aria-label="סרגל ניווט ראשי">
         <Link href="/" className="appSidebarBrand" aria-label="ספארקי — מסך הבית">
-          <span className="appSidebarLogo"><Zap size={23} fill="currentColor" /></span>
-          <span><strong>ספארקי</strong><small>מרכז הלמידה לחשמל</small></span>
+          <span className="appSidebarLogo"><Zap size={22} fill="currentColor" /></span>
+          <span><strong>ספארקי</strong><small>לומדת חשמלאי מוסמך</small></span>
         </Link>
 
         <button
@@ -103,7 +137,7 @@ export function AppNavigation() {
         </button>
 
         <div className="appSidebarSectionLabel">סביבת הלמידה</div>
-        <nav className="appSidebarNav" aria-label="ניווט ראשי"><NavigationLinks /></nav>
+        <nav className="appSidebarNav" aria-label="ניווט ראשי"><DesktopNavigationLinks /></nav>
 
         <div className="appSidebarTools">
           <button
@@ -112,37 +146,204 @@ export function AppNavigation() {
             onClick={() => setCalcOpen(true)}
             title="מחשבון חשמלאי מהיר (Alt+C)"
           >
-            <Calculator size={16} />
+            <Calculator size={15} />
             <span>מחשבון חשמלאי</span>
             <kbd dir="ltr">Alt+C</kbd>
           </button>
-          <button
-            type="button"
-            className={`appSidebarToolBtn ${motionEnabled ? "" : "isPaused"}`}
-            onClick={() => setGlobalMotionEnabled(!motionEnabled)}
-            aria-pressed={!motionEnabled}
-          >
-            {motionEnabled ? <Pause size={15} /> : <Play size={15} />}
-            <span>{motionEnabled ? "הנפשות: פעילות" : "הנפשות: מושהות"}</span>
-          </button>
-        </div>
 
-        <div className="appSidebarBottom">
-          <div className="appSidebarSpark">⚡</div>
-          <div><strong>לומדים צעד אחר צעד</strong><span>בלי מבחן כניסה ובלי לחץ</span></div>
+          <div className="appSidebarQuickRow">
+            <button
+              type="button"
+              className={`appSidebarIconBtn ${prefs.theme === "dark" ? "isActive" : ""}`}
+              onClick={() => updateAccessibilityPrefs({ theme: prefs.theme === "dark" ? "light" : "dark" })}
+              aria-pressed={prefs.theme === "dark"}
+              title={prefs.theme === "dark" ? "מעבר למצב בהיר" : "מעבר למצב כהה"}
+            >
+              {prefs.theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
+              <span>{prefs.theme === "dark" ? "בהיר" : "כהה"}</span>
+            </button>
+
+            <button
+              type="button"
+              className={`appSidebarIconBtn ${a11yOpen || prefs.fontScale !== "normal" || prefs.highContrast ? "isActive" : ""}`}
+              onClick={() => setA11yOpen((v) => !v)}
+              aria-expanded={a11yOpen}
+              title="תפריט נגישות (תקן 5568)"
+            >
+              <Accessibility size={15} />
+              <span>נגישות</span>
+            </button>
+
+            <button
+              type="button"
+              className={`appSidebarIconBtn ${!motionEnabled ? "isPaused" : ""}`}
+              onClick={() => setGlobalMotionEnabled(!motionEnabled)}
+              aria-pressed={!motionEnabled}
+              title={motionEnabled ? "השהה הנפשות" : "הפעל הנפשות"}
+            >
+              {motionEnabled ? <Pause size={14} /> : <Play size={14} />}
+              <span>{motionEnabled ? "הנפשה" : "מושהה"}</span>
+            </button>
+          </div>
+
+          {a11yOpen && (
+            <div className="appA11yPanel" role="region" aria-label="הגדרות נגישות">
+              <div className="appA11yRow">
+                <span>גודל טקסט</span>
+                <div className="appA11yBtnGroup">
+                  {(
+                    [
+                      ["normal", "רגיל"],
+                      ["large", "A+"],
+                      ["xlarge", "A++"],
+                    ] as const
+                  ).map(([val, lbl]) => (
+                    <button
+                      key={val}
+                      type="button"
+                      className={prefs.fontScale === val ? "active" : ""}
+                      onClick={() => cycleFontScale(val)}
+                    >
+                      {lbl}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <button
+                type="button"
+                className={`appA11yToggle ${prefs.highContrast ? "active" : ""}`}
+                onClick={() => updateAccessibilityPrefs({ highContrast: !prefs.highContrast })}
+                aria-pressed={prefs.highContrast}
+              >
+                <Contrast size={14} />
+                <span>ניגודיות גבוהה (תקן 5568)</span>
+              </button>
+            </div>
+          )}
         </div>
       </aside>
 
-      <div className="appMobileQuickTools" dir="rtl" aria-label="כלים מהירים">
-        <button type="button" onClick={() => setSearchOpen(true)} aria-label="חיפוש מהיר">
-          <Search size={17} />
+      {/* SPACIOUS 5-SLOT MOBILE BOTTOM DOCK (NO FLOATING OVERLAP BUTTONS!) */}
+      <nav className="appUnifiedMobileNav" dir="rtl" aria-label="ניווט ראשי">
+        {items
+          .filter((it) => MOBILE_PRIMARY_HREFS.has(it.href))
+          .map(({ href, short, icon: Icon, matches }) => {
+            const active = matches(pathname);
+            return (
+              <Link
+                key={href}
+                href={href}
+                className={["appNavItem", "mobile", active ? "active" : ""].filter(Boolean).join(" ")}
+                aria-current={active ? "page" : undefined}
+                onClick={() => setMobileMoreOpen(false)}
+              >
+                <span className="appNavItemIcon"><Icon size={20} strokeWidth={2} /></span>
+                <span className="appNavItemCopy"><strong>{short}</strong></span>
+              </Link>
+            );
+          })}
+        <button
+          type="button"
+          className={["appNavItem", "mobile", mobileMoreOpen || isMoreRouteActive ? "active" : ""].filter(Boolean).join(" ")}
+          onClick={() => setMobileMoreOpen((v) => !v)}
+          aria-expanded={mobileMoreOpen}
+          aria-label="תפריט נוסף, כלים ונגישות"
+        >
+          <span className="appNavItemIcon">{mobileMoreOpen ? <X size={20} /> : <Menu size={20} />}</span>
+          <span className="appNavItemCopy"><strong>עוד</strong></span>
         </button>
-        <button type="button" onClick={() => setCalcOpen(true)} aria-label="מחשבון חשמלאי">
-          <Calculator size={17} />
-        </button>
-      </div>
+      </nav>
 
-      <nav className="appUnifiedMobileNav" dir="rtl" aria-label="ניווט ראשי"><NavigationLinks mobile /></nav>
+      {/* MOBILE SLIDE-UP MORE & ACCESSIBILITY DRAWER */}
+      {mobileMoreOpen && (
+        <div className="appMobileSheetOverlay" dir="rtl" onClick={() => setMobileMoreOpen(false)}>
+          <div
+            className="appMobileSheet"
+            role="dialog"
+            aria-modal="true"
+            aria-label="עמודים נוספים, כלים ונגישות"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="appMobileSheetHead">
+              <strong>עוד בספארקי — כלים ונגישות</strong>
+              <button type="button" onClick={() => setMobileMoreOpen(false)} aria-label="סגור תפריט">
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="appMobileSheetLinks">
+              {items
+                .filter((it) => !MOBILE_PRIMARY_HREFS.has(it.href))
+                .map(({ href, label, description, icon: Icon, matches }) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    className={`appMobileSheetLink ${matches(pathname) ? "active" : ""}`}
+                    onClick={() => setMobileMoreOpen(false)}
+                  >
+                    <Icon size={18} />
+                    <span>
+                      <strong>{label}</strong>
+                      <small>{description}</small>
+                    </span>
+                  </Link>
+                ))}
+            </div>
+
+            <div className="appMobileSheetTools">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMoreOpen(false);
+                  setSearchOpen(true);
+                }}
+              >
+                <Search size={16} /> חיפוש מהיר
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMoreOpen(false);
+                  setCalcOpen(true);
+                }}
+              >
+                <Calculator size={16} /> מחשבון חשמלאי
+              </button>
+              <button
+                type="button"
+                onClick={() => updateAccessibilityPrefs({ theme: prefs.theme === "dark" ? "light" : "dark" })}
+              >
+                {prefs.theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+                {prefs.theme === "dark" ? " מצב בהיר" : " מצב כהה"}
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  cycleFontScale(
+                    prefs.fontScale === "normal" ? "large" : prefs.fontScale === "large" ? "xlarge" : "normal",
+                  )
+                }
+              >
+                <Accessibility size={16} /> טקסט:{" "}
+                {prefs.fontScale === "normal" ? "רגיל" : prefs.fontScale === "large" ? "גדול" : "ענק"}
+              </button>
+              <button
+                type="button"
+                onClick={() => updateAccessibilityPrefs({ highContrast: !prefs.highContrast })}
+              >
+                <Contrast size={16} /> {prefs.highContrast ? "ניגודיות: גבוהה" : "ניגודיות רגילה"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setGlobalMotionEnabled(!motionEnabled)}
+              >
+                {motionEnabled ? <Pause size={16} /> : <Play size={16} />}
+                {motionEnabled ? " השהה הנפשות" : " הפעל הנפשות"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <GlobalSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
       <QuickElectricianCalc open={calcOpen} onClose={() => setCalcOpen(false)} />

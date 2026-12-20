@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { recordStudyActivity } from "./user-preferences";
 import {
   emptyFlashcardsProgress,
   FLASHCARDS_STORAGE_KEY,
@@ -64,6 +65,7 @@ export function setFlashcardStatus(cardId: string, status: FlashcardStatus): voi
     cachedParsed = next;
   }
   window.dispatchEvent(new Event(SYSTEM_SYNC_EVENT));
+  recordStudyActivity();
 }
 
 export function resetFlashcardsProgress(): void {

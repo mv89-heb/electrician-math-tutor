@@ -9,6 +9,7 @@ import {
   prepareHiDpiCanvas,
 } from "../electrical-theory/canvasPrimitives";
 import styles from "./ExamPrepHub.module.css";
+import { ZoomableCanvasBox } from "./ZoomableCanvasBox";
 
 /* =========================================================================
    1. WET ROOM ZONES (0, 1, 2, 3) INTERACTIVE CANVAS
@@ -278,13 +279,13 @@ export function WetRoomZonesCanvas() {
       </div>
 
       <div className={styles.refLabGrid}>
-        <div className={styles.canvasWrap}>
+        <ZoomableCanvasBox label="חדר רטוב — אזורים 0–3">
           <canvas
             ref={canvasRef}
             className={styles.stageCanvas}
             aria-label="חתך מונפש של אזורים 0 עד 3 בחדר אמבטיה"
           />
-        </div>
+        </ZoomableCanvasBox>
 
         <div className={styles.infoStack} style={{ borderRightColor: info.accent }}>
           <h4>{info.name}</h4>
@@ -509,9 +510,9 @@ export function IpIkGuideCanvas() {
       </div>
 
       <div className={styles.refLabGrid}>
-        <div className={styles.canvasWrap}>
+        <ZoomableCanvasBox label="דרגות הגנה IP / IK">
           <canvas ref={canvasRef} className={styles.stageCanvas} aria-label="סימולטור הגנת אבק, מים והלם IP IK" />
-        </div>
+        </ZoomableCanvasBox>
 
         <div className={styles.controlsPanel}>
           <label className={styles.sliderLabel}>
@@ -794,9 +795,9 @@ export function PanelFormsCanvas() {
       </div>
 
       <div className={styles.refLabGrid}>
-        <div className={styles.canvasWrap}>
+        <ZoomableCanvasBox label="מידור לוחות Form 1–4b">
           <canvas ref={canvasRef} className={styles.stageCanvas} aria-label="תרשים מידור לוח חשמל IEC 61439-2" />
-        </div>
+        </ZoomableCanvasBox>
 
         <div className={styles.infoStack}>
           <h4>{spec.title}</h4>
@@ -986,9 +987,9 @@ export function ElectronicBreakerLsiCanvas() {
       </div>
 
       <div className={styles.refLabGrid}>
-        <div className={styles.canvasWrap}>
+        <ZoomableCanvasBox label="אופיין מפסק אלקטרוני LSI">
           <canvas ref={canvasRef} className={styles.stageCanvas} aria-label="אופיין ניתוק LSI של מפסק אלקטרוני" />
-        </div>
+        </ZoomableCanvasBox>
 
         <div className={styles.controlsPanel}>
           <div className={styles.dipBlock}>

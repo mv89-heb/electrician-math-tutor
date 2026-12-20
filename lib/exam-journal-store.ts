@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { recordStudyActivity } from "./user-preferences";
 import {
   emptyExamJournal,
   EXAM_JOURNAL_STORAGE_KEY,
@@ -63,6 +64,7 @@ export function appendExamAttempt(attempt: ExamAttemptRecord): void {
     cachedParsed = next;
   }
   window.dispatchEvent(new Event(SYSTEM_SYNC_EVENT));
+  recordStudyActivity();
 }
 
 export function clearExamJournal(): void {

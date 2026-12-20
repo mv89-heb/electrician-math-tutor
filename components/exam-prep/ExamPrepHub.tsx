@@ -30,6 +30,7 @@ import {
   type LoadUsage,
 } from "../../lib/cable-sizing";
 import { Frac, MathLtr, Sqrt } from "../electrical-theory/MathMarkup";
+import { getRemediationLinkForTopic } from "../../lib/readiness";
 import {
   ElectronicBreakerLsiCanvas,
   IpIkGuideCanvas,
@@ -337,15 +338,39 @@ export function ExamPrepHub() {
   const journal = useExamJournal();
   const overview = useMemo(() => summarizeExamJournal(journal), [journal]);
 
-  // Active Exam Runner State
-  const [session, setSession] = useState<ActiveExamSession | null>(null);
+  // Active Exam Runner State (+ sessionStorage draft auto-save so refresh never loses a mock exam)
+  const DRAFT_KEY = "sparky-active-exam-draft-v1";
+  const [session, setSession] = useState<ActiveExamSession | null>(() => {
+    if (typeof window === "undefined") return null;
+    try {
+      const raw = window.sessionStorage.getItem(DRAFT_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as { session?: ActiveExamSession };
+      if (parsed.session && !parsed.session.finishedRecord && Array.isArray(parsed.session.questions)) {
+        return parsed.session;
+      }
+    } catch {
+      return null;
+    }
+    return null;
+  });
   const [elapsedSec, setElapsedSec] = useState(0);
   const [instantFeedbackPref, setInstantFeedbackPref] = useState(true);
+  const [reviewFilter, setReviewFilter] = useState<"all" | "wrong" | "flagged">("all");
 
   const sessionRunning = Boolean(session && !session.finishedRecord);
   const sessionRef = useRef<ActiveExamSession | null>(session);
   useEffect(() => {
     sessionRef.current = session;
+    try {
+      if (session && !session.finishedRecord) {
+        window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ session }));
+      } else {
+        window.sessionStorage.removeItem(DRAFT_KEY);
+      }
+    } catch {
+      // Ignore storage quota errors
+    }
   }, [session]);
 
   useEffect(() => {
@@ -379,6 +404,7 @@ export function ExamPrepHub() {
     instantCheck: boolean,
   ) => {
     setElapsedSec(0);
+    setReviewFilter("all");
     setSession({
       mode,
       label,
@@ -766,37 +792,88 @@ export function ExamPrepHub() {
                   <button type="button" className={styles.tealBtn} onClick={() => setActiveTab("journal")}>
                     📊 פתח יומן מבחנים אישי
                   </button>
+                  <button type="button" className={styles.secondaryBtn} onClick={() => window.print()}>
+                    🖨️ הדפס דו״ח תוצאות
+                  </button>
                 </div>
                 <span style={{ fontSize: "0.86rem", fontWeight: 800, color: "#475569" }}>
                   זמן ביצוע: <span dir="ltr">{formatTimer(session.finishedRecord.durationSeconds)}</span>
                 </span>
               </div>
 
+              <div className={styles.chipRow} style={{ marginBottom: "0.85rem" }}>
+                {(
+                  [
+                    ["all", `כל השאלות (${session.questions.length})`],
+                    [
+                      "wrong",
+                      `רק שגויות (${session.questions.filter((q) => session.answers[q.id] !== q.correctIndex).length})`,
+                    ],
+                    [
+                      "flagged",
+                      `מסומנות לבדיקה (${session.questions.filter((q) => session.flagged[q.id]).length})`,
+                    ],
+                  ] as const
+                ).map(([fId, lbl]) => (
+                  <button
+                    key={fId}
+                    type="button"
+                    className={`${styles.chipBtn} ${reviewFilter === fId ? styles.chipBtnActive : ""}`}
+                    onClick={() => setReviewFilter(fId)}
+                  >
+                    {lbl}
+                  </button>
+                ))}
+              </div>
+
               <div className={styles.refLabsStack}>
-                {session.questions.map((q, idx) => {
-                  const chosen = session.answers[q.id];
-                  const ok = chosen === q.correctIndex;
-                  return (
-                    <div key={q.id} className={styles.topicBarRow}>
-                      <div className={styles.topicBarHead}>
-                        <span>
-                          {ok ? "✅" : "❌"} שאלה {idx + 1}: {q.prompt}
-                        </span>
-                      </div>
-                      <div style={{ fontSize: "0.86rem", color: "#065f46", fontWeight: 800 }}>
-                        תשובה נכונה: {q.options[q.correctIndex]}
-                      </div>
-                      {chosen !== undefined && !ok && (
-                        <div style={{ fontSize: "0.85rem", color: "#9f1239", fontWeight: 700 }}>
-                          התשובה שבחרת: {q.options[chosen]}
+                {session.questions
+                  .map((q, idx) => ({ q, idx }))
+                  .filter(({ q }) => {
+                    if (reviewFilter === "wrong") return session.answers[q.id] !== q.correctIndex;
+                    if (reviewFilter === "flagged") return Boolean(session.flagged[q.id]);
+                    return true;
+                  })
+                  .map(({ q, idx }) => {
+                    const chosen = session.answers[q.id];
+                    const ok = chosen === q.correctIndex;
+                    const rem = getRemediationLinkForTopic(q.topicId);
+                    return (
+                      <div key={q.id} className={styles.topicBarRow}>
+                        <div className={styles.topicBarHead}>
+                          <span>
+                            {ok ? "✅" : "❌"} שאלה {idx + 1}: {q.prompt}
+                          </span>
                         </div>
-                      )}
-                      <div style={{ fontSize: "0.85rem", color: "#334155", lineHeight: 1.5 }}>
-                        <strong>הסבר:</strong> {q.explanation} <em>({q.reference})</em>
+                        <div style={{ fontSize: "0.86rem", color: "#065f46", fontWeight: 800 }}>
+                          תשובה נכונה: {q.options[q.correctIndex]}
+                        </div>
+                        {chosen !== undefined && !ok && (
+                          <div style={{ fontSize: "0.85rem", color: "#9f1239", fontWeight: 700 }}>
+                            התשובה שבחרת: {q.options[chosen]}
+                          </div>
+                        )}
+                        <div style={{ fontSize: "0.85rem", color: "#334155", lineHeight: 1.5 }}>
+                          <strong>הסבר:</strong> {q.explanation} <em>({q.reference})</em>
+                        </div>
+                        {!ok && (
+                          <div>
+                            <button
+                              type="button"
+                              className={styles.chipBtn}
+                              onClick={() => {
+                                const tabMatch = rem.href.split("tab=")[1];
+                                setSession(null);
+                                setActiveTab(parseTabParam(tabMatch ?? null));
+                              }}
+                            >
+                              {rem.label} ←
+                            </button>
+                          </div>
+                        )}
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
               </div>
             </div>
           ) : currentQuestion ? (
@@ -888,7 +965,7 @@ export function ExamPrepHub() {
               </div>
 
               {session.instantCheck && session.answers[currentQuestion.id] !== undefined && (
-                <div className={styles.explanationBox}>
+                <div className={styles.explanationBox} role="status" aria-live="polite">
                   <strong>
                     {session.answers[currentQuestion.id] === currentQuestion.correctIndex
                       ? "✅ תשובה נכונה! "
@@ -898,6 +975,23 @@ export function ExamPrepHub() {
                   <div style={{ marginTop: "0.35rem", fontSize: "0.82rem", color: "#0369a1", fontWeight: 800 }}>
                     סימוכין: {currentQuestion.reference}
                   </div>
+                  {session.answers[currentQuestion.id] !== currentQuestion.correctIndex && (() => {
+                    const rem = getRemediationLinkForTopic(currentQuestion.topicId);
+                    return (
+                      <div style={{ marginTop: "0.55rem" }}>
+                        <button
+                          type="button"
+                          className={styles.chipBtn}
+                          onClick={() => {
+                            const tabMatch = rem.href.split("tab=")[1];
+                            setActiveTab(parseTabParam(tabMatch ?? null));
+                          }}
+                        >
+                          {rem.label} ←
+                        </button>
+                      </div>
+                    );
+                  })()}
                 </div>
               )}
 

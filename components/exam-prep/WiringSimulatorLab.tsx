@@ -15,6 +15,7 @@ import {
   type WiringScenarioId,
 } from "../../lib/wiring-simulator";
 import styles from "./ExamPrepHub.module.css";
+import { ZoomableCanvasBox } from "./ZoomableCanvasBox";
 
 function drawStandardWire(
   ctx: CanvasRenderingContext2D,
@@ -353,9 +354,9 @@ export function WiringSimulatorLab() {
       </div>
 
       <div className={styles.refLabGrid}>
-        <div className={styles.canvasWrap}>
+        <ZoomableCanvasBox label="סימולטור חיווט מעשי">
           <canvas ref={canvasRef} className={styles.stageCanvas} aria-label="סימולטור חיווט חשמלי מעשי" />
-        </div>
+        </ZoomableCanvasBox>
 
         <div className={styles.controlsPanel}>
           {scenario.slots.map((slot) => (

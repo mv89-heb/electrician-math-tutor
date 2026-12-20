@@ -11,6 +11,12 @@ import { curriculum } from "../lib/curriculum";
 import { chooseNextExercise } from "../lib/learning";
 import { countCompletedSubjectUnits } from "../lib/subject-progress";
 import { summarizeOverallElectricalTheory } from "../lib/electrical-theory-progress";
+import { summarizeExamJournal } from "../lib/licensing-exam";
+import { summarizeFlashcards } from "../lib/flashcards";
+import { computeLicensingReadiness } from "../lib/readiness";
+import { useExamJournal } from "../lib/exam-journal-store";
+import { useFlashcardsProgress } from "../lib/flashcards-store";
+import { useStudyStreak } from "../lib/user-preferences";
 import { useElectricalTheoryProgress } from "../components/electrical-theory/useElectricalTheoryProgress";
 import { HomeGridCanvas } from "../components/SystemMotionCanvases";
 import { useLearningProgress, useSubjectProgressStore } from "../lib/useSystemProgress";
@@ -22,6 +28,9 @@ export default function HomePage() {
   const learning = useLearningProgress();
   const subjectProgress = useSubjectProgressStore();
   const theoryProgress = useElectricalTheoryProgress();
+  const examJournal = useExamJournal();
+  const flashcardsProgress = useFlashcardsProgress();
+  const streak = useStudyStreak();
 
   const completedUnits = useMemo(
     () => countCompletedSubjectUnits(subjectProgress.completedUnitIds),
@@ -31,6 +40,8 @@ export default function HomePage() {
     () => summarizeOverallElectricalTheory(theoryProgress),
     [theoryProgress],
   );
+  const journalSummary = useMemo(() => summarizeExamJournal(examJournal), [examJournal]);
+  const flashcardsSummary = useMemo(() => summarizeFlashcards(flashcardsProgress), [flashcardsProgress]);
 
   const nextExercise = useMemo(() => {
     if (!curriculum.length) return null;
@@ -43,7 +54,33 @@ export default function HomePage() {
   const accuracy = attempts ? Math.round((correct / attempts) * 100) : 0;
   const mathPercent = Math.round((learning.completed.length / Math.max(1, curriculum.length)) * 100);
   const subjectPercent = Math.round((completedUnits / Math.max(1, totalUnits)) * 100);
-  const hasStarted = learning.attempts > 0 || completedUnits > 0 || theorySummary.answeredCount > 0;
+  const readiness = useMemo(
+    () =>
+      computeLicensingReadiness({
+        theoryPct: theorySummary.percentage,
+        examAvgPct: journalSummary.averagePercentage,
+        examAttempts: journalSummary.totalAttempts,
+        flashcardsPct: flashcardsSummary.percentage,
+        unitsPct: subjectPercent,
+        mathPct: mathPercent,
+        weakTopic: journalSummary.weakTopics[0] ?? null,
+      }),
+    [
+      theorySummary.percentage,
+      journalSummary.averagePercentage,
+      journalSummary.totalAttempts,
+      journalSummary.weakTopics,
+      flashcardsSummary.percentage,
+      subjectPercent,
+      mathPercent,
+    ],
+  );
+  const hasStarted =
+    learning.attempts > 0 ||
+    completedUnits > 0 ||
+    theorySummary.answeredCount > 0 ||
+    journalSummary.totalAttempts > 0 ||
+    flashcardsSummary.mastered > 0;
   const allMathDone = learning.completed.length >= curriculum.length;
 
   return (
@@ -71,6 +108,36 @@ export default function HomePage() {
       </section>
 
       <HomeGridCanvas />
+
+      {/* UNIFIED LICENSING READINESS + DAILY STREAK BANNER */}
+      <section className="homeReadinessBanner" aria-label="מד מוכנות לרישוי חשמלאי מוסמך">
+        <div
+          className="homeReadinessGauge"
+          style={{ ["--readiness-deg" as string]: `${Math.round(readiness.score * 3.6)}deg` }}
+          dir="ltr"
+          aria-label={`מוכנות משוקללת: ${readiness.score}%`}
+        >
+          {readiness.score}%
+        </div>
+        <div className="homeReadinessCopy">
+          <span className="homeSectionKicker" style={{ color: "#7dd3fc" }}>
+            מד מוכנות משוקלל לחשמלאי מוסמך • {readiness.levelLabel}
+          </span>
+          <h2>הצעד הבא המומלץ שלך: {readiness.nextActionTitle}</h2>
+          <p>{readiness.nextActionDesc}</p>
+          <div className="homeReadinessMeta">
+            <span className="homeStreakPill">
+              🔥 רצף למידה: {streak.currentStreak} {streak.currentStreak === 1 ? "יום" : "ימים"}
+            </span>
+            <span className="homeStreakPill" style={{ background: "rgba(56,189,248,.16)", borderColor: "rgba(56,189,248,.4)", color: "#7dd3fc" }}>
+              🃏 כרטיסיות: {flashcardsSummary.mastered}/{flashcardsSummary.total}
+            </span>
+          </div>
+        </div>
+        <Link className="homeReadinessBtn" href={readiness.nextActionHref}>
+          בצע עכשיו <ArrowLeft size={16} />
+        </Link>
+      </section>
 
       <section className="homeContinue" aria-labelledby="homeContinueTitle">
         <div className="homeContinueIcon"><BookOpen size={23} /></div>

@@ -5,6 +5,7 @@ test.beforeEach(async ({ page }) => {
   await page.evaluate(() => {
     window.localStorage.removeItem("sparky-exam-journal-v1");
     window.localStorage.removeItem("sparky-flashcards-v1");
+    window.sessionStorage.removeItem("sparky-active-exam-draft-v1");
   });
   await page.reload();
 });

@@ -9,6 +9,7 @@ import {
   prepareHiDpiCanvas,
 } from "../electrical-theory/canvasPrimitives";
 import styles from "./ExamPrepHub.module.css";
+import { ZoomableCanvasBox } from "./ZoomableCanvasBox";
 
 /* =========================================================================
    5. COMPLETE INSTALLATION INSPECTION SIMULATOR (BEFORE IEC CONNECTION)
@@ -448,9 +449,9 @@ export function InstallationInspectionCanvas() {
       </div>
 
       <div className={styles.refLabGrid}>
-        <div className={styles.canvasWrap}>
+        <ZoomableCanvasBox label="בדיקת מתקן שלם לפני חיבור חח״י">
           <canvas ref={canvasRef} className={styles.stageCanvas} aria-label="סימולטור בדיקת מתקן חשמלי לפני חיבור" />
-        </div>
+        </ZoomableCanvasBox>
 
         <div className={styles.controlsPanel}>
           {stage === "continuity" && (
@@ -802,9 +803,9 @@ export function EvDlmChargingCanvas() {
       </div>
 
       <div className={styles.refLabGrid}>
-        <div className={styles.canvasWrap}>
+        <ZoomableCanvasBox label="עמדת טעינה EV + DLM וזליגת 6mA DC">
           <canvas ref={canvasRef} className={styles.stageCanvas} aria-label="סימולטור עמדת טעינה EV עם DLM וזליגת DC" />
-        </div>
+        </ZoomableCanvasBox>
 
         <div className={styles.controlsPanel}>
           <div className={styles.dipBlock}>

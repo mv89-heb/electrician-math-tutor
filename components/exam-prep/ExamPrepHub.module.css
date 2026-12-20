@@ -1076,6 +1076,110 @@
   padding: 1rem 1.2rem;
 }
 
+/* Zoomable / Fullscreen Canvas Stage */
+.canvasToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+  color: #94a3b8;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.canvasZoomBtn {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  border-radius: 8px;
+  padding: 0.25rem 0.6rem;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.canvasZoomBtn:hover {
+  background: rgba(56, 189, 248, 0.28);
+  color: #ffffff;
+}
+
+.canvasExpanded {
+  position: fixed;
+  inset: 12px;
+  z-index: 250;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 1rem;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+/* Dark Mode Overrides for /exam-prep */
+:global(html[data-theme="dark"]) .card,
+:global(html[data-theme="dark"]) .refLabCard,
+:global(html[data-theme="dark"]) .tabBtn,
+:global(html[data-theme="dark"]) .modeCard,
+:global(html[data-theme="dark"]) .topicCard,
+:global(html[data-theme="dark"]) .kpiBox,
+:global(html[data-theme="dark"]) .topicBarRow,
+:global(html[data-theme="dark"]) .infoStack,
+:global(html[data-theme="dark"]) .controlsPanel,
+:global(html[data-theme="dark"]) .formulaCard,
+:global(html[data-theme="dark"]) .regCard {
+  background: #111827;
+  border-color: #1f2937;
+  color: #f1f5f9;
+}
+
+:global(html[data-theme="dark"]) .cardHead h2,
+:global(html[data-theme="dark"]) .modeCard h3,
+:global(html[data-theme="dark"]) .topicCard h4,
+:global(html[data-theme="dark"]) .refLabHead h3,
+:global(html[data-theme="dark"]) .infoStack h4,
+:global(html[data-theme="dark"]) .formulaCard h3,
+:global(html[data-theme="dark"]) .regCard h3,
+:global(html[data-theme="dark"]) .kpiBox strong,
+:global(html[data-theme="dark"]) .fieldLabel {
+  color: #f8fafc;
+}
+
+:global(html[data-theme="dark"]) .cardHead p,
+:global(html[data-theme="dark"]) .modeCard p,
+:global(html[data-theme="dark"]) .topicCard p,
+:global(html[data-theme="dark"]) .refLabHead p,
+:global(html[data-theme="dark"]) .kpiBox span,
+:global(html[data-theme="dark"]) .regCard ul {
+  color: #94a3b8;
+}
+
+:global(html[data-theme="dark"]) .fieldLabel input,
+:global(html[data-theme="dark"]) .fieldLabel select,
+:global(html[data-theme="dark"]) .searchInput,
+:global(html[data-theme="dark"]) .chipBtn,
+:global(html[data-theme="dark"]) .secondaryBtn,
+:global(html[data-theme="dark"]) .optionBtn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
+:global(html[data-theme="dark"]) .chipBtnActive {
+  background: #0284c7;
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+:global(html[data-theme="dark"]) .qPromptBox {
+  background: #1e293b;
+  border-right-color: #f59e0b;
+}
+
+:global(html[data-theme="dark"]) .qPromptBox h3 {
+  color: #f8fafc;
+}
+
 @media (max-width: 980px) {
   .tabsNav {
     grid-template-columns: repeat(3, minmax(0, 1fr));

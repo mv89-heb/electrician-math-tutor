@@ -1,7 +1,15 @@
 import type { Metadata, Viewport } from "next";
+import { Heebo } from "next/font/google";
 import "./globals.css";
 import { AppNavigation } from "../components/AppNavigation";
 import { PwaRegister } from "../components/PwaRegister";
+
+const heebo = Heebo({
+  subsets: ["hebrew", "latin"],
+  weight: ["400", "500", "700", "800", "900"],
+  display: "swap",
+  variable: "--font-heebo",
+});
 
 export const metadata: Metadata = {
   title: {
@@ -30,7 +38,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="he" dir="rtl">
+    <html lang="he" dir="rtl" className={`${heebo.variable} ${heebo.className}`}>
       <body>
         <PwaRegister />
         <AppNavigation />

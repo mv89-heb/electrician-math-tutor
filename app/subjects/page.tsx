@@ -185,9 +185,9 @@ export default function SubjectsPage() {
         </section>
 
         <footer className="subjectsFooter">
-          {coreCount} מקצועות ליבה · {totalUnitCount} יחידות לימוד מונפשות במפת התוכן
+          {subjectCatalog.length} מקצועות ({coreCount} ליבה) · {totalUnitCount} יחידות לימוד מונפשות במפת התוכן
           <br />
-          כל 54 היחידות כוללות שיעור ייעודי, המחשת HTML5 Canvas מונפשת ובדיקת הבנה — כולל 9 פרקים מלאים בתורת החשמל, מחולל תרגילים, מולטימטר וירטואלי וסימולטור PLC.
+          כל {totalUnitCount} היחידות כוללות שיעור ייעודי, המחשת HTML5 Canvas מונפשת ובדיקת הבנה — כולל 9 פרקים מלאים בתורת החשמל, מחולל תרגילים, מולטימטר וירטואלי וסימולטור PLC.
         </footer>
       </div>
     </main>
