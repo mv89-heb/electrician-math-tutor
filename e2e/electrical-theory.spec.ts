@@ -76,7 +76,7 @@ test("4-step formula practice, 2-color marker, 3-column sheet, sprint, and 15-mi
   await expect(page.getByText(/פתרת את התרגיל לפי תבנית 4 הצעדים/)).toBeVisible();
 
   // 3-column sheet toggle
-  await page.getByRole("button", { name: /פתח דף 3 עמודות/ }).click();
+  await page.getByRole("button", { name: /דף 3 עמודות/ }).click();
   await expect(page.getByText("התרגום לעברית (מה עשינו)")).toBeVisible();
 
   // Switch to 10-minute sprint
