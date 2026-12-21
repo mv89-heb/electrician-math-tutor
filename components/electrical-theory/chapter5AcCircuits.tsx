@@ -431,8 +431,8 @@ export const CHAPTER_5_AC_CIRCUITS: ChapterDefinition = {
   chapterNumber: 5,
   shortTitle: "זרם חילופין (AC), RLC ועכבה",
   fullTitle: "פרק 5: זרם חילופין (AC), היגבים, עכבה RLC ומשולש הספקים",
-  badgeText: "תרגילים 5-1 עד 5-8",
-  notebookTabLabel: "מחברת פתרונות (5-1 עד 5-8)",
+  badgeText: "תרגילים 5-1 עד 5-9",
+  notebookTabLabel: "מחברת פתרונות (5-1 עד 5-9)",
   quizBannerTitle: "מבחן תרגול מסכם (תרגילים 5-1 עד 5-8)",
   decisionCards: [
     {
@@ -663,6 +663,20 @@ export const CHAPTER_5_AC_CIRCUITS: ChapterDefinition = {
         { label: "שלב 2 — הספק פעיל P והספק עיוור Q:", content: <MathLtr>P = 2,300 · 0.8 = 1,840 W &nbsp;|&nbsp; Q = 2,300 · 0.6 = 1,380 VAr</MathLtr> },
       ],
       finalAnswer: <><MathLtr>S = 2,300 VA</MathLtr> | <MathLtr>P = 1,840 W</MathLtr> | <MathLtr>Q = 1,380 VAr</MathLtr></>,
+    },
+    {
+      id: "5-9",
+      topic: "תדר תהודה (RLC)",
+      title: "חישוב תדר התהודה f₀ של מעגל RLC טורי",
+      statement: "מעגל RLC טורי מכיל סליל L = 100 mH וקבל C = 100 μF. חשבו את תדר התהודה f₀ של המעגל.",
+      approach: "ממירים L ל-0.1 H ו-C ל-100×10⁻⁶ F ומציבים בנוסחת תומסון f₀ = 1 / (2π√(L·C)).",
+      animCaption: "L = 100 mH, C = 100 μF ← תדר תהודה f₀ ≈ 50.33 Hz",
+      given: [<MathLtr key="1">L = 0.1 H</MathLtr>, <MathLtr key="2">C = 100 × 10<sup>-6</sup> F</MathLtr>],
+      steps: [
+        { label: "שלב 1 — חישוב מכפלת L·C ושורשה:", content: <MathLtr><Sqrt>L · C</Sqrt> = <Sqrt>0.1 · 10<sup>-4</sup></Sqrt> = <Sqrt>10<sup>-5</sup></Sqrt> ≈ 0.003162 s</MathLtr> },
+        { label: "שלב 2 — הצבה בנוסחת תדר התהודה:", content: <MathLtr>f<sub>0</sub> = <Frac num="1" den="2π · 0.003162" /> ≈ 50.33 Hz</MathLtr> },
+      ],
+      finalAnswer: <MathLtr>f<sub>0</sub> ≈ 50.33 Hz</MathLtr>,
     },
   ],
   quiz: [

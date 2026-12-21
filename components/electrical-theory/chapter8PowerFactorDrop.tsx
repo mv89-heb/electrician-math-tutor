@@ -339,8 +339,8 @@ export const CHAPTER_8_PF_DROP: ChapterDefinition = {
   chapterNumber: 8,
   shortTitle: "שיפור cos φ, מפל מתח ותבנין",
   fullTitle: "פרק 8: שיפור גורם הספק (cos φ), מפל מתח בכבלים ושקול תבנין",
-  badgeText: "תרגילים 8-1 עד 8-6",
-  notebookTabLabel: "מחברת פתרונות (8-1 עד 8-6)",
+  badgeText: "תרגילים 8-1 עד 8-7",
+  notebookTabLabel: "מחברת פתרונות (8-1 עד 8-7)",
   quizBannerTitle: "מבחן תרגול מסכם (תרגילים 8-1 עד 8-6)",
   decisionCards: [
     { color: "#0d9488", question: "1. מבקשים לשפר cos φ מערך נמוך לערך גבוה בעזרת קבל?", equation: <MathLtr>Q<sub>c</sub> = P(tan φ₁ - tan φ₂)</MathLtr>, exercisesHint: "מתאים לשאלות: 8-1, 8-2" },
@@ -453,6 +453,18 @@ export const CHAPTER_8_PF_DROP: ChapterDefinition = {
       given: [<MathLtr key="1">R<sub>Δ</sub> = 12 Ω</MathLtr>],
       steps: [{ label: "חישוב ההתנגדות בכוכב:", content: <MathLtr>R<sub>Y</sub> = <Frac num="12" den="3" /> = 4 Ω</MathLtr> }],
       finalAnswer: <MathLtr>R<sub>Y</sub> = 4 Ω</MathLtr>,
+    },
+    {
+      id: "8-7", topic: "תכנון קו לקבלים (×1.43)", title: "חישוב זרם תכנון כבל ומבטח לסוללת קבלים",
+      statement: "לסוללת קבלים תלת-פאזית לשיפור מקדם הספק זרם נקוב I_n = 30 A. לאיזה זרם תכנון מזערי יש לבחור את כבל ההזנה והמבטח (לפי מקדם 1.43)?",
+      approach: "עקב הרמוניות ברשת, סבולת קיבול (+10%) ועליות מתח כופלים את הזרם הנקוב של הקבל ב-1.43.",
+      animCaption: "קבלים 30 A × 1.43 = 42.9 A ← מבטח 50 A וכבל מתאים",
+      given: [<MathLtr key="1">I<sub>n,C</sub> = 30 A</MathLtr>, <MathLtr key="2">K<sub>cap</sub> = 1.43</MathLtr>],
+      steps: [
+        { label: "שלב 1 — חישוב זרם התכנון המזערי:", content: <MathLtr>I<sub>design</sub> = 1.43 · 30 = 42.9 A</MathLtr> },
+        { label: "שלב 2 — בחירת מבטח תקני מעל 42.9 A:", content: <>בוחרים מבטח <MathLtr>I<sub>n</sub> = 50 A</MathLtr> וכבל המתאים להעמסה רציפה של לפחות 50 A.</> },
+      ],
+      finalAnswer: <><MathLtr>I<sub>design</sub> = 42.9 A</MathLtr> (מבטח תקני <MathLtr>50 A</MathLtr>)</>,
     },
   ],
   quiz: [

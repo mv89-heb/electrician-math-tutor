@@ -442,8 +442,8 @@ export const CHAPTER_6_THREE_PHASE: ChapterDefinition = {
   chapterNumber: 6,
   shortTitle: "מערכות תלת־פאזיות (כוכב / משולש)",
   fullTitle: "פרק 6: מערכות תלת־פאזיות — חיבור כוכב (Y), משולש (Δ) והספק תלת־פאזי",
-  badgeText: "תרגילים 6-1 עד 6-6",
-  notebookTabLabel: "מחברת פתרונות (6-1 עד 6-6)",
+  badgeText: "תרגילים 6-1 עד 6-7",
+  notebookTabLabel: "מחברת פתרונות (6-1 עד 6-7)",
   quizBannerTitle: "מבחן תרגול מסכם (תרגילים 6-1 עד 6-6)",
   decisionCards: [
     {
@@ -643,6 +643,20 @@ export const CHAPTER_6_THREE_PHASE: ChapterDefinition = {
         { label: "סכום פאזורי בנקודת הכוכב:", content: <MathLtr>I<sub>N</sub> = I<sub>L1</sub>∠0° + I<sub>L2</sub>∠-120° + I<sub>L3</sub>∠120° = 0 A</MathLtr> },
       ],
       finalAnswer: <><MathLtr>I<sub>N</sub> = 0 A</MathLtr> (בעומס מאוזן בלבד)</>,
+    },
+    {
+      id: "6-7",
+      topic: "מנוע השראה והחלקה",
+      title: "מהירות סינכרונית והחלקה של מנוע תלת-פאזי 4 קטבים",
+      statement: "מנוע השראה תלת-פאזי בעל 4 קטבים (p = 2 זוגות קטבים) פועל ברשת 50 Hz במהירות ציר של n = 1,440 סל״ד. חשבו את המהירות הסינכרונית n_s ואת ההחלקה s באחוזים.",
+      approach: "מחשבים n_s = 60·f / p (שימו לב: p הוא מספר זוגות הקטבים!) ואז s = (n_s − n) / n_s × 100%.",
+      animCaption: "4 קטבים (p=2) ב-50 Hz: n_s = 1,500 rpm, n = 1,440 rpm ← החלקה 4%",
+      given: [<MathLtr key="1">f = 50 Hz, p = 2</MathLtr>, <MathLtr key="2">n = 1,440 rpm</MathLtr>],
+      steps: [
+        { label: "שלב 1 — מהירות השדה המסתובב (סינכרונית):", content: <MathLtr>n<sub>s</sub> = <Frac num="60 · 50" den="2" /> = 1,500 rpm</MathLtr> },
+        { label: "שלב 2 — חישוב ההחלקה s:", content: <MathLtr>s = <Frac num="1,500 − 1,440" den="1,500" /> · 100% = <Frac num="60" den="1,500" /> · 100% = 4%</MathLtr> },
+      ],
+      finalAnswer: <><MathLtr>n<sub>s</sub> = 1,500 rpm</MathLtr> | <MathLtr>s = 4%</MathLtr></>,
     },
   ],
   quiz: [

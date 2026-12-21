@@ -356,8 +356,8 @@ export const CHAPTER_9_ELECTROMAGNETISM: ChapterDefinition = {
   chapterNumber: 9,
   shortTitle: "אלקטרומגנטיות, פאראדיי ושנאי",
   fullTitle: "פרק 9: אלקטרומגנטיות, השראה אלקטרומגנטית ושנאי אידיאלי",
-  badgeText: "תרגילים 9-1 עד 9-6",
-  notebookTabLabel: "מחברת פתרונות (9-1 עד 9-6)",
+  badgeText: "תרגילים 9-1 עד 9-7",
+  notebookTabLabel: "מחברת פתרונות (9-1 עד 9-7)",
   quizBannerTitle: "מבחן תרגול מסכם (תרגילים 9-1 עד 9-6)",
   decisionCards: [
     { color: "#0284c7", question: "1. נתונים שטף מגנטי Φ ושטח חתך ליבה A?", equation: <MathLtr>B = <Frac num="Φ" den="A" /></MathLtr>, exercisesHint: "מתאים לשאלה: 9-1" },
@@ -464,6 +464,18 @@ export const CHAPTER_9_ELECTROMAGNETISM: ChapterDefinition = {
       given: [<MathLtr key="1">N₁ = 250, N₂ = 1,000, V₁ = 230 V</MathLtr>],
       steps: [{ label: "הצבה וחישוב:", content: <MathLtr>V₂ = 230 · <Frac num="1,000" den="250" /> = 920 V</MathLtr> }],
       finalAnswer: <MathLtr>V₂ = 920 V</MathLtr>,
+    },
+    {
+      id: "9-7", topic: "זרם קצר בשנאי", title: "חישוב זרם קצר משני (I_sc) מתוך מתח קצר u_k%",
+      statement: "לשנאי הספק זרם נקוב בצד המשני I_n = 250 A ומתח קצר יחסי u_k = 4%. מהו זרם הקצר הסימטרי המרבי I_sc בהדקי השנאי?",
+      approach: "מציבים ישירות בנוסחת קצר שנאי I_sc = (I_n · 100) / u_k% — משמש לבחירת כושר ניתוק I_cu של מפסקים בלוח!",
+      animCaption: "שנאי 250 A, u_k = 4% ← זרם קצר I_sc = 6,250 A (6.25 kA)",
+      given: [<MathLtr key="1">I<sub>n</sub> = 250 A</MathLtr>, <MathLtr key="2">u<sub>k</sub> = 4%</MathLtr>],
+      steps: [
+        { label: "שלב 1 — נוסחת זרם קצר שנאי:", content: <MathLtr>I<sub>sc</sub> = <Frac num="I_n · 100" den="u_k%" /></MathLtr> },
+        { label: "שלב 2 — הצבה וחישוב:", content: <MathLtr>I<sub>sc</sub> = <Frac num="250 · 100" den="4" /> = 6,250 A = 6.25 kA</MathLtr> },
+      ],
+      finalAnswer: <><MathLtr>I<sub>sc</sub> = 6,250 A</MathLtr> (<MathLtr>6.25 kA</MathLtr> ← נדרש מפסק עם <MathLtr>I<sub>cu</sub> ≥ 10 kA</MathLtr>)</>,
     },
   ],
   quiz: [

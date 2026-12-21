@@ -22,7 +22,7 @@ const electricalTheoryLabs = [
     href: "/electrical-theory",
     icon: Zap,
     title: "מרכז לומדת תורת החשמל המלאה (פרקים 1–9)",
-    description: "נקודת הכניסה הראשית לכל 9 פרקי תורת החשמל: 71 תרגילים פתורים, 17+ מעבדות Canvas ומד שליטה כולל.",
+    description: "נקודת הכניסה הראשית לכל 9 פרקי תורת החשמל: 75 תרגילים פתורים, 17+ מעבדות Canvas ומד שליטה כולל.",
     tag: "מסלול מלא • פרקים 1–9",
   },
   {
@@ -186,7 +186,7 @@ export default function LabsPage() {
       <section className="labsSection" aria-labelledby="labs-theory-title">
         <div className="labsSectionHead">
           <h2 id="labs-theory-title">1. לומדת תורת החשמל (פרקים 1 עד 9 לפי הסדר)</h2>
-          <span>10 מסלולים • 71 תרגילים • 17+ מעבדות Canvas</span>
+          <span>10 מסלולים • 75 תרגילים • 17+ מעבדות Canvas</span>
         </div>
         <div className="labsGrid">
           {electricalTheoryLabs.map(({ href, icon: Icon, title, description, tag }) => (

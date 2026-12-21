@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { notFound, useParams } from "next/navigation";
 import { getSubjectById, getSubjectUnit, subjectCatalog } from "../../../../lib/subject-catalog";
+import { getSubjectEnrichment } from "../../../../lib/subject-enrichment";
 import { evaluateLessonAnswer, lessonForUnit } from "../../../../lib/subject-lessons";
 import { DcCircuitLab, OhmsLawLab } from "../../../../components/ElectricalLabs";
 import { PlcSimulator } from "../../../../components/PlcSimulator";
@@ -27,12 +28,14 @@ export default function SubjectUnitPage() {
   const subject = getSubjectById(subjectId);
   const unit = getSubjectUnit(subjectId, unitId);
   const lesson = lessonForUnit(subjectId, unitId);
+  const enrichment = getSubjectEnrichment(subjectId);
   const progress = useSubjectProgressStore();
   const [checkState, setCheckState] = useState<{ key: string; answer: number | null; checked: boolean }>({
     key: "",
     answer: null,
     checked: false,
   });
+  const [bonusAnswers, setBonusAnswers] = useState<Record<string, number>>({});
 
   const progressKey = useMemo(() => `${subjectId}:${unitId}`, [subjectId, unitId]);
   const isCompleted = progress.completedUnitIds.includes(progressKey);
@@ -90,6 +93,26 @@ export default function SubjectUnitPage() {
         .unitSafety{border-right:4px solid #d59a32;background:#fff8e8;color:#72521c;padding:13px 15px;border-radius:9px;line-height:1.7;margin-top:14px}
         .unitComplete{width:100%;border:0;border-radius:12px;background:#183b63;color:#fff;padding:14px;font:inherit;font-weight:800;cursor:pointer}
         .unitComplete.done{background:#e4f3e9;color:#25613c}.unitSequence{align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:16px 0}.unitSequence a{color:#245b91;text-decoration:none;font-weight:700}.unitSequence span{font-size:12px;color:#748399}
+        .unitEnrichGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-top:12px}
+        .unitFormulaBox{background:#0f172a;color:#e2e8f0;border-radius:12px;padding:11px 13px;border:1px solid #334155}
+        .unitFormulaBox small{display:block;color:#94a3b8;font-size:11.5px;font-weight:700;margin-bottom:4px}
+        .unitFormulaBox code{display:block;direction:ltr;unicode-bidi:isolate;color:#38bdf8;font-family:ui-monospace,Consolas,monospace;font-size:13px;font-weight:800}
+        .unitCaseBox{background:#f0f9ff;border:1px solid #bae6fd;border-right:4px solid #0284c7;border-radius:12px;padding:12px 14px;margin-top:12px;color:#0f172a;line-height:1.65;font-size:14px}
+        .unitPitfallBox{background:#fff1f2;border:1px solid #fecdd3;border-right:4px solid #e11d48;border-radius:12px;padding:12px 14px;margin-top:10px;color:#881337;line-height:1.65;font-size:14px}
+        .unitLabCta{display:inline-flex;align-items:center;gap:7px;margin-top:14px;padding:10px 15px;border-radius:11px;background:#0284c7;color:#fff;text-decoration:none;font-weight:800;font-size:13.5px}
+        .unitLabCta:hover{background:#0369a1}
+        .unitBonusQ{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-top:12px}
+        .unitBonusQ strong{display:block;margin-bottom:8px;color:#0f172a;font-size:14.5px}
+        .unitBonusOpts{display:grid;gap:7px}
+        .unitBonusBtn{text-align:right;padding:9px 12px;border-radius:9px;border:1.5px solid #cbd5e1;background:#fff;color:#0f172a;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+        .unitBonusBtn.ok{background:#ecfdf5;border-color:#10b981;color:#065f46}
+        .unitBonusBtn.err{background:#fff1f2;border-color:#f43f5e;color:#9f1239}
+        .unitBonusExp{margin-top:8px;font-size:13px;color:#334155;line-height:1.55}
+        html[data-theme="dark"] .unitCard,html[data-theme="dark"] .unitSequence{background:#111827;border-color:#1f2937;color:#f1f5f9}
+        html[data-theme="dark"] .unitCard p,html[data-theme="dark"] .unitBonusExp{color:#94a3b8}
+        html[data-theme="dark"] .unitBonusQ{background:#1e293b;border-color:#334155}
+        html[data-theme="dark"] .unitBonusQ strong{color:#f8fafc}
+        html[data-theme="dark"] .unitBonusBtn{background:#0f172a;border-color:#334155;color:#f1f5f9}
         @media(max-width:600px){.unitPage{padding:16px 12px 40px}.unitHero{padding:22px 18px}.unitCard{padding:18px}}
       `}</style>
       <div className={isWideTutorUnit ? "unitWrap unitWrapWide" : "unitWrap"}>
@@ -176,6 +199,67 @@ export default function SubjectUnitPage() {
         </section>
 
         {lesson.safetyNote && <aside className="unitSafety">{lesson.safetyNote}</aside>}
+
+        {enrichment && (
+          <section className="unitCard" aria-label="הרחבה מקצועית ויישום לחשמלאי מוסמך">
+            <h2>🧰 העמקה מקצועית — נוסחאות, תרחיש שטח ותרגול נוסף</h2>
+            <p>{enrichment.examRelevance}</p>
+            <div className="unitEnrichGrid">
+              {enrichment.keyFormulas.map((f) => (
+                <div key={f.label} className="unitFormulaBox">
+                  <small>{f.label}</small>
+                  <code dir="ltr">{f.expr}</code>
+                </div>
+              ))}
+            </div>
+            <div className="unitCaseBox">
+              <strong>📌 תרחיש שטח אמיתי:</strong> {enrichment.fieldCaseStudy}
+            </div>
+            <div className="unitPitfallBox">
+              <strong>⚠️ טעות נפוצה במבחן ובשטח:</strong> {enrichment.commonPitfall}
+            </div>
+            <Link href={enrichment.recommendedLabHref} className="unitLabCta">
+              {enrichment.recommendedLabLabel} ←
+            </Link>
+
+            {enrichment.bonusQuestions.map((bq, qIdx) => {
+              const chosen = bonusAnswers[bq.id];
+              return (
+                <div key={bq.id} className="unitBonusQ">
+                  <strong>תרגול הרחבה {qIdx + 1}: {bq.question}</strong>
+                  <div className="unitBonusOpts">
+                    {bq.options.map((opt, oIdx) => {
+                      const cls =
+                        chosen === undefined
+                          ? ""
+                          : oIdx === bq.correctIndex
+                            ? "ok"
+                            : chosen === oIdx
+                              ? "err"
+                              : "";
+                      return (
+                        <button
+                          key={opt}
+                          type="button"
+                          className={`unitBonusBtn ${cls}`}
+                          onClick={() => setBonusAnswers((prev) => ({ ...prev, [bq.id]: oIdx }))}
+                        >
+                          {["א׳", "ב׳", "ג׳"][oIdx]} {opt}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {chosen !== undefined && (
+                    <div className="unitBonusExp" role="status" aria-live="polite">
+                      {chosen === bq.correctIndex ? "✅ נכון! " : "❌ לא מדויק — "}
+                      {bq.explanation}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </section>
+        )}
 
         <nav className="unitNav unitSequence" aria-label="ניווט בין יחידות הלימוד">
           {previousUnit ? <Link href={`/subjects/${previousUnit.subjectId}/${previousUnit.unit.id}`}>← הקודם: {previousUnit.unit.title}</Link> : <span>תחילת מסלול הלימוד</span>}

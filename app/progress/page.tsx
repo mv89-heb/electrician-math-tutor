@@ -29,6 +29,7 @@ import { useExamJournal } from "../../lib/exam-journal-store";
 import { useElectricalTheoryProgress } from "../../components/electrical-theory/useElectricalTheoryProgress";
 import { ProgressEnergyCanvas } from "../../components/SystemMotionCanvases";
 import { CloudSyncCard } from "../../components/CloudSyncCard";
+import { PwaInstallButton } from "../../components/PwaInstallButton";
 import {
   notifyAllSystemProgressStores,
   useLearningProgress,
@@ -545,6 +546,16 @@ export default function ProgressPage() {
               </button>
             </div>
           )}
+        </div>
+      </section>
+
+      <section className="progressBackupPanel" aria-labelledby="pwaInstallHeading">
+        <div>
+          <strong id="pwaInstallHeading">📱 התקנת ספארקי כאפליקציה בטלפון / מחשב (PWA)</strong>
+          <p>עבודה מהירה מהמסך הראשי כולל תמיכה אופליין בתרגולים, בנוסחאון ובמחשבון הכבלים.</p>
+        </div>
+        <div className="progressBackupActions">
+          <PwaInstallButton />
         </div>
       </section>
 

@@ -34,7 +34,7 @@ import {
 
 const items = [
   { href: "/", label: "מסך הבית", short: "בית", description: "מוכנות לרישוי וקיצורי דרך", icon: Home, matches: (path: string) => path === "/" },
-  { href: "/electrical-theory", label: "לומדת תורת החשמל", short: "תורת החשמל", description: "9 פרקים, 71 תרגילים ומעבדות", icon: Zap, matches: (path: string) => path.startsWith("/electrical-theory") },
+  { href: "/electrical-theory", label: "לומדת תורת החשמל", short: "תורת החשמל", description: "9 פרקים, 75 תרגילים ומעבדות", icon: Zap, matches: (path: string) => path.startsWith("/electrical-theory") },
   { href: "/exam-prep", label: "הכנה לרישוי מוסמך", short: "רישוי", description: "Quick 10, כרטיסיות, חיווט וכבלים", icon: Award, matches: (path: string) => path.startsWith("/exam-prep") },
   { href: "/subjects", label: "מקצועות לימוד", short: "מקצועות", description: "54 יחידות לימוד מונפשות", icon: Layers3, matches: (path: string) => path.startsWith("/subjects") },
   { href: "/math", label: "מתמטיקה לחשמל", short: "מתמטיקה", description: "תרגול והסברים אישיים", icon: BookOpen, matches: (path: string) => path.startsWith("/math") },
