@@ -4,8 +4,10 @@ import {
   clearAllSystemProgress,
   createSystemBackup,
   parseSystemBackupJson,
+  STUDY_STREAK_STORAGE_KEY,
 } from "./system-backup";
 import { ELECTRICAL_THEORY_STORAGE_KEY } from "./electrical-theory-progress";
+import { FULL_EXAM_HISTORY_KEY } from "./full-exam-50";
 import { EXAM_JOURNAL_STORAGE_KEY } from "./licensing-exam";
 import { SUBJECT_PROGRESS_STORAGE_KEY } from "./subject-progress";
 
@@ -82,6 +84,30 @@ describe("system-backup roundtrip", () => {
         ],
       }),
     );
+    src.setItem(
+      FULL_EXAM_HISTORY_KEY,
+      JSON.stringify([
+        {
+          id: "f1",
+          dateIso: "2026-12-21T12:00:00.000Z",
+          correct: 44,
+          total: 50,
+          percentage: 88,
+          elapsedMinutes: 112,
+          weakestChapter: 6,
+        },
+      ]),
+    );
+    src.setItem(
+      STUDY_STREAK_STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        currentStreak: 4,
+        bestStreak: 7,
+        lastActiveDate: "2026-12-21",
+        activeDates: ["2026-12-18", "2026-12-19", "2026-12-20", "2026-12-21"],
+      }),
+    );
 
     const exported = createSystemBackup(src);
     expect(exported.schema).toBe("sparky-full-backup-v1");
@@ -89,6 +115,8 @@ describe("system-backup roundtrip", () => {
     expect(exported.subjectProgress.completedUnitIds).toEqual(["physics:matter-charge"]);
     expect(exported.electricalTheory.answersByChapter.electrostatics).toEqual({ q1: 0 });
     expect(exported.examJournal?.attempts).toHaveLength(1);
+    expect(exported.fullExamHistory).toHaveLength(1);
+    expect(exported.studyStreak?.currentStreak).toBe(4);
 
     const parsed = parseSystemBackupJson(JSON.stringify(exported));
     expect(parsed.ok).toBe(true);
@@ -102,6 +130,8 @@ describe("system-backup roundtrip", () => {
     expect(restored.subjectProgress.completedUnitIds).toEqual(["physics:matter-charge"]);
     expect(restored.electricalTheory.answersByChapter.electrostatics).toEqual({ q1: 0 });
     expect(restored.examJournal?.attempts).toHaveLength(1);
+    expect(restored.fullExamHistory?.[0]?.percentage).toBe(88);
+    expect(restored.studyStreak?.bestStreak).toBe(7);
 
     clearAllSystemProgress(dst);
     const cleared = createSystemBackup(dst);
@@ -109,6 +139,8 @@ describe("system-backup roundtrip", () => {
     expect(cleared.subjectProgress.completedUnitIds).toEqual([]);
     expect(cleared.electricalTheory.answersByChapter.electrostatics).toEqual({});
     expect(cleared.examJournal?.attempts).toEqual([]);
+    expect(cleared.fullExamHistory).toEqual([]);
+    expect(cleared.studyStreak?.currentStreak).toBe(0);
   });
 
   it("rejects invalid JSON or unknown backup schemas", () => {

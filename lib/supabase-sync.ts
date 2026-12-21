@@ -37,6 +37,20 @@ export type CloudSyncResult =
   | { ok: true; messageHe: string; updatedAt?: string }
   | { ok: false; messageHe: string };
 
+export async function getCloudBackupTimestamp(): Promise<string | null> {
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase) return null;
+  const { data: userData, error: userErr } = await supabase.auth.getUser();
+  if (userErr || !userData.user) return null;
+  const { data, error } = await supabase
+    .from("sparky_user_backups")
+    .select("updated_at")
+    .eq("user_id", userData.user.id)
+    .maybeSingle();
+  if (error || !data || typeof data.updated_at !== "string") return null;
+  return data.updated_at;
+}
+
 export async function pushProgressToCloud(): Promise<CloudSyncResult> {
   const supabase = getSupabaseBrowserClient();
   if (!supabase) {

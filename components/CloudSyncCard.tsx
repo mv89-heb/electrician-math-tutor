@@ -3,11 +3,23 @@
 import { useEffect, useState } from "react";
 import { Cloud, CloudDownload, CloudUpload, LogIn, LogOut, UserPlus } from "lucide-react";
 import {
+  getCloudBackupTimestamp,
   getSupabaseBrowserClient,
   isCloudSyncConfigured,
   pullProgressFromCloud,
   pushProgressToCloud,
 } from "../lib/supabase-sync";
+
+function formatSyncTimeHe(iso: string): string {
+  try {
+    return new Intl.DateTimeFormat("he-IL", {
+      dateStyle: "short",
+      timeStyle: "short",
+    }).format(new Date(iso));
+  } catch {
+    return iso;
+  }
+}
 
 export function CloudSyncCard() {
   const configured = isCloudSyncConfigured();
@@ -16,6 +28,7 @@ export function CloudSyncCard() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
 
   useEffect(() => {
@@ -23,12 +36,32 @@ export function CloudSyncCard() {
     if (!supabase) return;
     let active = true;
 
-    supabase.auth.getUser().then(({ data }) => {
-      if (active) setUserEmail(data.user?.email ?? null);
-    });
+    async function refreshUserAndMeta() {
+      const { data } = await supabase!.auth.getUser();
+      if (!active) return;
+      const nextEmail = data.user?.email ?? null;
+      setUserEmail(nextEmail);
+      if (nextEmail) {
+        const ts = await getCloudBackupTimestamp();
+        if (active) setLastSyncedAt(ts);
+      } else {
+        setLastSyncedAt(null);
+      }
+    }
+
+    void refreshUserAndMeta();
 
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (active) setUserEmail(session?.user?.email ?? null);
+      if (!active) return;
+      const nextEmail = session?.user?.email ?? null;
+      setUserEmail(nextEmail);
+      if (nextEmail) {
+        void getCloudBackupTimestamp().then((ts) => {
+          if (active) setLastSyncedAt(ts);
+        });
+      } else {
+        setLastSyncedAt(null);
+      }
     });
 
     return () => {
@@ -90,6 +123,7 @@ export function CloudSyncCard() {
   async function handlePush() {
     setBusy(true);
     const res = await pushProgressToCloud();
+    if (res.ok && res.updatedAt) setLastSyncedAt(res.updatedAt);
     setStatus({ ok: res.ok, text: res.messageHe });
     setBusy(false);
   }
@@ -97,6 +131,7 @@ export function CloudSyncCard() {
   async function handlePull() {
     setBusy(true);
     const res = await pullProgressFromCloud();
+    if (res.ok && res.updatedAt) setLastSyncedAt(res.updatedAt);
     setStatus({ ok: res.ok, text: res.messageHe });
     setBusy(false);
   }
@@ -115,8 +150,8 @@ export function CloudSyncCard() {
           <h2>☁️ סנכרון בענן בין הטלפון למחשב (Supabase)</h2>
           <p>
             {userEmail
-              ? `מחובר כ-${userEmail} — שמור את כל ההתקדמות בלחיצה אחת ומשוך אותה מכל מכשיר.`
-              : "התחבר עם אימייל וסיסמה כדי לשמור את כל ההתקדמות, דף המלכודות ולוח הטעויות בענן."}
+              ? `מחובר כ-${userEmail}${lastSyncedAt ? ` • גיבוי אחרון בענן: ${formatSyncTimeHe(lastSyncedAt)}` : " • טרם בוצע גיבוי בענן"}`
+              : "התחבר עם אימייל וסיסמה כדי לשמור את כל ההתקדמות, דף המלכודות, רצף הלמידה ולוח הטעויות בענן."}
           </p>
         </div>
       </div>

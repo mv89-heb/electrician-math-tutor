@@ -22,6 +22,11 @@ import {
   parsePersonalTraps,
   type PersonalTrapEntry,
 } from "./four-step-practice";
+import {
+  FULL_EXAM_HISTORY_KEY,
+  parseFullExamHistory,
+  type FullExamHistoryEntry,
+} from "./full-exam-50";
 import { emptyLearningState, loadLearningState, saveLearningState, type LearningState } from "./learning";
 import {
   emptyExamJournal,
@@ -37,6 +42,44 @@ import {
 } from "./subject-progress";
 
 export const MATH_LEARNING_STORAGE_KEY = "electrician-math-learning";
+export const STUDY_STREAK_STORAGE_KEY = "sparky-study-streak-v1";
+
+export type BackupStudyStreak = {
+  version: 1;
+  currentStreak: number;
+  bestStreak: number;
+  lastActiveDate: string | null;
+  activeDates: string[];
+};
+
+function emptyBackupStreak(): BackupStudyStreak {
+  return {
+    version: 1,
+    currentStreak: 0,
+    bestStreak: 0,
+    lastActiveDate: null,
+    activeDates: [],
+  };
+}
+
+function parseBackupStreak(raw: string | null): BackupStudyStreak {
+  if (!raw) return emptyBackupStreak();
+  try {
+    const p = JSON.parse(raw) as Partial<BackupStudyStreak>;
+    if (p.version !== 1) return emptyBackupStreak();
+    return {
+      version: 1,
+      currentStreak: typeof p.currentStreak === "number" ? p.currentStreak : 0,
+      bestStreak: typeof p.bestStreak === "number" ? p.bestStreak : 0,
+      lastActiveDate: typeof p.lastActiveDate === "string" ? p.lastActiveDate : null,
+      activeDates: Array.isArray(p.activeDates)
+        ? p.activeDates.filter((d): d is string => typeof d === "string").slice(-30)
+        : [],
+    };
+  } catch {
+    return emptyBackupStreak();
+  }
+}
 
 export type SystemBackupPayload = {
   schema: "sparky-full-backup-v1";
@@ -49,6 +92,8 @@ export type SystemBackupPayload = {
   fourStepCompleted?: string[];
   fourStepTraps?: PersonalTrapEntry[];
   errorAnalytics?: ErrorLogEntry[];
+  fullExamHistory?: FullExamHistoryEntry[];
+  studyStreak?: BackupStudyStreak;
 };
 
 export function createSystemBackup(storage: Storage | null): SystemBackupPayload {
@@ -74,6 +119,12 @@ export function createSystemBackup(storage: Storage | null): SystemBackupPayload
   const errorAnalytics = parseErrorAnalytics(
     storage ? storage.getItem(ERROR_ANALYTICS_STORAGE_KEY) : null,
   );
+  const fullExamHistory = parseFullExamHistory(
+    storage ? storage.getItem(FULL_EXAM_HISTORY_KEY) : null,
+  );
+  const studyStreak = parseBackupStreak(
+    storage ? storage.getItem(STUDY_STREAK_STORAGE_KEY) : null,
+  );
 
   return {
     schema: "sparky-full-backup-v1",
@@ -86,6 +137,8 @@ export function createSystemBackup(storage: Storage | null): SystemBackupPayload
     fourStepCompleted,
     fourStepTraps,
     errorAnalytics,
+    fullExamHistory,
+    studyStreak,
   };
 }
 
@@ -142,6 +195,12 @@ export function parseSystemBackupJson(raw: string): ParsedBackupResult {
     const errorAnalytics = parseErrorAnalytics(
       parsed.errorAnalytics ? JSON.stringify(parsed.errorAnalytics) : null,
     );
+    const fullExamHistory = parseFullExamHistory(
+      parsed.fullExamHistory ? JSON.stringify(parsed.fullExamHistory) : null,
+    );
+    const studyStreak = parseBackupStreak(
+      parsed.studyStreak ? JSON.stringify(parsed.studyStreak) : null,
+    );
 
     return {
       ok: true,
@@ -156,6 +215,8 @@ export function parseSystemBackupJson(raw: string): ParsedBackupResult {
         fourStepCompleted,
         fourStepTraps,
         errorAnalytics,
+        fullExamHistory,
+        studyStreak,
       },
     };
   } catch {
@@ -188,6 +249,14 @@ export function applySystemBackup(storage: Storage | null, payload: SystemBackup
     ERROR_ANALYTICS_STORAGE_KEY,
     JSON.stringify(payload.errorAnalytics ?? []),
   );
+  storage.setItem(
+    FULL_EXAM_HISTORY_KEY,
+    JSON.stringify(payload.fullExamHistory ?? []),
+  );
+  storage.setItem(
+    STUDY_STREAK_STORAGE_KEY,
+    JSON.stringify(payload.studyStreak ?? emptyBackupStreak()),
+  );
 }
 
 export function clearAllSystemProgress(storage: Storage | null): void {
@@ -200,4 +269,6 @@ export function clearAllSystemProgress(storage: Storage | null): void {
   storage.setItem(FOUR_STEP_STORAGE_KEY, JSON.stringify([]));
   storage.setItem(FOUR_STEP_TRAPS_STORAGE_KEY, JSON.stringify([]));
   storage.setItem(ERROR_ANALYTICS_STORAGE_KEY, JSON.stringify([]));
+  storage.setItem(FULL_EXAM_HISTORY_KEY, JSON.stringify([]));
+  storage.setItem(STUDY_STREAK_STORAGE_KEY, JSON.stringify(emptyBackupStreak()));
 }
