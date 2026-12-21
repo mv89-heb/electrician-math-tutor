@@ -68,7 +68,7 @@ test("4-step formula practice, 2-color marker, 3-column sheet, sprint, and 15-mi
   await page.getByRole("button", { name: /אין מלכודת/ }).click();
 
   // Step 3B: Isolation
-  await page.getByRole("button", { name: /^E = F \/ q$/ }).click();
+  await page.getByRole("button", { name: /^E = F \/ q$/, disabled: false }).click();
 
   // Step 4: Calculation
   await page.getByLabel("תוצאה מספרית").fill("2.5");
