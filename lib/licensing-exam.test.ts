@@ -11,15 +11,15 @@ import {
 } from "./licensing-exam";
 
 describe("licensing-exam engine (חשמלאי מוסמך)", () => {
-  it("contains 56 unique original questions across all 8 licensing topics", () => {
+  it("contains 80 unique original questions across all 8 licensing topics", () => {
     expect(LICENSING_TOPICS).toHaveLength(8);
-    expect(LICENSING_QUESTION_BANK).toHaveLength(56);
+    expect(LICENSING_QUESTION_BANK).toHaveLength(80);
     const ids = new Set(LICENSING_QUESTION_BANK.map((q) => q.id));
-    expect(ids.size).toBe(56);
+    expect(ids.size).toBe(80);
 
     for (const topic of LICENSING_TOPICS) {
       const count = LICENSING_QUESTION_BANK.filter((q) => q.topicId === topic.id).length;
-      expect(count).toBe(7);
+      expect(count).toBe(10);
     }
   });
 
@@ -37,7 +37,7 @@ describe("licensing-exam engine (חשמלאי מוסמך)", () => {
 
   it("builds topic simulations and mock exams with requested count", () => {
     const pvSim = buildTopicSimulation("pv-solar", 11);
-    expect(pvSim).toHaveLength(7);
+    expect(pvSim).toHaveLength(10);
     expect(pvSim.every((q) => q.topicId === "pv-solar")).toBe(true);
 
     const mock = buildMockExam(30, 77);

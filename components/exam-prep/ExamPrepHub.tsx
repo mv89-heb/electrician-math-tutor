@@ -41,16 +41,20 @@ import {
   EvDlmChargingCanvas,
   InstallationInspectionCanvas,
 } from "./AdvancedFieldLabs";
+import { LICENSED_FLASHCARDS } from "../../lib/flashcards";
+import { INTERPRETATION_RULINGS } from "../../lib/interpretations-committee";
 import { FlashcardsDeck } from "./FlashcardsDeck";
+import { SketchingTrainerLab } from "./SketchingTrainerLab";
 import { WiringSimulatorLab } from "./WiringSimulatorLab";
 import styles from "./ExamPrepHub.module.css";
 
-type ExamPrepTab = "sims" | "journal" | "flashcards" | "wiring" | "cable" | "visuals" | "formulas" | "regs";
+type ExamPrepTab = "sims" | "journal" | "sketch" | "flashcards" | "wiring" | "cable" | "visuals" | "formulas" | "regs";
 
 function parseTabParam(raw: string | null): ExamPrepTab {
   if (
     raw === "sims" ||
     raw === "journal" ||
+    raw === "sketch" ||
     raw === "flashcards" ||
     raw === "wiring" ||
     raw === "cable" ||
@@ -479,6 +483,19 @@ export function ExamPrepHub() {
     );
   }, [regQuery]);
 
+  const filteredRulings = useMemo(() => {
+    const q = regQuery.trim().toLowerCase();
+    if (!q) return INTERPRETATION_RULINGS;
+    return INTERPRETATION_RULINGS.filter(
+      (r) =>
+        r.titleHe.toLowerCase().includes(q) ||
+        r.topicHe.toLowerCase().includes(q) ||
+        r.issueHe.toLowerCase().includes(q) ||
+        r.rulingHe.toLowerCase().includes(q) ||
+        r.examTipHe.toLowerCase().includes(q),
+    );
+  }, [regQuery]);
+
   const currentQuestion = session ? session.questions[session.currentIndex] : null;
   const remainingSec =
     session && session.timeLimitSec !== null
@@ -557,11 +574,20 @@ export function ExamPrepHub() {
         <button
           type="button"
           role="tab"
+          aria-selected={activeTab === "sketch"}
+          className={`${styles.tabBtn} ${activeTab === "sketch" ? styles.tabBtnActive : ""}`}
+          onClick={() => setActiveTab("sketch")}
+        >
+          ✏️ למד לשרטט (8)
+        </button>
+        <button
+          type="button"
+          role="tab"
           aria-selected={activeTab === "flashcards"}
           className={`${styles.tabBtn} ${activeTab === "flashcards" ? styles.tabBtnActive : ""}`}
           onClick={() => setActiveTab("flashcards")}
         >
-          🃏 כרטיסיות שינון (32)
+          🃏 כרטיסיות שינון ({LICENSED_FLASHCARDS.length})
         </button>
         <button
           type="button"
@@ -570,7 +596,7 @@ export function ExamPrepHub() {
           className={`${styles.tabBtn} ${activeTab === "wiring" ? styles.tabBtnActive : ""}`}
           onClick={() => setActiveTab("wiring")}
         >
-          ⚡ סימולטור חיווט
+          ⚡ סימולטור חיווט (7)
         </button>
         <button
           type="button"
@@ -1549,19 +1575,21 @@ export function ExamPrepHub() {
       )}
 
       {/* ===================================================================
-          TAB 6: REGULATIONS, PV SOLAR & EV CHARGING SUMMARY
+          TAB 6: REGULATIONS, INTERPRETATIONS COMMITTEE, PV SOLAR & EV SUMMARY
          =================================================================== */}
+      {activeTab === "sketch" && <SketchingTrainerLab />}
+
       {activeTab === "regs" && (
         <section className={styles.card}>
           <div className={styles.cardHead}>
             <div>
-              <h2>📘 תקציר תקנות החשמל, מתקני PV סולארי ועמדות טעינה EV</h2>
-              <p>נקודות מפתח מרוכזות להכנה למבחן חשמלאי מוסמך (כולל הפניה למקורות הרשמיים של משרד העבודה ומינהל החשמל).</p>
+              <h2>📘 תקציר תקנות החשמל, ועדת הפירושים, PV סולארי ועמדות טעינה EV</h2>
+              <p>נקודות מפתח מרוכזות להכנה למבחן חשמלאי מוסמך — כולל 12 פסיקות ועדת הפירושים שהכי חוזרות בבחינות.</p>
             </div>
             <input
               type="search"
               className={styles.searchInput}
-              placeholder="חפש בתקנות (למשל: Type B, פחת, PV, מגר, 80A)…"
+              placeholder="חפש בתקנות ובוועדת הפירושים (למשל: איפוס, Type B, מקלחון, SPD, מגר)…"
               value={regQuery}
               onChange={(e) => setRegQuery(e.target.value)}
             />
@@ -1582,6 +1610,39 @@ export function ExamPrepHub() {
                 </small>
               </article>
             ))}
+          </div>
+
+          <div style={{ marginTop: "1.6rem" }}>
+            <h3 style={{ margin: "0 0 0.75rem", fontSize: "1.08rem", fontWeight: 900, color: "#0f172a" }}>
+              📜 פסיקות מפתח מוועדת הפירושים לחוק החשמל ({filteredRulings.length} מתוך {INTERPRETATION_RULINGS.length})
+            </h3>
+            <div className={styles.regGrid}>
+              {filteredRulings.map((r) => (
+                <article key={r.id} className={styles.regCard} style={{ borderTop: "3px solid #0284c7" }}>
+                  <span style={{ fontSize: "0.76rem", fontWeight: 800, color: "#0369a1" }}>{r.topicHe}</span>
+                  <h3>{r.titleHe}</h3>
+                  <p style={{ margin: "0 0 0.45rem", fontSize: "0.86rem", color: "#475569", fontWeight: 700 }}>
+                    <strong>הסוגיה:</strong> {r.issueHe}
+                  </p>
+                  <p style={{ margin: "0 0 0.5rem", fontSize: "0.88rem", color: "#0f172a", lineHeight: 1.55 }}>
+                    <strong>ההחלטה:</strong> {r.rulingHe}
+                  </p>
+                  <div
+                    style={{
+                      background: "#fefce8",
+                      border: "1px solid #fde047",
+                      borderRadius: 8,
+                      padding: "0.45rem 0.65rem",
+                      fontSize: "0.82rem",
+                      fontWeight: 800,
+                      color: "#854d0e",
+                    }}
+                  >
+                    🎯 טיפ למבחן: {r.examTipHe}
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
         </section>
       )}

@@ -8,9 +8,9 @@ import {
 } from "./flashcards";
 
 describe("licensed electrician smart flashcards engine", () => {
-  it("contains 32 unique flashcards across 6 licensing categories", () => {
-    expect(LICENSED_FLASHCARDS).toHaveLength(32);
-    expect(new Set(LICENSED_FLASHCARDS.map((c) => c.id)).size).toBe(32);
+  it("contains 60 unique flashcards across 8 licensing categories", () => {
+    expect(LICENSED_FLASHCARDS).toHaveLength(60);
+    expect(new Set(LICENSED_FLASHCARDS.map((c) => c.id)).size).toBe(60);
   });
 
   it("prioritizes review cards before new cards and mastered cards last", () => {
@@ -30,7 +30,7 @@ describe("licensed electrician smart flashcards engine", () => {
     const summary = summarizeFlashcards(state);
     expect(summary.mastered).toBe(1);
     expect(summary.review).toBe(1);
-    expect(summary.remaining).toBe(31);
+    expect(summary.remaining).toBe(59);
   });
 
   it("safely parses valid and corrupted JSON progress strings", () => {

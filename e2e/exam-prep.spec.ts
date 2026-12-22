@@ -52,20 +52,31 @@ test("licensed electrician exam-prep hub supports Quick 10, journal, cable sizin
 
   await page.getByRole("tab", { name: /תקנות, PV ו-EV/ }).click();
   await expect(page.getByRole("heading", { name: /תקציר תקנות החשמל/ })).toBeVisible();
+  await expect(page.getByText(/פסיקות מפתח מוועדת הפירושים/)).toBeVisible();
 
-  // Verify Smart Flashcards tab flips and tracks mastery
+  // Verify Interactive Exam Sketching Workshop tab (guided + freehand canvases & check question)
+  await page.getByRole("tab", { name: /למד לשרטט/ }).click();
+  await expect(page.getByRole("heading", { name: /למד לשרטט ב-10 שניות/ })).toBeVisible();
+  await expect(page.locator("canvas")).toHaveCount(2);
+  await page.getByRole("button", { name: /משולש הספקים/ }).click();
+  await expect(page.getByText(/Q_C = P · \(tan φ₁ − tan φ₂\)/)).toBeVisible();
+
+  // Verify Smart Flashcards tab flips and tracks mastery (60 cards)
   await page.getByRole("tab", { name: /כרטיסיות שינון/ }).click();
   await expect(page.getByRole("heading", { name: /כרטיסיות שינון חכמות/ })).toBeVisible();
   await page.getByRole("button", { name: /חשוף תשובה/ }).click();
   await page.getByRole("button", { name: /זוכר היטב/ }).click();
-  await expect(page.getByText(/1 \/ 32/)).toBeVisible();
+  await expect(page.getByText(/1 \/ 60/)).toBeVisible();
 
-  // Verify Practical Wiring Simulator tab energizes and detects common fault
+  // Verify Practical Wiring Simulator tab (7 scenarios) energizes and detects common faults
   await page.getByRole("tab", { name: /סימולטור חיווט/ }).click();
   await expect(page.getByRole("heading", { name: /סימולטור חיווט מעשי/ })).toBeVisible();
   await expect(page.locator("canvas").first()).toBeVisible();
   await page.getByRole("button", { name: /טען תקלה נפוצה/ }).click();
   await expect(page.getByText(/מפסק המגן \(פחת 30mA\) קפץ/)).toBeVisible();
+  await page.getByRole("button", { name: /5\. התנעת כוכב-משולש/ }).click();
+  await page.getByRole("button", { name: /טען תקלה נפוצה/ }).click();
+  await expect(page.getByText(/קצר תלת-פאזי אלים/)).toBeVisible();
 });
 
 test("PWA manifest is served cleanly", async ({ request }) => {

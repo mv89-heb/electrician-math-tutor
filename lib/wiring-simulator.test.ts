@@ -73,4 +73,70 @@ describe("practical wiring simulator evaluator", () => {
     expect(noPe.passed).toBe(false);
     expect(noPe.motorDirection).toBe("stopped");
   });
+
+  it("evaluates contactor Start/Stop self-holding, Star-Delta interlock, staircase relay, and SPD rules", () => {
+    // 4. Contactor Start/Stop
+    expect(
+      evaluateWiringScenario("contactor-start-stop", {
+        "ctrl-ol": "ol-nc-series",
+        "ctrl-latch": "parallel-stop-start",
+        "ctrl-coil-n": "coil-to-n",
+      }).passed,
+    ).toBe(false);
+    expect(
+      evaluateWiringScenario("contactor-start-stop", {
+        "ctrl-ol": "ol-nc-series",
+        "ctrl-latch": "parallel-start-only",
+        "ctrl-coil-n": "coil-to-n",
+      }).passed,
+    ).toBe(true);
+
+    // 5. Star-Delta Interlock
+    const noInterlock = evaluateWiringScenario("star-delta-starter", {
+      "yd-interlock": "no-interlock",
+      "yd-timer": "timer-delay",
+      "yd-pe": "yd-pe-ok",
+    });
+    expect(noInterlock.passed).toBe(false);
+    expect(noInterlock.status).toBe("short-circuit");
+    expect(
+      evaluateWiringScenario("star-delta-starter", {
+        "yd-interlock": "interlock-nc",
+        "yd-timer": "timer-delay",
+        "yd-pe": "yd-pe-ok",
+      }).passed,
+    ).toBe(true);
+
+    // 6. Staircase impulse relay
+    expect(
+      evaluateWiringScenario("staircase-impulse", {
+        "stair-buttons": "btn-series",
+        "stair-lamp-L": "from-relay-out",
+        "stair-N": "n-direct",
+      }).passed,
+    ).toBe(false);
+    expect(
+      evaluateWiringScenario("staircase-impulse", {
+        "stair-buttons": "btn-parallel",
+        "stair-lamp-L": "from-relay-out",
+        "stair-N": "n-direct",
+      }).passed,
+    ).toBe(true);
+
+    // 7. SPD Type 1+2 before RCD & short lead
+    const afterRcd = evaluateWiringScenario("panel-spd-type-a", {
+      "spd-location": "after-rcd",
+      "spd-lead-len": "lead-short",
+      "spd-backup": "backup-ok",
+    });
+    expect(afterRcd.passed).toBe(false);
+    expect(afterRcd.status).toBe("rcd-trip");
+    expect(
+      evaluateWiringScenario("panel-spd-type-a", {
+        "spd-location": "before-rcd",
+        "spd-lead-len": "lead-short",
+        "spd-backup": "backup-ok",
+      }).passed,
+    ).toBe(true);
+  });
 });

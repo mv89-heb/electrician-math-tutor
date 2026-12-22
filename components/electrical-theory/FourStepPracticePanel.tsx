@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import {
   ELECTRICAL_THEORY_CHAPTERS,
@@ -532,6 +533,9 @@ export function FourStepPracticePanel({ chapterId = "all" }: FourStepPracticePan
           >
             💡 טיפים למבחן
           </button>
+          <Link href="/exam-prep?tab=sketch" className={styles.modeBtn} style={{ textDecoration: "none" }}>
+            ✏️ סדנת שרטוט (10 שניות)
+          </Link>
         </div>
       </div>
 

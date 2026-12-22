@@ -63,11 +63,11 @@ export function WiringSimulatorLab() {
   const [scenarioId, setScenarioId] = useState<WiringScenarioId>("home-rcd-socket");
   const [selectionsByScenario, setSelectionsByScenario] = useState<
     Record<WiringScenarioId, Record<string, string>>
-  >(() => ({
-    "home-rcd-socket": { ...WIRING_SCENARIOS[0]!.defaultSelections },
-    "boiler-dp": { ...WIRING_SCENARIOS[1]!.defaultSelections },
-    "three-phase-motor": { ...WIRING_SCENARIOS[2]!.defaultSelections },
-  }));
+  >(() =>
+    Object.fromEntries(
+      WIRING_SCENARIOS.map((sc) => [sc.id, { ...sc.defaultSelections }]),
+    ) as Record<WiringScenarioId, Record<string, string>>,
+  );
   const [powered, setPowered] = useState(false);
 
   const scenario = useMemo(
@@ -226,7 +226,7 @@ export function WiringSimulatorLab() {
               drawStandardWire(ctx, [[132, 156], [194, 156]], "PE-yellow-green", false, t);
               drawStandardWire(ctx, [[336, 156], [402, 156]], "PE-yellow-green", false, t);
             }
-          } else {
+          } else if (sc === "three-phase-motor") {
             // Three-phase motor + spinning rotor!
             const spinning = isOn && ev.passed && (ev.motorDirection === "cw" || ev.motorDirection === "ccw");
             const dirMult = ev.motorDirection === "ccw" ? -1 : 1;
@@ -295,6 +295,92 @@ export function WiringSimulatorLab() {
             if (sel["motor-W"] === "L3") {
               drawStandardWire(ctx, [[326, 148], [386, 150]], "L3-black", spinning, t);
             }
+          } else if (sc === "contactor-start-stop") {
+            const liveFlow = isOn && ev.passed;
+            const olBad = sel["ctrl-ol"] === "ol-bypassed";
+            const latchBad = sel["ctrl-latch"] === "parallel-stop-start";
+            const coilToPe = sel["ctrl-coil-n"] === "coil-to-pe";
+
+            drawBox(22, 54, 96, 62, "אוברלוד OL", olBad ? "BYPASSED ⚠️" : "95–96 NC", olBad ? "#f43f5e" : "#f59e0b");
+            drawBox(142, 54, 96, 62, "לחצן עצירה", "Stop (NC)", "#ef4444");
+            drawBox(262, 54, 102, 62, "לחצן הפעלה", "Start (NO)", "#10b981");
+            drawBox(262, 142, 102, 56, "החזקה KM1", latchBad ? "עוקף Stop!" : "13–14 NO", latchBad ? "#f43f5e" : "#38bdf8");
+            drawBox(406, 54, 126, 144, "סליל KM1", liveFlow ? "דרוך ✓ (230V)" : "A1 / A2", liveFlow ? "#10b981" : "#94a3b8");
+
+            // Control rail L -> OL -> Stop -> Start -> Coil A1
+            drawStandardWire(ctx, [[118, 84], [142, 84]], "L1-brown", isOn, t);
+            drawStandardWire(ctx, [[238, 84], [262, 84]], "L1-brown", isOn, t);
+            drawStandardWire(ctx, [[364, 84], [406, 84]], "L1-brown", liveFlow, t);
+
+            // Latch wire
+            if (sel["ctrl-latch"] === "parallel-start-only") {
+              drawStandardWire(ctx, [[250, 84], [250, 170], [262, 170]], "L2-orange", liveFlow, t);
+              drawStandardWire(ctx, [[364, 170], [386, 170], [386, 84]], "L2-orange", liveFlow, t);
+            } else if (latchBad) {
+              drawStandardWire(ctx, [[128, 84], [128, 170], [262, 170]], "L2-orange", isOn, t);
+              drawStandardWire(ctx, [[364, 170], [386, 170], [386, 84]], "L2-orange", isOn, t);
+            }
+
+            // Return A2 -> N or PE fault
+            if (coilToPe) {
+              drawStandardWire(ctx, [[468, 198], [468, 224], [60, 224]], "PE-yellow-green", isOn, t);
+            } else {
+              drawStandardWire(ctx, [[468, 198], [468, 224], [60, 224]], "N-blue", liveFlow, t);
+            }
+          } else if (sc === "star-delta-starter") {
+            const shorted = isOn && ev.status === "short-circuit";
+            const liveFlow = isOn && ev.passed;
+            const inDelta = liveFlow && Math.floor(t / 3.5) % 2 === 1;
+
+            drawBox(22, 54, 108, 70, "מגען ראשי KM1", liveFlow ? "ON ✓" : "MAIN 3~", liveFlow ? "#10b981" : "#38bdf8");
+            drawBox(162, 54, 114, 70, "מגען כוכב KM2", liveFlow && !inDelta ? "Y פעיל (1/3 I)" : shorted ? "קצר 💥" : "STAR (Y)", shorted ? "#f43f5e" : !inDelta && liveFlow ? "#f59e0b" : "#64748b");
+            drawBox(162, 146, 114, 70, "מגען משולש KM3", liveFlow && inDelta ? "Δ פעיל (מלא)" : shorted ? "קצר 💥" : "DELTA (Δ)", shorted ? "#f43f5e" : inDelta && liveFlow ? "#10b981" : "#64748b");
+            drawBox(306, 100, 96, 70, "טיימר T1", sel["yd-timer"] === "timer-delay" ? "6s + 50ms" : "0s (שגוי)", "#38bdf8");
+            drawBox(424, 62, 112, 146, "מנוע Y / Δ", liveFlow ? (inDelta ? "עבודה במשולש Δ" : "התנעה בכוכב Y") : "6 הדקים", liveFlow ? "#10b981" : shorted ? "#f43f5e" : "#94a3b8");
+
+            drawStandardWire(ctx, [[130, 88], [162, 88]], "L1-brown", liveFlow && !inDelta, t);
+            drawStandardWire(ctx, [[130, 104], [146, 104], [146, 180], [162, 180]], "L2-orange", liveFlow && inDelta, t);
+            if (sel["yd-interlock"] === "interlock-nc") {
+              drawStandardWire(ctx, [[218, 124], [218, 146]], "L2-orange", liveFlow, t);
+            }
+            drawStandardWire(ctx, [[276, 88], [424, 104]], "L1-brown", liveFlow && !inDelta, t);
+            drawStandardWire(ctx, [[276, 180], [424, 166]], "L3-black", liveFlow && inDelta, t);
+            if (sel["yd-pe"] === "yd-pe-ok") {
+              drawStandardWire(ctx, [[76, 124], [76, 234], [480, 234], [480, 208]], "PE-yellow-green", false, t);
+            }
+          } else if (sc === "staircase-impulse") {
+            const liveFlow = isOn && ev.passed;
+            const seriesFault = sel["stair-buttons"] === "btn-series";
+            drawBox(22, 54, 112, 64, "לחצני קומות", seriesFault ? "בטור (שגוי!)" : "1 ∥ 2 ∥ 3 במקביל", seriesFault ? "#f43f5e" : "#f59e0b");
+            drawBox(182, 54, 146, 124, "ממסר צעד / אוטומט", liveFlow ? "פעיל ✓ (L' ON)" : "A1 · A2 · L · L'", liveFlow ? "#10b981" : "#38bdf8");
+            drawBox(386, 54, 146, 124, "נורות מדרגות", liveFlow ? "💡 דולקות בתקן" : "קומה 1 + 2 + 3", liveFlow ? "#facc15" : "#94a3b8");
+
+            drawStandardWire(ctx, [[134, 86], [182, 86]], "L2-orange", liveFlow, t);
+            if (sel["stair-lamp-L"] === "from-relay-out") {
+              drawStandardWire(ctx, [[328, 92], [386, 92]], "L1-brown", liveFlow, t);
+            } else {
+              drawStandardWire(ctx, [[78, 54], [78, 40], [456, 40], [456, 54]], "L1-brown", isOn, t);
+            }
+            drawStandardWire(ctx, [[254, 178], [254, 218], [458, 218], [458, 178]], "N-blue", liveFlow, t);
+          } else {
+            // panel-spd-type-a
+            const liveFlow = isOn && ev.passed;
+            const afterRcd = sel["spd-location"] === "after-rcd";
+            const longLead = sel["spd-lead-len"] === "lead-long";
+            drawBox(22, 54, 104, 76, "ראשי 3×40A", "L1/L2/L3/N", "#38bdf8");
+            drawBox(162, 54, 112, 76, "מגן ברקים SPD", afterRcd ? "אחרי פחת ⚡" : "Type 1+2 ✓", afterRcd || longLead ? "#f43f5e" : "#10b981");
+            drawBox(308, 54, 104, 76, "פחת סוג A", afterRcd && isOn ? "TRIPPED ⚡" : "30mA Type A", afterRcd && isOn ? "#f43f5e" : "#38bdf8");
+            drawBox(436, 54, 102, 76, "מעגלי הלוח", liveFlow ? "מוגן ✓" : "צרכנים", liveFlow ? "#10b981" : "#94a3b8");
+            drawBox(162, 168, 180, 48, "פס הארקות ראשי PE", longLead ? "מוליך 1.8m (ארוך מדי!)" : "אורך חיבור ≤ 0.5m ✓", longLead ? "#f43f5e" : "#eab308");
+
+            drawStandardWire(ctx, [[126, 86], [162, 86]], "L1-brown", isOn, t);
+            drawStandardWire(ctx, [[274, 86], [308, 86]], "L1-brown", liveFlow, t);
+            drawStandardWire(ctx, [[412, 86], [436, 86]], "L1-brown", liveFlow, t);
+            if (longLead) {
+              drawStandardWire(ctx, [[218, 130], [116, 148], [326, 152], [248, 168]], "PE-yellow-green", isOn, t);
+            } else {
+              drawStandardWire(ctx, [[218, 130], [218, 168]], "PE-yellow-green", isOn, t);
+            }
           }
 
           // Bottom color legend
@@ -342,7 +428,15 @@ export function WiringSimulatorLab() {
                 ? "1. לוח דירתי + פחת"
                 : sc.id === "boiler-dp"
                   ? "2. דוד דו-קוטבי"
-                  : "3. מנוע תלת-פאזי"}
+                  : sc.id === "three-phase-motor"
+                    ? "3. מנוע תלת-פאזי"
+                    : sc.id === "contactor-start-stop"
+                      ? "4. פיקוד Start/Stop"
+                      : sc.id === "star-delta-starter"
+                        ? "5. התנעת כוכב-משולש"
+                        : sc.id === "staircase-impulse"
+                          ? "6. ממסר מדרגות"
+                          : "7. הגנת ברקים SPD"}
             </button>
           ))}
         </div>
