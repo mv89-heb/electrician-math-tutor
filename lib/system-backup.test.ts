@@ -6,9 +6,11 @@ import {
   parseSystemBackupJson,
   STUDY_STREAK_STORAGE_KEY,
 } from "./system-backup";
+import { BOOKMARKS_STORAGE_KEY } from "./bookmarks";
 import { ELECTRICAL_THEORY_STORAGE_KEY } from "./electrical-theory-progress";
 import { FULL_EXAM_HISTORY_KEY } from "./full-exam-50";
 import { EXAM_JOURNAL_STORAGE_KEY } from "./licensing-exam";
+import { EXAM_TARGET_DATE_STORAGE_KEY } from "./study-plan";
 import { SUBJECT_PROGRESS_STORAGE_KEY } from "./subject-progress";
 
 function createMemoryStorage(): Storage {
@@ -108,6 +110,20 @@ describe("system-backup roundtrip", () => {
         activeDates: ["2026-12-18", "2026-12-19", "2026-12-20", "2026-12-21"],
       }),
     );
+    src.setItem(
+      BOOKMARKS_STORAGE_KEY,
+      JSON.stringify([
+        {
+          id: "ruling-ic-1",
+          title: "ועדת הפירושים: איסור הוצאת איפוס",
+          subtitle: "הארקות",
+          href: "/exam-prep?tab=regs",
+          category: "ועדת הפירושים",
+          savedAt: 1234,
+        },
+      ]),
+    );
+    src.setItem(EXAM_TARGET_DATE_STORAGE_KEY, "2027-02-15");
 
     const exported = createSystemBackup(src);
     expect(exported.schema).toBe("sparky-full-backup-v1");
@@ -117,6 +133,8 @@ describe("system-backup roundtrip", () => {
     expect(exported.examJournal?.attempts).toHaveLength(1);
     expect(exported.fullExamHistory).toHaveLength(1);
     expect(exported.studyStreak?.currentStreak).toBe(4);
+    expect(exported.bookmarks).toHaveLength(1);
+    expect(exported.examTargetDate).toBe("2027-02-15");
 
     const parsed = parseSystemBackupJson(JSON.stringify(exported));
     expect(parsed.ok).toBe(true);
@@ -132,6 +150,8 @@ describe("system-backup roundtrip", () => {
     expect(restored.examJournal?.attempts).toHaveLength(1);
     expect(restored.fullExamHistory?.[0]?.percentage).toBe(88);
     expect(restored.studyStreak?.bestStreak).toBe(7);
+    expect(restored.bookmarks?.[0]?.id).toBe("ruling-ic-1");
+    expect(restored.examTargetDate).toBe("2027-02-15");
 
     clearAllSystemProgress(dst);
     const cleared = createSystemBackup(dst);
@@ -141,6 +161,8 @@ describe("system-backup roundtrip", () => {
     expect(cleared.examJournal?.attempts).toEqual([]);
     expect(cleared.fullExamHistory).toEqual([]);
     expect(cleared.studyStreak?.currentStreak).toBe(0);
+    expect(cleared.bookmarks).toEqual([]);
+    expect(cleared.examTargetDate).toBeNull();
   });
 
   it("rejects invalid JSON or unknown backup schemas", () => {

@@ -30,6 +30,9 @@ import { useElectricalTheoryProgress } from "../../components/electrical-theory/
 import { ProgressEnergyCanvas } from "../../components/SystemMotionCanvases";
 import { CloudSyncCard } from "../../components/CloudSyncCard";
 import { PwaInstallButton } from "../../components/PwaInstallButton";
+import { StudyPlanCard } from "../../components/StudyPlanCard";
+import { LICENSED_FLASHCARDS } from "../../lib/flashcards";
+import { useFlashcardsProgress } from "../../lib/flashcards-store";
 import {
   notifyAllSystemProgressStores,
   useLearningProgress,
@@ -112,6 +115,11 @@ export default function ProgressPage() {
   const subjectProgress = useSubjectProgressStore();
   const theoryProgress = useElectricalTheoryProgress();
   const examJournal = useExamJournal();
+  const flashcardsProgress = useFlashcardsProgress();
+  const masteredFlashcardsCount = Object.values(flashcardsProgress.statusById).filter(
+    (st) => st === "mastered",
+  ).length;
+  const remainingFlashcards = Math.max(0, LICENSED_FLASHCARDS.length - masteredFlashcardsCount);
   const errorLog = useSyncExternalStore(
     subscribeErrorLog,
     getErrorLogSnapshot,
@@ -214,6 +222,13 @@ export default function ProgressPage() {
       <ProgressEnergyCanvas theoryPct={theorySummary.percentage} mathPct={mathPct} unitsPct={unitsPct} />
 
       <CloudSyncCard />
+
+      <StudyPlanCard
+        remainingUnits={Math.max(0, totalUnits - units)}
+        remainingFlashcards={remainingFlashcards}
+        theoryPercentage={theorySummary.percentage}
+        weakTopicTitleHe={journalSummary.weakTopics[0]?.shortTitle}
+      />
 
       <section className="progressMetrics">
         <article className="progressMetric">

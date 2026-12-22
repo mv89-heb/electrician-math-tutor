@@ -37,6 +37,7 @@ import {
 import { FormulaKatex } from "./FormulaKatex";
 import styles from "./FourStepPracticePanel.module.css";
 import { MarkerPromptBox } from "./MarkerPromptBox";
+import { ExamScratchpad } from "../ExamScratchpad";
 
 type FourStepPracticePanelProps = {
   /** Pass a specific chapterId when embedded inside a chapter, or "all" for the hub-wide trainer */
@@ -711,6 +712,7 @@ export function FourStepPracticePanel({ chapterId = "all" }: FourStepPracticePan
           </span>
         </div>
         <MarkerPromptBox key={exercise.id} text={exercise.promptHe} />
+        <ExamScratchpad questionKey={exercise.id} compact />
         <div className={styles.sanityBox} style={{ marginTop: 8, marginBottom: 10 }}>
           💬 <strong>הסבר פשוט מהחיים:</strong> {analogyHe}
         </div>

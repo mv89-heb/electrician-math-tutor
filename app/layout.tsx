@@ -3,6 +3,7 @@ import { Heebo } from "next/font/google";
 import "./globals.css";
 import { AppNavigation } from "../components/AppNavigation";
 import { PwaRegister } from "../components/PwaRegister";
+import { CloudAutoSyncAgent } from "../components/CloudAutoSyncAgent";
 
 const heebo = Heebo({
   subsets: ["hebrew", "latin"],
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="he" dir="rtl" className={`${heebo.variable} ${heebo.className}`}>
       <body>
         <PwaRegister />
+        <CloudAutoSyncAgent />
         <AppNavigation />
         <div id="main-content" tabIndex={-1}>{children}</div>
       </body>

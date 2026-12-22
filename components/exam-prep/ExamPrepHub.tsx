@@ -46,6 +46,7 @@ import { INTERPRETATION_RULINGS } from "../../lib/interpretations-committee";
 import { FlashcardsDeck } from "./FlashcardsDeck";
 import { SketchingTrainerLab } from "./SketchingTrainerLab";
 import { WiringSimulatorLab } from "./WiringSimulatorLab";
+import { ExamScratchpad } from "../ExamScratchpad";
 import styles from "./ExamPrepHub.module.css";
 
 type ExamPrepTab = "sims" | "journal" | "sketch" | "flashcards" | "wiring" | "cable" | "visuals" | "formulas" | "regs";
@@ -954,6 +955,8 @@ export function ExamPrepHub() {
                 </span>
                 <h3>{currentQuestion.prompt}</h3>
               </div>
+
+              <ExamScratchpad questionKey={currentQuestion.id} compact />
 
               <div className={styles.optionsList}>
                 {currentQuestion.options.map((opt, idx) => {

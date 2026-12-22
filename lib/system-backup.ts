@@ -23,6 +23,15 @@ import {
   type PersonalTrapEntry,
 } from "./four-step-practice";
 import {
+  BOOKMARKS_STORAGE_KEY,
+  parseBookmarks,
+  type BookmarkEntry,
+} from "./bookmarks";
+import {
+  EXAM_TARGET_DATE_STORAGE_KEY,
+  parseExamTargetDate,
+} from "./study-plan";
+import {
   FULL_EXAM_HISTORY_KEY,
   parseFullExamHistory,
   type FullExamHistoryEntry,
@@ -94,6 +103,8 @@ export type SystemBackupPayload = {
   errorAnalytics?: ErrorLogEntry[];
   fullExamHistory?: FullExamHistoryEntry[];
   studyStreak?: BackupStudyStreak;
+  bookmarks?: BookmarkEntry[];
+  examTargetDate?: string | null;
 };
 
 export function createSystemBackup(storage: Storage | null): SystemBackupPayload {
@@ -125,6 +136,12 @@ export function createSystemBackup(storage: Storage | null): SystemBackupPayload
   const studyStreak = parseBackupStreak(
     storage ? storage.getItem(STUDY_STREAK_STORAGE_KEY) : null,
   );
+  const bookmarks = parseBookmarks(
+    storage ? storage.getItem(BOOKMARKS_STORAGE_KEY) : null,
+  );
+  const examTargetDate = parseExamTargetDate(
+    storage ? storage.getItem(EXAM_TARGET_DATE_STORAGE_KEY) : null,
+  );
 
   return {
     schema: "sparky-full-backup-v1",
@@ -139,6 +156,8 @@ export function createSystemBackup(storage: Storage | null): SystemBackupPayload
     errorAnalytics,
     fullExamHistory,
     studyStreak,
+    bookmarks,
+    examTargetDate,
   };
 }
 
@@ -201,6 +220,12 @@ export function parseSystemBackupJson(raw: string): ParsedBackupResult {
     const studyStreak = parseBackupStreak(
       parsed.studyStreak ? JSON.stringify(parsed.studyStreak) : null,
     );
+    const bookmarks = parseBookmarks(
+      parsed.bookmarks ? JSON.stringify(parsed.bookmarks) : null,
+    );
+    const examTargetDate = parseExamTargetDate(
+      typeof parsed.examTargetDate === "string" ? parsed.examTargetDate : null,
+    );
 
     return {
       ok: true,
@@ -217,6 +242,8 @@ export function parseSystemBackupJson(raw: string): ParsedBackupResult {
         errorAnalytics,
         fullExamHistory,
         studyStreak,
+        bookmarks,
+        examTargetDate,
       },
     };
   } catch {
@@ -257,6 +284,15 @@ export function applySystemBackup(storage: Storage | null, payload: SystemBackup
     STUDY_STREAK_STORAGE_KEY,
     JSON.stringify(payload.studyStreak ?? emptyBackupStreak()),
   );
+  storage.setItem(
+    BOOKMARKS_STORAGE_KEY,
+    JSON.stringify(payload.bookmarks ?? []),
+  );
+  if (payload.examTargetDate) {
+    storage.setItem(EXAM_TARGET_DATE_STORAGE_KEY, payload.examTargetDate);
+  } else {
+    storage.removeItem(EXAM_TARGET_DATE_STORAGE_KEY);
+  }
 }
 
 export function clearAllSystemProgress(storage: Storage | null): void {
@@ -271,4 +307,6 @@ export function clearAllSystemProgress(storage: Storage | null): void {
   storage.setItem(ERROR_ANALYTICS_STORAGE_KEY, JSON.stringify([]));
   storage.setItem(FULL_EXAM_HISTORY_KEY, JSON.stringify([]));
   storage.setItem(STUDY_STREAK_STORAGE_KEY, JSON.stringify(emptyBackupStreak()));
+  storage.setItem(BOOKMARKS_STORAGE_KEY, JSON.stringify([]));
+  storage.removeItem(EXAM_TARGET_DATE_STORAGE_KEY);
 }

@@ -5,9 +5,12 @@ import { Cloud, CloudDownload, CloudUpload, LogIn, LogOut, UserPlus } from "luci
 import {
   getCloudBackupTimestamp,
   getSupabaseBrowserClient,
+  isCloudAutoSyncEnabled,
   isCloudSyncConfigured,
   pullProgressFromCloud,
   pushProgressToCloud,
+  sendPasswordResetEmail,
+  setCloudAutoSyncEnabled,
 } from "../lib/supabase-sync";
 
 function formatSyncTimeHe(iso: string): string {
@@ -24,10 +27,11 @@ function formatSyncTimeHe(iso: string): string {
 export function CloudSyncCard() {
   const configured = isCloudSyncConfigured();
   const [userEmail, setUserEmail] = useState<string | null>(null);
-  const [authMode, setAuthMode] = useState<"signin" | "signup">("signin");
+  const [authMode, setAuthMode] = useState<"signin" | "signup" | "reset">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [autoSync, setAutoSync] = useState<boolean>(() => isCloudAutoSyncEnabled());
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -77,7 +81,10 @@ export function CloudSyncCard() {
     setBusy(true);
     setStatus(null);
     try {
-      if (authMode === "signup") {
+      if (authMode === "reset") {
+        const res = await sendPasswordResetEmail(email);
+        setStatus({ ok: res.ok, text: res.messageHe });
+      } else if (authMode === "signup") {
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
           password,
@@ -191,6 +198,21 @@ export function CloudSyncCard() {
               <UserPlus size={14} style={{ verticalAlign: "middle", marginLeft: 4 }} />
               יצירת חשבון חדש
             </button>
+            <button
+              type="button"
+              onClick={() => setAuthMode("reset")}
+              style={{
+                padding: "6px 12px",
+                borderRadius: 10,
+                border: "1px solid #cbd5e1",
+                background: authMode === "reset" ? "#d97706" : "transparent",
+                color: authMode === "reset" ? "#ffffff" : "inherit",
+                fontWeight: 800,
+                cursor: "pointer",
+              }}
+            >
+              שכחתי סיסמה?
+            </button>
           </div>
 
           <input
@@ -203,24 +225,32 @@ export function CloudSyncCard() {
             aria-label="כתובת אימייל"
             style={{ padding: "10px 12px", borderRadius: 10, border: "1px solid #cbd5e1" }}
           />
-          <input
-            type="password"
-            required
-            minLength={6}
-            dir="ltr"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="סיסמה (לפחות 6 תווים)"
-            aria-label="סיסמה"
-            style={{ padding: "10px 12px", borderRadius: 10, border: "1px solid #cbd5e1" }}
-          />
+          {authMode !== "reset" && (
+            <input
+              type="password"
+              required
+              minLength={6}
+              dir="ltr"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="סיסמה (לפחות 6 תווים)"
+              aria-label="סיסמה"
+              style={{ padding: "10px 12px", borderRadius: 10, border: "1px solid #cbd5e1" }}
+            />
+          )}
           <button
             type="submit"
             disabled={busy}
             className="progressAction"
             style={{ border: "none", cursor: "pointer", justifyContent: "center" }}
           >
-            {busy ? "מתחבר..." : authMode === "signup" ? "צור חשבון לסנכרון ענן" : "התחבר לסנכרון ענן"}
+            {busy
+              ? "מעבד…"
+              : authMode === "reset"
+                ? "שלח קישור לאיפוס סיסמה"
+                : authMode === "signup"
+                  ? "צור חשבון לסנכרון ענן"
+                  : "התחבר לסנכרון ענן"}
           </button>
         </form>
       ) : (
@@ -272,6 +302,30 @@ export function CloudSyncCard() {
           >
             <LogOut size={15} /> התנתק
           </button>
+
+          <label
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 6,
+              fontSize: "0.84rem",
+              fontWeight: 800,
+              marginRight: "auto",
+              cursor: "pointer",
+            }}
+          >
+            <input
+              type="checkbox"
+              checked={autoSync}
+              onChange={(e) => {
+                const next = e.target.checked;
+                setAutoSync(next);
+                setCloudAutoSyncEnabled(next);
+              }}
+              style={{ width: 16, height: 16, accentColor: "#0284c7" }}
+            />
+            ⚡ סנכרון אוטומטי ברקע
+          </label>
         </div>
       )}
 

@@ -133,6 +133,8 @@ export function notifyAllSystemProgressStores(): void {
     window.dispatchEvent(new Event("sparky-four-step-store-change"));
     window.dispatchEvent(new Event("sparky-error-analytics-change"));
     window.dispatchEvent(new Event("sparky-full-exam-50-history-change"));
+    window.dispatchEvent(new Event("sparky-bookmarks-change"));
+    window.dispatchEvent(new Event("sparky-exam-target-date-change"));
     window.dispatchEvent(new Event("sparky-prefs-sync"));
   }
 }

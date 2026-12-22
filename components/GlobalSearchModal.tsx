@@ -2,16 +2,19 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, BookOpen, FlaskConical, Layers3, Search, X, Zap } from "lucide-react";
+import { ArrowLeft, Bookmark, BookOpen, FlaskConical, Layers3, Search, X, Zap } from "lucide-react";
 import { subjectCatalog } from "../lib/subject-catalog";
 import { ELECTRICAL_THEORY_CHAPTERS } from "../lib/electrical-theory-progress";
 import { curriculum } from "../lib/curriculum";
+import { EXAM_SKETCH_TEMPLATES } from "../lib/exam-sketching";
+import { INTERPRETATION_RULINGS } from "../lib/interpretations-committee";
+import { toggleBookmark, useBookmarks } from "../lib/bookmarks";
 
 type SearchItem = {
   id: string;
   title: string;
   subtitle: string;
-  category: "תורת החשמל" | "מקצועות ויחידות" | "מעבדות וכלים" | "מתמטיקה";
+  category: "תורת החשמל" | "מקצועות ויחידות" | "מעבדות וכלים" | "ועדת הפירושים" | "שרטוט" | "מתמטיקה";
   href: string;
   keywords: string;
 };
@@ -20,7 +23,7 @@ const TOOL_ITEMS: SearchItem[] = [
   {
     id: "tool-hub",
     title: "לומדת תורת החשמל — 9 פרקים מלאים",
-    subtitle: "דפי נוסחאות, 71 תרגילים פתורים, מעבדות Canvas ומבחנים",
+    subtitle: "דפי נוסחאות, 75 תרגילים פתורים, מעבדות Canvas ומבחנים",
     category: "תורת החשמל",
     href: "/electrical-theory",
     keywords: "תורת החשמל לומדה נוסחאות פרקים",
@@ -84,10 +87,18 @@ const TOOL_ITEMS: SearchItem[] = [
   {
     id: "tool-exam-prep",
     title: "הכנה למבחן רישוי חשמלאי מוסמך (Quick 10 וסימולציות)",
-    subtitle: "56 שאלות ב-8 נושאים, מבחן מתוזמן וחיזוק נקודות חולשה",
+    subtitle: "80 שאלות ב-8 נושאים, מבחן מתוזמן וחיזוק נקודות חולשה",
     category: "מעבדות וכלים",
     href: "/exam-prep",
     keywords: "רישוי חשמלאי מוסמך quick 10 סימולציה 80A מבחן",
+  },
+  {
+    id: "tool-sketch-workshop",
+    title: "סדנת למד לשרטט ב-10 שניות לפני הפתרון (8 תבניות + עקיבה)",
+    subtitle: "דף טיוטה אינטראקטיבי לציור חופשי בעכבר/אצבע + שרטוט מומחה ב-3 שלבים",
+    category: "שרטוט",
+    href: "/exam-prep?tab=sketch",
+    keywords: "שרטוט ציור טיוטה משולש הספקים עכבות כוכב משולש לולאת תקלה פיקוד",
   },
   {
     id: "tool-exam-journal",
@@ -99,19 +110,19 @@ const TOOL_ITEMS: SearchItem[] = [
   },
   {
     id: "tool-flashcards",
-    title: "כרטיסיות שינון חכמות לחוק החשמל וערכי סף (32 כרטיסיות)",
-    subtitle: "חזרה מרווחת: 5Ω/20Ω, 0.60m/2.25m, מגר, פחת, ANSI, צבעים ו-PV/EV",
+    title: "כרטיסיות שינון חכמות לחוק החשמל וערכי סף (60 כרטיסיות)",
+    subtitle: "חזרה מרווחת: 5Ω/20Ω, ועדת הפירושים, כללי שרטוט, מגר, פחת, ANSI ו-PV/EV",
     category: "מעבדות וכלים",
     href: "/exam-prep?tab=flashcards",
-    keywords: "כרטיסיות שינון flashcards ערכי סף חוק החשמל צבעים",
+    keywords: "כרטיסיות שינון flashcards ערכי סף חוק החשמל צבעים ועדת פירושים",
   },
   {
     id: "tool-wiring-sim",
-    title: "סימולטור חיווט מעשי (לוח דירתי + פחת, דוד דו-קוטבי ומנוע 3~)",
-    subtitle: "חיווט בצבעים תקניים עם הפעלת מתח חיה וזיהוי קצר / קפיצת פחת",
+    title: "סימולטור חיווט מעשי (7 תרחישים: לוח, דוד, מנוע, Start/Stop, Y/Δ, מדרגות ו-SPD)",
+    subtitle: "חיווט בצבעים תקניים עם הפעלת מתח חיה וזיהוי קצר / קפיצת פחת / נעילה הדדית",
     category: "מעבדות וכלים",
     href: "/exam-prep?tab=wiring",
-    keywords: "חיווט לוח דירתי פחת דוד דו קוטבי מנוע תלת פאזי צבעי מוליכים",
+    keywords: "חיווט לוח דירתי פחת דוד דו קוטבי מנוע תלת פאזי כוכב משולש מדרגות SPD",
   },
   {
     id: "tool-cable-sizing",
@@ -178,7 +189,25 @@ function buildSearchIndex(): SearchItem[] {
     keywords: `מתמטיקה ${topic} משוואות חשבון`,
   }));
 
-  return [...TOOL_ITEMS, ...chapterItems, ...unitItems, ...mathItems];
+  const sketchItems: SearchItem[] = EXAM_SKETCH_TEMPLATES.map((tpl) => ({
+    id: `sketch-${tpl.id}`,
+    title: `שרטוט: ${tpl.shortTitleHe}`,
+    subtitle: `${tpl.categoryHe} · ${tpl.visualInsightHe.slice(0, 78)}…`,
+    category: "שרטוט",
+    href: "/exam-prep?tab=sketch",
+    keywords: `שרטוט ציור ${tpl.titleHe} ${tpl.shortTitleHe} ${tpl.formulaAnchorLtr}`,
+  }));
+
+  const rulingItems: SearchItem[] = INTERPRETATION_RULINGS.map((r) => ({
+    id: `ruling-${r.id}`,
+    title: `ועדת הפירושים: ${r.titleHe}`,
+    subtitle: `${r.topicHe} · ${r.examTipHe}`,
+    category: "ועדת הפירושים",
+    href: "/exam-prep?tab=regs",
+    keywords: `ועדת הפירושים תקנות ${r.topicHe} ${r.titleHe} ${r.issueHe} ${r.rulingHe}`,
+  }));
+
+  return [...TOOL_ITEMS, ...chapterItems, ...sketchItems, ...rulingItems, ...unitItems, ...mathItems];
 }
 
 export function GlobalSearchModal({
@@ -190,23 +219,27 @@ export function GlobalSearchModal({
 }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
+  const [onlyBookmarks, setOnlyBookmarks] = useState(false);
   const [activeIdx, setActiveIdx] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const bookmarks = useBookmarks();
+  const bookmarkIdSet = useMemo(() => new Set(bookmarks.map((b) => b.id)), [bookmarks]);
 
   const allItems = useMemo(() => buildSearchIndex(), []);
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return allItems.slice(0, 12);
-    return allItems
+    const pool = onlyBookmarks ? allItems.filter((item) => bookmarkIdSet.has(item.id)) : allItems;
+    if (!q) return pool.slice(0, 14);
+    return pool
       .filter(
         (item) =>
           item.title.toLowerCase().includes(q) ||
           item.subtitle.toLowerCase().includes(q) ||
           item.keywords.toLowerCase().includes(q),
       )
-      .slice(0, 18);
-  }, [allItems, query]);
+      .slice(0, 20);
+  }, [allItems, query, onlyBookmarks, bookmarkIdSet]);
 
   const safeActiveIdx = Math.min(activeIdx, Math.max(0, results.length - 1));
 
@@ -291,31 +324,120 @@ export function GlobalSearchModal({
           </button>
         </div>
 
+        <div style={{ display: "flex", gap: 8, padding: "8px 14px", borderBottom: "1px solid rgba(148,163,184,0.22)" }}>
+          <button
+            type="button"
+            onClick={() => {
+              setOnlyBookmarks(false);
+              setActiveIdx(0);
+            }}
+            style={{
+              padding: "4px 10px",
+              borderRadius: 999,
+              border: !onlyBookmarks ? "1.5px solid #0284c7" : "1px solid #cbd5e1",
+              background: !onlyBookmarks ? "#0284c7" : "transparent",
+              color: !onlyBookmarks ? "#ffffff" : "inherit",
+              fontWeight: 800,
+              fontSize: "0.78rem",
+              cursor: "pointer",
+            }}
+          >
+            הכל ({allItems.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setOnlyBookmarks(true);
+              setActiveIdx(0);
+            }}
+            style={{
+              padding: "4px 10px",
+              borderRadius: 999,
+              border: onlyBookmarks ? "1.5px solid #d97706" : "1px solid #cbd5e1",
+              background: onlyBookmarks ? "#d97706" : "transparent",
+              color: onlyBookmarks ? "#ffffff" : "inherit",
+              fontWeight: 800,
+              fontSize: "0.78rem",
+              cursor: "pointer",
+            }}
+          >
+            ⭐ סימניות שלי ({bookmarks.length})
+          </button>
+        </div>
+
         <div className="sparkySearchResults" role="listbox">
           {results.length === 0 ? (
             <div className="sparkySearchEmpty">
-              לא נמצאו תוצאות עבור &ldquo;{query}&rdquo;. נסה מילות מפתח כמו &ldquo;אוהם&rdquo;, &ldquo;שנאי&rdquo;, &ldquo;מפל מתח&rdquo; או &ldquo;מנוע&rdquo;.
+              {onlyBookmarks
+                ? "עדיין לא שמרת סימניות — לחץ על סמל הסימנייה (☆) ליד כל תוצאה כדי לשמור אותה לחזרה מהירה לפני המבחן."
+                : `לא נמצאו תוצאות עבור "${query}". נסה מילות מפתח כמו "אוהם", "שרטוט", "ועדת הפירושים" או "מנוע".`}
             </div>
           ) : (
-            results.map((item, idx) => (
-              <button
-                key={item.id}
-                type="button"
-                role="option"
-                aria-selected={idx === safeActiveIdx}
-                className={`sparkySearchItem ${idx === safeActiveIdx ? "active" : ""}`}
-                onMouseEnter={() => setActiveIdx(idx)}
-                onClick={() => navigateTo(item.href)}
-              >
-                <span className="sparkySearchItemIcon">{categoryIcon(item.category)}</span>
-                <span className="sparkySearchItemCopy">
-                  <strong>{item.title}</strong>
-                  <small>{item.subtitle}</small>
-                </span>
-                <span className="sparkySearchBadge">{item.category}</span>
-                <ArrowLeft size={15} className="sparkySearchArrow" />
-              </button>
-            ))
+            results.map((item, idx) => {
+              const saved = bookmarkIdSet.has(item.id);
+              return (
+                <div
+                  key={item.id}
+                  role="option"
+                  aria-selected={idx === safeActiveIdx}
+                  className={`sparkySearchItem ${idx === safeActiveIdx ? "active" : ""}`}
+                  onMouseEnter={() => setActiveIdx(idx)}
+                  style={{ display: "flex", alignItems: "center", gap: 6, width: "100%" }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => navigateTo(item.href)}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 10,
+                      flex: 1,
+                      background: "transparent",
+                      border: "none",
+                      color: "inherit",
+                      textAlign: "right",
+                      cursor: "pointer",
+                      padding: 0,
+                      minWidth: 0,
+                    }}
+                  >
+                    <span className="sparkySearchItemIcon">{categoryIcon(item.category)}</span>
+                    <span className="sparkySearchItemCopy">
+                      <strong>{item.title}</strong>
+                      <small>{item.subtitle}</small>
+                    </span>
+                    <span className="sparkySearchBadge">{item.category}</span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={saved ? `הסר סימנייה: ${item.title}` : `שמור בסימניות: ${item.title}`}
+                    aria-pressed={saved}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleBookmark({
+                        id: item.id,
+                        title: item.title,
+                        subtitle: item.subtitle,
+                        href: item.href,
+                        category: item.category,
+                      });
+                    }}
+                    style={{
+                      background: "transparent",
+                      border: "none",
+                      cursor: "pointer",
+                      color: saved ? "#d97706" : "#94a3b8",
+                      padding: "4px",
+                      display: "inline-flex",
+                      alignItems: "center",
+                    }}
+                  >
+                    <Bookmark size={15} fill={saved ? "#f59e0b" : "none"} />
+                  </button>
+                  <ArrowLeft size={15} className="sparkySearchArrow" />
+                </div>
+              );
+            })
           )}
         </div>
 

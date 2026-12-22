@@ -11,6 +11,7 @@ import {
 } from "../../lib/full-exam-50";
 import styles from "./FourStepPracticePanel.module.css";
 import { MarkerPromptBox } from "./MarkerPromptBox";
+import { ExamScratchpad } from "../ExamScratchpad";
 
 const HEBREW_OPT = ["א׳", "ב׳", "ג׳", "ד׳"] as const;
 
@@ -434,6 +435,7 @@ export function Full50ExamPanel() {
         </div>
 
         <MarkerPromptBox key={activeQuestion.id} text={activeQuestion.promptHe} compact />
+        <ExamScratchpad questionKey={activeQuestion.id} compact />
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 8, marginTop: 10 }}>
           {activeQuestion.options.map((opt, optIdx) => {
