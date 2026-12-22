@@ -12,6 +12,7 @@ import {
   setFlashcardStatus,
   useFlashcardsProgress,
 } from "../../lib/flashcards-store";
+import { SpeakButton } from "../SpeakButton";
 import styles from "./ExamPrepHub.module.css";
 
 export function FlashcardsDeck() {
@@ -146,13 +147,20 @@ export function FlashcardsDeck() {
             <span className={styles.badgePill} style={{ background: "#e0f2fe", color: "#0369a1", borderColor: "#7dd3fc" }}>
               {currentCard.categoryLabel}
             </span>
-            <span style={{ fontSize: "0.85rem", fontWeight: 800, color: "#475569" }}>
-              כרטיסייה {safeIndex + 1} מתוך {deck.length} ·{" "}
-              {currentStatus === "mastered"
-                ? "✅ שולט"
-                : currentStatus === "review"
-                  ? "🔁 לחיזוק"
-                  : "🆕 חדשה"}
+            <span style={{ fontSize: "0.85rem", fontWeight: 800, color: "#475569", display: "inline-flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+              <SpeakButton
+                text={flipped ? `${currentCard.back}. רמז: ${currentCard.hint}` : currentCard.front}
+                label={flipped ? "הקרא תשובה" : "הקרא כרטיסייה"}
+                compact
+              />
+              <span>
+                כרטיסייה {safeIndex + 1} מתוך {deck.length} ·{" "}
+                {currentStatus === "mastered"
+                  ? "✅ שולט"
+                  : currentStatus === "review"
+                    ? "🔁 לחיזוק"
+                    : "🆕 חדשה"}
+              </span>
             </span>
           </div>
 

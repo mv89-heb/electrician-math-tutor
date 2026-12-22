@@ -44,18 +44,31 @@ import {
 import { LICENSED_FLASHCARDS } from "../../lib/flashcards";
 import { INTERPRETATION_RULINGS } from "../../lib/interpretations-committee";
 import { FlashcardsDeck } from "./FlashcardsDeck";
+import { SingleLinePanelBuilder } from "./SingleLinePanelBuilder";
 import { SketchingTrainerLab } from "./SketchingTrainerLab";
 import { WiringSimulatorLab } from "./WiringSimulatorLab";
 import { ExamScratchpad } from "../ExamScratchpad";
+import { SpeakButton } from "../SpeakButton";
 import styles from "./ExamPrepHub.module.css";
 
-type ExamPrepTab = "sims" | "journal" | "sketch" | "flashcards" | "wiring" | "cable" | "visuals" | "formulas" | "regs";
+type ExamPrepTab =
+  | "sims"
+  | "journal"
+  | "sketch"
+  | "panel"
+  | "flashcards"
+  | "wiring"
+  | "cable"
+  | "visuals"
+  | "formulas"
+  | "regs";
 
 function parseTabParam(raw: string | null): ExamPrepTab {
   if (
     raw === "sims" ||
     raw === "journal" ||
     raw === "sketch" ||
+    raw === "panel" ||
     raw === "flashcards" ||
     raw === "wiring" ||
     raw === "cable" ||
@@ -584,6 +597,15 @@ export function ExamPrepHub() {
         <button
           type="button"
           role="tab"
+          aria-selected={activeTab === "panel"}
+          className={`${styles.tabBtn} ${activeTab === "panel" ? styles.tabBtnActive : ""}`}
+          onClick={() => setActiveTab("panel")}
+        >
+          🏗️ בונה לוח חד-קווי
+        </button>
+        <button
+          type="button"
+          role="tab"
           aria-selected={activeTab === "flashcards"}
           className={`${styles.tabBtn} ${activeTab === "flashcards" ? styles.tabBtnActive : ""}`}
           onClick={() => setActiveTab("flashcards")}
@@ -950,9 +972,12 @@ export function ExamPrepHub() {
               </div>
 
               <div className={styles.qPromptBox}>
-                <span style={{ fontSize: "0.78rem", fontWeight: 900, color: "#b45309" }}>
-                  {LICENSING_TOPICS.find((t) => t.id === currentQuestion.topicId)?.title}
-                </span>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 4 }}>
+                  <span style={{ fontSize: "0.78rem", fontWeight: 900, color: "#b45309" }}>
+                    {LICENSING_TOPICS.find((t) => t.id === currentQuestion.topicId)?.title}
+                  </span>
+                  <SpeakButton text={currentQuestion.prompt} label="הקרא שאלה" compact />
+                </div>
                 <h3>{currentQuestion.prompt}</h3>
               </div>
 
@@ -1581,6 +1606,8 @@ export function ExamPrepHub() {
           TAB 6: REGULATIONS, INTERPRETATIONS COMMITTEE, PV SOLAR & EV SUMMARY
          =================================================================== */}
       {activeTab === "sketch" && <SketchingTrainerLab />}
+
+      {activeTab === "panel" && <SingleLinePanelBuilder />}
 
       {activeTab === "regs" && (
         <section className={styles.card}>

@@ -58,8 +58,15 @@ test("licensed electrician exam-prep hub supports Quick 10, journal, cable sizin
   await page.getByRole("tab", { name: /למד לשרטט/ }).click();
   await expect(page.getByRole("heading", { name: /למד לשרטט ב-10 שניות/ })).toBeVisible();
   await expect(page.locator("canvas")).toHaveCount(2);
+  await expect(page.getByRole("button", { name: /הקרא שאלה/ })).toBeVisible();
   await page.getByRole("button", { name: /משולש הספקים/ }).click();
   await expect(page.getByText(/Q_C = P · \(tan φ₁ − tan φ₂\)/)).toBeVisible();
+
+  // Verify Single-Line Electrical Panel Builder tab (schematic canvas, circuit add, PNG export)
+  await page.getByRole("tab", { name: /בונה לוח חד-קווי/ }).click();
+  await expect(page.getByRole("heading", { name: /בונה שרטוט חד-קווי של לוח חשמל/ })).toBeVisible();
+  await expect(page.locator("canvas").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: /הורד שרטוט PNG/ })).toBeVisible();
 
   // Verify Smart Flashcards tab flips and tracks mastery (60 cards)
   await page.getByRole("tab", { name: /כרטיסיות שינון/ }).click();

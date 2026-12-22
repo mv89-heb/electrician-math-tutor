@@ -87,10 +87,18 @@ const TOOL_ITEMS: SearchItem[] = [
   {
     id: "tool-exam-prep",
     title: "הכנה למבחן רישוי חשמלאי מוסמך (Quick 10 וסימולציות)",
-    subtitle: "80 שאלות ב-8 נושאים, מבחן מתוזמן וחיזוק נקודות חולשה",
+    subtitle: "120 שאלות ב-8 נושאים, הקראה קולית, מבחן מתוזמן וחיזוק נקודות חולשה",
     category: "מעבדות וכלים",
     href: "/exam-prep",
-    keywords: "רישוי חשמלאי מוסמך quick 10 סימולציה 80A מבחן",
+    keywords: "רישוי חשמלאי מוסמך quick 10 סימולציה 80A מבחן 120 שאלות הקראה",
+  },
+  {
+    id: "tool-panel-builder",
+    title: "בונה שרטוט חד-קווי של לוח חשמל שלם (Single-Line Panel Builder)",
+    subtitle: "בניית לוח עד 3×80A, איזון פאזות L1/L2/L3, SPD, פחת, עמדת EV והורדת PNG",
+    category: "שרטוט",
+    href: "/exam-prep?tab=panel",
+    keywords: "לוח חשמל שרטוט חד קווי סכימה איזון פאזות SPD פחת ראשי 3x40 3x80",
   },
   {
     id: "tool-sketch-workshop",

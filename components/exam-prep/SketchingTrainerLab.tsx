@@ -7,6 +7,7 @@ import {
   type SketchTemplateId,
 } from "../../lib/exam-sketching";
 import { prepareHiDpiCanvas } from "../electrical-theory/canvasPrimitives";
+import { SpeakButton } from "../SpeakButton";
 import styles from "./ExamPrepHub.module.css";
 
 type Stroke = {
@@ -728,9 +729,12 @@ export function SketchingTrainerLab() {
           marginBottom: "1rem",
         }}
       >
-        <strong style={{ display: "block", color: "#92400e", fontSize: "0.95rem", marginBottom: 4 }}>
-          {template.titleHe} — שאלה לדוגמה מהבחינה:
-        </strong>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 6, marginBottom: 4 }}>
+          <strong style={{ color: "#92400e", fontSize: "0.95rem" }}>
+            {template.titleHe} — שאלה לדוגמה מהבחינה:
+          </strong>
+          <SpeakButton text={template.sampleProblemHe} label="הקרא שאלה" compact />
+        </div>
         <p style={{ margin: "0 0 0.55rem", color: "#0f172a", fontWeight: 700, lineHeight: 1.55 }}>
           {template.sampleProblemHe}
         </p>

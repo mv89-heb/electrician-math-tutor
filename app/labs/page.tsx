@@ -134,6 +134,13 @@ const smartToolsLabs = [
     tag: "חדש • שרטוט למבחן",
   },
   {
+    href: "/exam-prep?tab=panel",
+    icon: CircuitBoard,
+    title: "בונה שרטוט חד-קווי של לוח חשמל (עד 3×80A + ייצוא PNG)",
+    description: "תכנון לוח דירתי/תלת-פאזי מלא עם ראשי, SPD, פחת, איזון L1/L2/L3, בדיקת עומסים והורדת סכימה להדפסה.",
+    tag: "חדש • תכנון לוחות",
+  },
+  {
     href: "/exam-prep?tab=wiring",
     icon: Wrench,
     title: "סימולטור חיווט מעשי (7 תרחישים: לוח, דוד, מנוע, Start/Stop, Y/Δ, מדרגות ו-SPD)",
