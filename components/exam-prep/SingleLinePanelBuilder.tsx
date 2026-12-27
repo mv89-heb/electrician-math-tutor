@@ -340,18 +340,7 @@ export function SingleLinePanelBuilder() {
       </div>
 
       {/* Top Configuration Strip */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-          gap: "0.75rem",
-          marginBottom: "1rem",
-          background: "#f8fafc",
-          padding: "0.85rem",
-          borderRadius: 12,
-          border: "1px solid #cbd5e1",
-        }}
-      >
+      <div className={styles.panelConfigBar}>
         <label className={styles.fieldLabel}>
           גודל חיבור ראשי (סמכות מוסמך)
           <select value={supplyId} onChange={(e) => setSupplyId(e.target.value as SupplyTypeId)}>
@@ -407,7 +396,7 @@ export function SingleLinePanelBuilder() {
 
       {/* Add Circuit Templates */}
       <div style={{ marginBottom: "0.9rem" }}>
-        <strong style={{ display: "block", fontSize: "0.9rem", color: "#0f172a", marginBottom: 6 }}>
+        <strong className={styles.wiringTitle} style={{ display: "block", fontSize: "0.9rem", marginBottom: 6 }}>
           ➕ הוסף מעגל ללוח (מקסימום 10 מעגלים — איזון פאזות אוטומטי):
         </strong>
         <div className={styles.chipRow}>
@@ -435,24 +424,12 @@ export function SingleLinePanelBuilder() {
         }}
       >
         {circuits.map((c, idx) => (
-          <div
-            key={c.uid}
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              gap: 8,
-              padding: "0.55rem 0.75rem",
-              borderRadius: 10,
-              border: "1px solid #cbd5e1",
-              background: "#f8fafc",
-            }}
-          >
+          <div key={c.uid} className={styles.panelCircuitRow}>
             <div style={{ minWidth: 0 }}>
-              <strong style={{ display: "block", fontSize: "0.84rem", color: "#0f172a" }}>
+              <strong style={{ display: "block", fontSize: "0.84rem" }}>
                 {idx + 1}. {c.nameHe}
               </strong>
-              <small dir="ltr" style={{ color: "#475569", fontWeight: 700, fontSize: "0.76rem" }}>
+              <small dir="ltr">
                 {c.breakerLabel} · {c.cableSpec} · {c.powerKw}kW
               </small>
             </div>

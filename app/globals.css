@@ -1532,7 +1532,15 @@ html[data-contrast="high"] a,html[data-contrast="high"] button{border-width:2px!
 html[data-contrast="high"] :focus-visible{outline:4px solid #f59e0b!important;outline-offset:3px!important}
 
 /* Full-System Dark Mode */
-html[data-theme="dark"]{color-scheme:dark}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0b1120;
+  --card:#111827;
+  --ink:#f8fafc;
+  --muted:#94a3b8;
+  --line:#1f2937;
+  --soft:#1e293b;
+}
 html[data-theme="dark"] body{background:#0b1120;color:#e2e8f0}
 html[data-theme="dark"] .appSidebar,
 html[data-theme="dark"] .appUnifiedMobileNav,
@@ -1563,27 +1571,81 @@ html[data-theme="dark"] .progressPanelCard,
 html[data-theme="dark"] .progressChapterCard,
 html[data-theme="dark"] .progressSubjectCard,
 html[data-theme="dark"] .progressBackupCard,
+html[data-theme="dark"] .progressBackupPanel,
+html[data-theme="dark"] .progressFooter,
 html[data-theme="dark"] .errorStateCard,
 html[data-theme="dark"] .sparkySearchModal,
-html[data-theme="dark"] .sparkyCalcModal{
+html[data-theme="dark"] .sparkyCalcModal,
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .exerciseCard,
+html[data-theme="dark"] .diagnosticModal,
+html[data-theme="dark"] .roadmapStep,
+html[data-theme="dark"] .sparkyWelcome,
+html[data-theme="dark"] .sparkyAvatar{
   background:#111827!important;border-color:#1f2937!important;color:#f1f5f9!important;
 }
+html[data-theme="dark"] .question,
+html[data-theme="dark"] .mathLine,
+html[data-theme="dark"] .teachingNote,
+html[data-theme="dark"] .teacherTip,
+html[data-theme="dark"] .diagnosticQuestion,
+html[data-theme="dark"] .answerRow input,
+html[data-theme="dark"] .diagnosticInput,
+html[data-theme="dark"] .ghost,
+html[data-theme="dark"] .visualBox,
+html[data-theme="dark"] .visualCard,
+html[data-theme="dark"] .guidedChoice,
+html[data-theme="dark"] .formulaChoicePanel,
+html[data-theme="dark"] .formulaReference{
+  background:#1e293b!important;border-color:#334155!important;color:#f8fafc!important;
+}
+html[data-theme="dark"] .electricalBridge{
+  background:#064e3b!important;border-color:#047857!important;color:#d1fae5!important;
+}
+html[data-theme="dark"] .electricalBridge strong{color:#6ee7b7!important}
+html[data-theme="dark"] .focusProgress,
+html[data-theme="dark"] .focusProgress span,
+html[data-theme="dark"] .topic span,
+html[data-theme="dark"] .lessonMeta,
+html[data-theme="dark"] .progressSubjectCard span,
+html[data-theme="dark"] .progressChapterTop span{color:#cbd5e1!important}
+html[data-theme="dark"] .focusSteps span,
+html[data-theme="dark"] .stepPills span,
+html[data-theme="dark"] .stepStrip span{background:#1e293b!important;border-color:#334155!important;color:#f1f5f9!important}
+html[data-theme="dark"] .focusCard strong,
+html[data-theme="dark"] .lesson strong{color:#f8fafc!important}
 html[data-theme="dark"] .homeSectionHeading h2,
 html[data-theme="dark"] .homeContinue h2,
 html[data-theme="dark"] .homeProgressCard>strong,
 html[data-theme="dark"] .homeExploreCard h3,
 html[data-theme="dark"] .homeTrustNote strong,
+html[data-theme="dark"] .labsHeader h1,
 html[data-theme="dark"] .labsSectionHead h2,
 html[data-theme="dark"] .labsCard h3,
 html[data-theme="dark"] .progressHeader h1,
+html[data-theme="dark"] .progressSectionHead h2,
+html[data-theme="dark"] .progressChapterCard h3,
+html[data-theme="dark"] .progressSubjectCard strong,
 html[data-theme="dark"] .progressPanelTitle h2,
 html[data-theme="dark"] .progressMetric strong,
+html[data-theme="dark"] .progressBackupPanel strong,
+html[data-theme="dark"] .progressFooter strong,
+html[data-theme="dark"] .exerciseCard h2,
+html[data-theme="dark"] .teachingNote strong,
 html[data-theme="dark"] .errorStateCard h1{color:#f8fafc!important}
 html[data-theme="dark"] .homeContinue p,
 html[data-theme="dark"] .homeExploreCard p,
+html[data-theme="dark"] .labsHeader p,
 html[data-theme="dark"] .labsCard p,
 html[data-theme="dark"] .progressHeader p,
-html[data-theme="dark"] .progressPanelTitle p{color:#94a3b8!important}
+html[data-theme="dark"] .progressPanelTitle p,
+html[data-theme="dark"] .progressBackupPanel p,
+html[data-theme="dark"] .progressFooter p,
+html[data-theme="dark"] .progressChapterCard small,
+html[data-theme="dark"] .progressSubjectCard small{color:#94a3b8!important}
+html[data-theme="dark"] button.progressAction{
+  background:#0284c7!important;color:#ffffff!important;padding:10px 16px;border-radius:10px;
+}
 html[data-theme="dark"] .sparkySearchInput,
 html[data-theme="dark"] .sparkySearchItem{color:#f8fafc;background:#111827}
 html[data-theme="dark"] .sparkySearchItem.active{background:#1e293b}

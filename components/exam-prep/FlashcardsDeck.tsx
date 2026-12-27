@@ -147,7 +147,7 @@ export function FlashcardsDeck() {
             <span className={styles.badgePill} style={{ background: "#e0f2fe", color: "#0369a1", borderColor: "#7dd3fc" }}>
               {currentCard.categoryLabel}
             </span>
-            <span style={{ fontSize: "0.85rem", fontWeight: 800, color: "#475569", display: "inline-flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <span className={styles.flashcardMetaText}>
               <SpeakButton
                 text={flipped ? `${currentCard.back}. רמז: ${currentCard.hint}` : currentCard.front}
                 label={flipped ? "הקרא תשובה" : "הקרא כרטיסייה"}

@@ -85,7 +85,7 @@
 
 .tabsNav {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.55rem;
 }
 
@@ -1116,6 +1116,138 @@
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
 }
 
+/* Semantic surfaces for Sketching Workshop, Panel Builder, Wiring & Rulings */
+.panelConfigBar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  background: #f8fafc;
+  color: #0f172a;
+  padding: 0.85rem;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+}
+
+.panelCircuitRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.panelCircuitRow small {
+  color: #475569;
+  font-weight: 700;
+  font-size: 0.76rem;
+}
+
+.sketchStepBtn {
+  text-align: right;
+  padding: 0.75rem 0.9rem;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  cursor: pointer;
+}
+
+.sketchStepBtnActive {
+  border: 2px solid #0284c7;
+  background: #f0f9ff;
+}
+
+.sketchStepTitle {
+  color: #0369a1;
+  font-size: 0.88rem;
+}
+
+.sketchStepBody {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #334155;
+  line-height: 1.45;
+}
+
+.sketchPadCard {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.sketchInsightBox {
+  background: #ecfdf5;
+  border: 1px solid #6ee7b7;
+  border-radius: 10px;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.85rem;
+  color: #065f46;
+  line-height: 1.5;
+}
+
+.sketchMistakeBox {
+  background: #fff1f2;
+  border: 1px solid #fda4af;
+  border-radius: 10px;
+  padding: 0.55rem 0.85rem;
+  font-size: 0.82rem;
+  color: #9f1239;
+}
+
+.topicBarFoot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  color: #475569;
+}
+
+.wiringTitle {
+  font-size: 1rem;
+  color: #0f172a;
+}
+
+.wiringSub {
+  margin: 0.2rem 0 0;
+  font-size: 0.88rem;
+  color: #475569;
+}
+
+.rulingSectionTitle {
+  margin: 0 0 0.75rem;
+  font-size: 1.08rem;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.rulingIssue {
+  margin: 0 0 0.45rem;
+  font-size: 0.86rem;
+  color: #475569;
+  font-weight: 700;
+}
+
+.rulingBody {
+  margin: 0 0 0.5rem;
+  font-size: 0.88rem;
+  color: #0f172a;
+  line-height: 1.55;
+}
+
+.flashcardMetaText {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #475569;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 /* Dark Mode Overrides for /exam-prep */
 :global(html[data-theme="dark"]) .card,
 :global(html[data-theme="dark"]) .refLabCard,
@@ -1127,13 +1259,52 @@
 :global(html[data-theme="dark"]) .infoStack,
 :global(html[data-theme="dark"]) .controlsPanel,
 :global(html[data-theme="dark"]) .formulaCard,
-:global(html[data-theme="dark"]) .regCard {
+:global(html[data-theme="dark"]) .regCard,
+:global(html[data-theme="dark"]) .panelConfigBar,
+:global(html[data-theme="dark"]) .panelCircuitRow,
+:global(html[data-theme="dark"]) .sketchPadCard {
   background: #111827;
   border-color: #1f2937;
   color: #f1f5f9;
 }
 
+:global(html[data-theme="dark"]) .sketchStepBtn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
+:global(html[data-theme="dark"]) .sketchStepBtnActive {
+  background: #0c4a6e;
+  border-color: #38bdf8;
+}
+
+:global(html[data-theme="dark"]) .sketchStepTitle {
+  color: #7dd3fc;
+}
+
+:global(html[data-theme="dark"]) .sketchStepBody,
+:global(html[data-theme="dark"]) .panelCircuitRow small,
+:global(html[data-theme="dark"]) .wiringSub,
+:global(html[data-theme="dark"]) .rulingIssue,
+:global(html[data-theme="dark"]) .flashcardMetaText,
+:global(html[data-theme="dark"]) .infoStack p,
+:global(html[data-theme="dark"]) .infoStack li,
+:global(html[data-theme="dark"]) .formChecks li,
+:global(html[data-theme="dark"]) .topicBarRow small,
+:global(html[data-theme="dark"]) .topicBarHead span {
+  color: #cbd5e1;
+}
+
+:global(html[data-theme="dark"]) .wiringTitle,
+:global(html[data-theme="dark"]) .rulingSectionTitle,
+:global(html[data-theme="dark"]) .rulingBody,
+:global(html[data-theme="dark"]) .panelConfigBar label,
+:global(html[data-theme="dark"]) .panelCircuitRow strong,
+:global(html[data-theme="dark"]) .sketchPadCard > div > strong,
 :global(html[data-theme="dark"]) .cardHead h2,
+:global(html[data-theme="dark"]) .card h2,
+:global(html[data-theme="dark"]) .card h3,
 :global(html[data-theme="dark"]) .modeCard h3,
 :global(html[data-theme="dark"]) .topicCard h4,
 :global(html[data-theme="dark"]) .refLabHead h3,
@@ -1143,6 +1314,53 @@
 :global(html[data-theme="dark"]) .kpiBox strong,
 :global(html[data-theme="dark"]) .fieldLabel {
   color: #f8fafc;
+}
+
+:global(html[data-theme="dark"]) .allowText {
+  color: #6ee7b7;
+}
+
+:global(html[data-theme="dark"]) .forbidText {
+  color: #fda4af;
+}
+
+:global(html[data-theme="dark"]) .sketchInsightBox {
+  background: #064e3b;
+  border-color: #047857;
+  color: #d1fae5;
+}
+
+:global(html[data-theme="dark"]) .sketchMistakeBox {
+  background: #4c0519;
+  border-color: #9f1239;
+  color: #ffe4e6;
+}
+
+:global(html[data-theme="dark"]) .topicBarFoot {
+  color: #cbd5e1;
+}
+
+:global(html[data-theme="dark"]) .statusUntested {
+  background: #1e293b;
+  color: #cbd5e1;
+}
+
+:global(html[data-theme="dark"]) .formulaTip {
+  background: #1e293b;
+  border-color: #475569;
+  color: #fde68a;
+}
+
+:global(html[data-theme="dark"]) .historyTable th {
+  background: #1e293b;
+  color: #f1f5f9;
+  border-color: #334155;
+}
+
+:global(html[data-theme="dark"]) .historyTable td,
+:global(html[data-theme="dark"]) .siTable td {
+  border-color: #1f2937;
+  color: #e2e8f0;
 }
 
 :global(html[data-theme="dark"]) .cardHead p,
@@ -1227,29 +1445,5 @@
     break-inside: avoid;
     box-shadow: none;
   }
-}
-
-/* =========================================================
-   DARK MODE SUPPORT FOR EXAM PREP HUB
-   ========================================================= */
-:global(html[data-theme="dark"]) .card,
-:global(html[data-theme="dark"]) .formulaCard,
-:global(html[data-theme="dark"]) .regCard,
-:global(html[data-theme="dark"]) .kpiBox,
-:global(html[data-theme="dark"]) .topicBarRow {
-  background: #0f172a;
-  border-color: #1e293b;
-  color: #f1f5f9;
-}
-
-:global(html[data-theme="dark"]) .kpiBox strong,
-:global(html[data-theme="dark"]) .card h2,
-:global(html[data-theme="dark"]) .card h3 {
-  color: #f8fafc;
-}
-
-:global(html[data-theme="dark"]) .kpiBox span,
-:global(html[data-theme="dark"]) .card p {
-  color: #94a3b8;
 }
 

@@ -242,7 +242,15 @@ export function CloudSyncCard() {
             type="submit"
             disabled={busy}
             className="progressAction"
-            style={{ border: "none", cursor: "pointer", justifyContent: "center" }}
+            style={{
+              border: "none",
+              cursor: "pointer",
+              justifyContent: "center",
+              background: "#0284c7",
+              color: "#ffffff",
+              padding: "10px 16px",
+              borderRadius: 10,
+            }}
           >
             {busy
               ? "מעבד…"

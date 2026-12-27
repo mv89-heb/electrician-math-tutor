@@ -1185,7 +1185,7 @@ export function ExamPrepHub() {
                       style={{ width: `${topic.accuracy ?? 0}%`, backgroundColor: barColor }}
                     />
                   </div>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.8rem", color: "#475569" }}>
+                  <div className={styles.topicBarFoot}>
                     <span>
                       נענו נכון: <strong dir="ltr">{topic.correct}/{topic.total}</strong>
                     </span>
@@ -1643,7 +1643,7 @@ export function ExamPrepHub() {
           </div>
 
           <div style={{ marginTop: "1.6rem" }}>
-            <h3 style={{ margin: "0 0 0.75rem", fontSize: "1.08rem", fontWeight: 900, color: "#0f172a" }}>
+            <h3 className={styles.rulingSectionTitle}>
               📜 פסיקות מפתח מוועדת הפירושים לחוק החשמל ({filteredRulings.length} מתוך {INTERPRETATION_RULINGS.length})
             </h3>
             <div className={styles.regGrid}>
@@ -1651,10 +1651,10 @@ export function ExamPrepHub() {
                 <article key={r.id} className={styles.regCard} style={{ borderTop: "3px solid #0284c7" }}>
                   <span style={{ fontSize: "0.76rem", fontWeight: 800, color: "#0369a1" }}>{r.topicHe}</span>
                   <h3>{r.titleHe}</h3>
-                  <p style={{ margin: "0 0 0.45rem", fontSize: "0.86rem", color: "#475569", fontWeight: 700 }}>
+                  <p className={styles.rulingIssue}>
                     <strong>הסוגיה:</strong> {r.issueHe}
                   </p>
-                  <p style={{ margin: "0 0 0.5rem", fontSize: "0.88rem", color: "#0f172a", lineHeight: 1.55 }}>
+                  <p className={styles.rulingBody}>
                     <strong>ההחלטה:</strong> {r.rulingHe}
                   </p>
                   <div

@@ -89,6 +89,24 @@ export default function SubjectsPage() {
         .subjectMath{margin-top:12px;display:flex;flex-wrap:wrap;gap:5px}
         .subjectMath span{font-size:11px;background:#f1f5f9;color:#53677f;border-radius:6px;padding:4px 7px}
         .subjectsFooter{margin-top:28px;text-align:center;color:var(--muted);font-size:13px;line-height:1.7}
+        html[data-theme="dark"] .subjectsSearch,
+        html[data-theme="dark"] .subjectsFilter,
+        html[data-theme="dark"] .subjectBackButton{background:#1e293b;border-color:#334155;color:#f1f5f9}
+        html[data-theme="dark"] .subjectsFilter.active{background:#0284c7;border-color:#38bdf8;color:#fff}
+        html[data-theme="dark"] .subjectSelectionBar h2,
+        html[data-theme="dark"] .subjectCard h2{color:#f8fafc}
+        html[data-theme="dark"] .subjectCard{background:#111827;border-color:#1f2937;color:#f1f5f9}
+        html[data-theme="dark"] .subjectCard p,
+        html[data-theme="dark"] .subjectUnits h3,
+        html[data-theme="dark"] .subjectUnits li,
+        html[data-theme="dark"] .subjectUnits li span{color:#cbd5e1}
+        html[data-theme="dark"] .subjectUnits{border-top-color:#1f2937}
+        html[data-theme="dark"] .subjectUnits li a{color:#7dd3fc}
+        html[data-theme="dark"] .subjectChoose{background:#1e293b;color:#7dd3fc}
+        html[data-theme="dark"] .subjectMath span{background:#1e293b;color:#cbd5e1}
+        html[data-theme="dark"] .subjectStatus{background:#1e293b;color:#7dd3fc}
+        html[data-theme="dark"] .subjectProgress{background:#064e3b;color:#6ee7b7}
+        html[data-theme="dark"] .subjectsNotice{background:#1e293b;border-color:#475569;color:#fde68a}
         @media(max-width:600px){.subjectsPage{padding:18px 13px 44px}.subjectsHero{padding:23px 19px;border-radius:19px}}
       `}</style>
       <div className="subjectsWrap">

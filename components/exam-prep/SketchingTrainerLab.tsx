@@ -764,22 +764,15 @@ export function SketchingTrainerLab() {
               key={st.stepNumber}
               type="button"
               onClick={() => setGuideStep(st.stepNumber)}
-              style={{
-                textAlign: "right",
-                padding: "0.75rem 0.9rem",
-                borderRadius: 12,
-                border: guideStep === st.stepNumber ? "2px solid #0284c7" : "1px solid #cbd5e1",
-                background: active ? "#f0f9ff" : "#f8fafc",
-                cursor: "pointer",
-              }}
+              className={`${styles.sketchStepBtn} ${active ? styles.sketchStepBtnActive : ""}`}
             >
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
-                <strong style={{ color: "#0369a1", fontSize: "0.88rem" }}>
+                <strong className={styles.sketchStepTitle}>
                   שלב {st.stepNumber}: {st.titleHe}
                 </strong>
-                <span style={{ fontSize: "0.74rem", fontWeight: 800, color: "#64748b" }}>{st.secondsHint}</span>
+                <span style={{ fontSize: "0.74rem", fontWeight: 800, opacity: 0.75 }}>{st.secondsHint}</span>
               </div>
-              <p style={{ margin: 0, fontSize: "0.82rem", color: "#334155", lineHeight: 1.45 }}>{st.actionHe}</p>
+              <p className={styles.sketchStepBody}>{st.actionHe}</p>
             </button>
           );
         })}
@@ -788,9 +781,9 @@ export function SketchingTrainerLab() {
       {/* Dual Canvas Grid: Left = Guided Expert Sketch, Right = Your Interactive Draft Pad */}
       <div className={styles.refLabGrid}>
         {/* Expert Guided Sketch */}
-        <div className={styles.controlsPanel} style={{ background: "#ffffff" }}>
+        <div className={`${styles.controlsPanel} ${styles.sketchPadCard}`}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 6 }}>
-            <strong style={{ color: "#0f172a", fontSize: "0.94rem" }}>
+            <strong style={{ fontSize: "0.94rem" }}>
               📘 שרטוט המומחה (שלב {guideStep} מתוך 3)
             </strong>
             <div className={styles.chipRow}>
@@ -814,17 +807,7 @@ export function SketchingTrainerLab() {
             aria-label={`שרטוט מודרך: ${template.titleHe}`}
           />
 
-          <div
-            style={{
-              background: "#ecfdf5",
-              border: "1px solid #6ee7b7",
-              borderRadius: 10,
-              padding: "0.65rem 0.85rem",
-              fontSize: "0.85rem",
-              color: "#065f46",
-              lineHeight: 1.5,
-            }}
-          >
+          <div className={styles.sketchInsightBox}>
             <strong>💡 למה השרטוט פתר את השאלה:</strong> {template.visualInsightHe}
             <div
               dir="ltr"
@@ -832,7 +815,6 @@ export function SketchingTrainerLab() {
                 marginTop: 6,
                 fontFamily: "ui-monospace, monospace",
                 fontWeight: 800,
-                color: "#0369a1",
                 textAlign: "left",
               }}
             >
@@ -840,24 +822,15 @@ export function SketchingTrainerLab() {
             </div>
           </div>
 
-          <div
-            style={{
-              background: "#fff1f2",
-              border: "1px solid #fda4af",
-              borderRadius: 10,
-              padding: "0.55rem 0.85rem",
-              fontSize: "0.82rem",
-              color: "#9f1239",
-            }}
-          >
+          <div className={styles.sketchMistakeBox}>
             <strong>⚠️ טעות שרטוט נפוצה:</strong> {template.commonMistakeHe}
           </div>
         </div>
 
         {/* User Freehand Practice Pad */}
-        <div className={styles.controlsPanel} style={{ background: "#ffffff" }}>
+        <div className={`${styles.controlsPanel} ${styles.sketchPadCard}`}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 6 }}>
-            <strong style={{ color: "#0f172a", fontSize: "0.94rem" }}>
+            <strong style={{ fontSize: "0.94rem" }}>
               ✍️ דף הטיוטה שלך — שרטט בעכבר או באצבע
             </strong>
             <div className={styles.chipRow}>
@@ -970,16 +943,8 @@ export function SketchingTrainerLab() {
       </div>
 
       {/* Quick Visual Insight Check Question */}
-      <div
-        style={{
-          marginTop: "1rem",
-          background: "#f8fafc",
-          border: "1px solid #cbd5e1",
-          borderRadius: 12,
-          padding: "0.9rem 1rem",
-        }}
-      >
-        <strong style={{ display: "block", color: "#0f172a", marginBottom: "0.55rem", fontSize: "0.94rem" }}>
+      <div className={styles.controlsPanel} style={{ marginTop: "1rem" }}>
+        <strong className={styles.wiringTitle} style={{ display: "block", marginBottom: "0.55rem", fontSize: "0.94rem" }}>
           🎯 בדיקת הבנה מתוך השרטוט: {template.checkQuestion.promptHe}
         </strong>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 8 }}>

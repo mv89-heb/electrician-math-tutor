@@ -57,14 +57,14 @@ const electricalTheoryLabs = [
     href: "/electrical-theory?chapter=ac-circuits",
     icon: Radio,
     title: "פרק 5: זרם חילופין (AC), RLC ועכבה",
-    description: "תרגילים 5-1 עד 5-8, אוסצילוסקופ חי ופאזור מסתובב, משולש עכבות ותדר תהודה.",
+    description: "תרגילים 5-1 עד 5-9, אוסצילוסקופ חי ופאזור מסתובב, משולש עכבות ותדר תהודה.",
     tag: "שלב ב׳ • פרק 5",
   },
   {
     href: "/electrical-theory?chapter=three-phase",
     icon: RotateCw,
     title: "פרק 6: מערכות תלת־פאזיות (כוכב / משולש)",
-    description: "תרגילים 6-1 עד 6-6, סימולטור 3 גלי 120° והשוואה חיה בין חיבור כוכב (Y) למשולש (Δ).",
+    description: "תרגילים 6-1 עד 6-7, סימולטור 3 גלי 120°, החלקת מנוע והשוואה חיה בין כוכב (Y) למשולש (Δ).",
     tag: "שלב ב׳ • פרק 6",
   },
   {
@@ -78,14 +78,14 @@ const electricalTheoryLabs = [
     href: "/electrical-theory?chapter=power-factor-drop",
     icon: Gauge,
     title: "פרק 8: שיפור cos φ, מפל מתח ותבנין",
-    description: "תרגילים 8-1 עד 8-6, קבלים לשיפור גורם הספק ובודק עמידה בתקן מפל מתח (3%/5%).",
+    description: "תרגילים 8-1 עד 8-7, קבלים לשיפור גורם הספק (×1.43) ובודק עמידה בתקן מפל מתח (3%/5%).",
     tag: "שלב ג׳ • פרק 8",
   },
   {
     href: "/electrical-theory?chapter=electromagnetism",
     icon: RotateCw,
     title: "פרק 9: אלקטרומגנטיות, פאראדיי ושנאי אידיאלי",
-    description: "תרגילים 9-1 עד 9-6, סימולטור שנאי חי עם שטף מגנטי בליבה ומעבדת כוח לורנץ.",
+    description: "תרגילים 9-1 עד 9-7, סימולטור שנאי חי, זרם קצר (uk%) ומעבדת כוח לורנץ.",
     tag: "שלב ג׳ • פרק 9",
   },
 ];

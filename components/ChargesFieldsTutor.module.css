@@ -1073,9 +1073,23 @@
 :global(html[data-theme="dark"]) .formulaCard,
 :global(html[data-theme="dark"]) .simCard,
 :global(html[data-theme="dark"]) .quizCard,
-:global(html[data-theme="dark"]) .decisionCard {
+:global(html[data-theme="dark"]) .decisionCard,
+:global(html[data-theme="dark"]) .filterBar {
   background: #0f172a;
   border-color: #1e293b;
+  color: #f1f5f9;
+}
+
+:global(html[data-theme="dark"]) .infoBox,
+:global(html[data-theme="dark"]) .controlPanel,
+:global(html[data-theme="dark"]) .readoutBox,
+:global(html[data-theme="dark"]) .nbBox,
+:global(html[data-theme="dark"]) .givenItem,
+:global(html[data-theme="dark"]) .eqLine,
+:global(html[data-theme="dark"]) .nbApproach,
+:global(html[data-theme="dark"]) .decisionEq {
+  background: #1e293b;
+  border-color: #334155;
   color: #f1f5f9;
 }
 
@@ -1083,14 +1097,29 @@
 :global(html[data-theme="dark"]) .simTitle,
 :global(html[data-theme="dark"]) .quizQuestion,
 :global(html[data-theme="dark"]) .decisionQ,
-:global(html[data-theme="dark"]) .nbStatementText {
+:global(html[data-theme="dark"]) .nbStatementText,
+:global(html[data-theme="dark"]) .nbBoxTitle,
+:global(html[data-theme="dark"]) .filterLabel,
+:global(html[data-theme="dark"]) .stepLabel {
   color: #f8fafc;
 }
 
 :global(html[data-theme="dark"]) .simSub,
 :global(html[data-theme="dark"]) .decisionMeta,
-:global(html[data-theme="dark"]) .nbStatementLabel {
-  color: #94a3b8;
+:global(html[data-theme="dark"]) .nbStatementLabel,
+:global(html[data-theme="dark"]) .notebookSheet p,
+:global(html[data-theme="dark"]) .infoBox li {
+  color: #cbd5e1;
+}
+
+:global(html[data-theme="dark"]) .infoBoxHeading {
+  color: #7dd3fc;
+}
+
+:global(html[data-theme="dark"]) .optBtn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f1f5f9;
 }
 
 :global(html[data-theme="dark"]) .nbStatement,

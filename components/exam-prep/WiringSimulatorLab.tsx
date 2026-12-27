@@ -443,8 +443,8 @@ export function WiringSimulatorLab() {
       </div>
 
       <div style={{ marginBottom: "0.85rem" }}>
-        <strong style={{ fontSize: "1rem", color: "#0f172a" }}>{scenario.title}</strong>
-        <p style={{ margin: "0.2rem 0 0", fontSize: "0.88rem", color: "#475569" }}>{scenario.subtitle}</p>
+        <strong className={styles.wiringTitle}>{scenario.title}</strong>
+        <p className={styles.wiringSub}>{scenario.subtitle}</p>
       </div>
 
       <div className={styles.refLabGrid}>
