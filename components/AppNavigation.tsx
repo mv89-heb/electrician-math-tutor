@@ -12,6 +12,7 @@ import {
   ChevronLeft,
   Contrast,
   FlaskConical,
+  Gamepad2,
   Home,
   Layers3,
   Menu,
@@ -65,6 +66,7 @@ function writeFocusMode(next: boolean) {
 
 const items = [
   { href: "/", label: "מסך הבית", short: "בית", description: "מסלול למידה ומוכנות לרישוי", icon: Home, matches: (path: string) => path === "/" },
+  { href: "/playground", label: "מגרש משחקים לחשמל", short: "משחקים", description: "דמויות חיות, מיני-משחקים ו-8.1", icon: Gamepad2, matches: (path: string) => path.startsWith("/playground") },
   { href: "/electrical-theory", label: "לומדת תורת החשמל", short: "תורת החשמל", description: "9 נושאים, אנלוגיות ו-450 תרגילים", icon: Zap, matches: (path: string) => path.startsWith("/electrical-theory") },
   { href: "/exam-prep", label: "הכנה לרישוי (מאגר 8.1)", short: "רישוי", description: "500 שאלות, אנלוגיות וסימולציות", icon: Award, matches: (path: string) => path.startsWith("/exam-prep") },
   { href: "/subjects", label: "מקצועות לימוד", short: "מקצועות", description: "54 יחידות לימוד מונפשות", icon: Layers3, matches: (path: string) => path.startsWith("/subjects") },
