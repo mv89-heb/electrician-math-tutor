@@ -99,6 +99,7 @@ export function ElectricalTheoryHub({
 }) {
   const [hubMode, setHubMode] = useState<HubMode>(initialMode);
   const [activeChapter, setActiveChapter] = useState<ElectricalTheoryChapterId>(initialChapter);
+  const [chaptersExpanded, setChaptersExpanded] = useState(false);
   const [chapterTabState, setChapterTabState] = useState<{
     tab: ChapterTutorTab;
     nonce: number;
@@ -238,9 +239,8 @@ export function ElectricalTheoryHub({
               <div className={styles.hubEyebrow}>⚡ מסלול מלא • 9 נושאים × 50 תרגילים (450 תרגילים) + אנלוגיות חיות</div>
               <h1>לומדת תורת החשמל המלאה (פרקים 1 עד 9)</h1>
               <p>
-                מיצוי מלא של תורת החשמל לחשמלאי מוסמך: 9 נושאים מסודרים עם <strong>מעבדת אנלוגיות חיה מהחיים</strong>,{" "}
-                <strong>בנק 450 תרגילים מדורגים (50 לכל נושא ב-3 רמות קושי)</strong>, 75 תרגילים פתורים
-                במחברת (RTL/LTR מבודד), 17+ מעבדות Canvas, מולטימטר וירטואלי ומבחן מסכם.
+                בחרו פרק מהסרגל המהיר למטה ולמדו בסדר נוח: <strong>אנלוגיה חיה</strong> ← <strong>נוסחאות</strong> ←{" "}
+                <strong>50 תרגילים מדורגים (אמריקאיות + פתוח)</strong> ← <strong>מבחן</strong>.
               </p>
             </div>
             <div className={styles.masteryBox}>
@@ -254,7 +254,7 @@ export function ElectricalTheoryHub({
               <div className={styles.masteryMeta}>
                 {totalMastery.score} מתוך {totalMastery.total} שאלות מבחן נענו נכונה
               </div>
-              <div style={{ display: "flex", gap: 6, marginTop: 10, flexWrap: "wrap" }}>
+              <div style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap" }}>
                 <button
                   type="button"
                   onClick={handleExportProgress}
@@ -263,13 +263,13 @@ export function ElectricalTheoryHub({
                     color: "#bae6fd",
                     border: "1px solid rgba(56,189,248,0.35)",
                     borderRadius: 8,
-                    padding: "4px 10px",
-                    fontSize: "0.76rem",
+                    padding: "4px 9px",
+                    fontSize: "0.74rem",
                     fontWeight: 700,
                     cursor: "pointer",
                   }}
                 >
-                  ⬇️ ייצוא גיבוי
+                  ⬇️ ייצוא
                 </button>
                 <label
                   style={{
@@ -277,13 +277,13 @@ export function ElectricalTheoryHub({
                     color: "#99f6e4",
                     border: "1px solid rgba(45,212,191,0.35)",
                     borderRadius: 8,
-                    padding: "4px 10px",
-                    fontSize: "0.76rem",
+                    padding: "4px 9px",
+                    fontSize: "0.74rem",
                     fontWeight: 700,
                     cursor: "pointer",
                   }}
                 >
-                  ⬆️ שחזור גיבוי
+                  ⬆️ שחזור
                   <input type="file" accept="application/json" onChange={handleImportProgress} style={{ display: "none" }} />
                 </label>
                 <button
@@ -294,13 +294,13 @@ export function ElectricalTheoryHub({
                     color: "#fde68a",
                     border: "1px solid rgba(251,191,36,0.35)",
                     borderRadius: 8,
-                    padding: "4px 10px",
-                    fontSize: "0.76rem",
+                    padding: "4px 9px",
+                    fontSize: "0.74rem",
                     fontWeight: 700,
                     cursor: "pointer",
                   }}
                 >
-                  🖨️ הדפס / PDF
+                  🖨️ הדפסה
                 </button>
               </div>
               {backupMessage && (
@@ -310,15 +310,15 @@ export function ElectricalTheoryHub({
           </div>
 
           {/* MODE SWITCHER & SEARCH BAR */}
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", marginBottom: 14 }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 7, alignItems: "center", marginBottom: hubMode === "chapters" ? 12 : 0 }}>
             {(
               [
                 ["chapters", "📚 9 פרקי הלימוד"],
-                ["syllabus", "🗂️ סילבוס מסודר (450 תרגילים + אנלוגיות)"],
-                ["four-steps", "🔤 שיטת 4 הצעדים (מצא את האותיות)"],
-                ["dynamic", "🎲 תרגול אינסופי (אבחון טעויות)"],
+                ["syllabus", "🗂️ סילבוס מסודר (450 תרגילים)"],
+                ["four-steps", "🔤 שיטת 4 הצעדים"],
+                ["dynamic", "🎲 תרגול אינסופי"],
                 ["multimeter", "🛠️ מולטימטר ואיתור תקלות"],
-                ["exam", "⏱️ מבחן מסכם (טיימר)"],
+                ["exam", "⏱️ מבחן מסכם"],
               ] as Array<[HubMode, string]>
             ).map(([mode, label]) => (
               <button
@@ -329,9 +329,9 @@ export function ElectricalTheoryHub({
                   background: hubMode === mode ? "#0284c7" : "rgba(255,255,255,0.1)",
                   color: "#ffffff",
                   border: hubMode === mode ? "1px solid #7dd3fc" : "1px solid rgba(255,255,255,0.18)",
-                  borderRadius: 12,
-                  padding: "8px 14px",
-                  fontSize: "0.88rem",
+                  borderRadius: 10,
+                  padding: "7px 12px",
+                  fontSize: "0.84rem",
                   fontWeight: 800,
                   cursor: "pointer",
                 }}
@@ -345,23 +345,39 @@ export function ElectricalTheoryHub({
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="🔍 חפש נושא, נוסחה או תרגיל (למשל: תהודה, כוכב, שנאי, 1-10)..."
+                placeholder="🔍 חפש פרק או נושא (אוהם, תהודה, כוכב, שנאי)..."
                 aria-label="חיפוש פרקים בתורת החשמל"
                 style={{
-                  flex: "1 1 240px",
-                  padding: "8px 14px",
-                  borderRadius: 12,
+                  flex: "1 1 210px",
+                  padding: "7px 12px",
+                  borderRadius: 10,
                   border: "1px solid rgba(255,255,255,0.22)",
                   background: "rgba(15,23,42,0.55)",
                   color: "#ffffff",
-                  fontSize: "0.88rem",
+                  fontSize: "0.84rem",
                 }}
               />
             )}
           </div>
 
           {hubMode === "chapters" && (
-            <nav aria-label="בחירת פרק בתורת החשמל" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            <nav aria-label="בחירת פרק בתורת החשמל">
+              <div className={styles.chapterStripHeader}>
+                <span className={styles.chapterStripLabel}>
+                  פרק פעיל: פרק {CHAPTER_META[currentChapterIndex]?.num} — {CHAPTER_META[currentChapterIndex]?.title}
+                </span>
+                {!searchQuery.trim() && (
+                  <button
+                    type="button"
+                    className={styles.chapterStripToggle}
+                    onClick={() => setChaptersExpanded((v) => !v)}
+                    aria-expanded={chaptersExpanded}
+                  >
+                    {chaptersExpanded ? "▲ צמצם לתצוגה נקייה" : "🗺️ הצג תצוגת כרטיסים מפורטת (3 שלבים)"}
+                  </button>
+                )}
+              </div>
+
               {searchQuery.trim() ? (
                 <div className={styles.chapterGrid}>
                   {filteredChapters.map((ch) => {
@@ -385,37 +401,63 @@ export function ElectricalTheoryHub({
                     );
                   })}
                 </div>
+              ) : !chaptersExpanded ? (
+                <div className={styles.chapterCompactStrip}>
+                  {CHAPTER_META.map((ch) => {
+                    const isActive = activeChapter === ch.id;
+                    const sc = chapterScores[ch.id];
+                    return (
+                      <button
+                        key={ch.id}
+                        type="button"
+                        aria-current={isActive ? "page" : undefined}
+                        className={`${styles.chapterPillBtn} ${isActive ? styles.chapterPillBtnActive : ""}`}
+                        onClick={() => setActiveChapter(ch.id)}
+                        title={ch.subtitle}
+                      >
+                        <span className={styles.chapterPillNum}>פרק {ch.num}</span>
+                        <span>{ch.title.split(",")[0]}</span>
+                        <span style={{ opacity: 0.75, fontSize: "0.74rem" }}>{sc.score}/{sc.total}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               ) : (
-                CHAPTER_STAGES.map((stage) => (
-                  <div key={stage.stageId}>
-                    <div style={{ fontSize: "0.79rem", fontWeight: 800, color: "#7dd3fc", marginBottom: 6 }}>
-                      {stage.label}
+                <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                  {CHAPTER_STAGES.map((stage) => (
+                    <div key={stage.stageId}>
+                      <div style={{ fontSize: "0.79rem", fontWeight: 800, color: "#7dd3fc", marginBottom: 6 }}>
+                        {stage.label}
+                      </div>
+                      <div className={styles.chapterGrid}>
+                        {stage.chapters.map((chId) => {
+                          const ch = CHAPTER_META.find((m) => m.id === chId)!;
+                          const isActive = activeChapter === ch.id;
+                          const sc = chapterScores[ch.id];
+                          return (
+                            <button
+                              key={ch.id}
+                              type="button"
+                              aria-current={isActive ? "page" : undefined}
+                              className={`${styles.chapterBtn} ${isActive ? styles.chapterBtnActive : ""}`}
+                              onClick={() => {
+                                setActiveChapter(ch.id);
+                                setChaptersExpanded(false);
+                              }}
+                            >
+                              <div className={styles.chapterBtnTop}>
+                                <span className={styles.chapterNumBadge}>פרק {ch.num}</span>
+                                <span className={styles.chapterScorePill}>{sc.score} / {sc.total} ✓</span>
+                              </div>
+                              <div className={styles.chapterBtnTitle}>{ch.title}</div>
+                              <div className={styles.chapterBtnSub}>{ch.subtitle}</div>
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
-                    <div className={styles.chapterGrid}>
-                      {stage.chapters.map((chId) => {
-                        const ch = CHAPTER_META.find((m) => m.id === chId)!;
-                        const isActive = activeChapter === ch.id;
-                        const sc = chapterScores[ch.id];
-                        return (
-                          <button
-                            key={ch.id}
-                            type="button"
-                            aria-current={isActive ? "page" : undefined}
-                            className={`${styles.chapterBtn} ${isActive ? styles.chapterBtnActive : ""}`}
-                            onClick={() => setActiveChapter(ch.id)}
-                          >
-                            <div className={styles.chapterBtnTop}>
-                              <span className={styles.chapterNumBadge}>פרק {ch.num}</span>
-                              <span className={styles.chapterScorePill}>{sc.score} / {sc.total} ✓</span>
-                            </div>
-                            <div className={styles.chapterBtnTitle}>{ch.title}</div>
-                            <div className={styles.chapterBtnSub}>{ch.subtitle}</div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))
+                  ))}
+                </div>
               )}
             </nav>
           )}
@@ -438,18 +480,7 @@ export function ElectricalTheoryHub({
             )}
             <nav
               aria-label="ניווט בין פרקי תורת החשמל"
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                flexWrap: "wrap",
-                gap: 10,
-                background: "#ffffff",
-                border: "1px solid #cbd5e1",
-                borderRadius: 14,
-                padding: "12px 16px",
-                marginTop: 14,
-              }}
+              className={styles.hubChapterFooterNav}
             >
               {prevChapterMeta ? (
                 <button

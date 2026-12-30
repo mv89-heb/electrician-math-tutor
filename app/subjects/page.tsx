@@ -110,30 +110,46 @@ export default function SubjectsPage() {
         @media(max-width:600px){.subjectsPage{padding:18px 13px 44px}.subjectsHero{padding:23px 19px;border-radius:19px}}
       `}</style>
       <div className="subjectsWrap">
-        <section className="subjectsHero">
+        <section className="subjectsHero" style={{ padding: "22px 26px", marginBottom: 14 }}>
           <div className="subjectsEyebrow">מפת הלימודים המסודרת שלך • {subjectCatalog.length} מקצועות ({coreCount} ליבה) • {totalUnitCount} יחידות</div>
-          <h1>לומדים חשמל. מבינים איך הכול מתחבר.</h1>
-          <p>כל מקצוע בנוי מיחידות לימוד מונפשות עם הסבר, דוגמה, הנפשת HTML5 Canvas אינטראקטיבית ובדיקת הבנה — כשהמתמטיקה ותורת החשמל מחברות את הכול יחד.</p>
+          <h1 style={{ fontSize: "clamp(22px, 3vw, 30px)", marginBottom: 8 }}>לומדים חשמל. מבינים איך הכול מתחבר.</h1>
+          <p style={{ fontSize: 14.5 }}>
+            בחרו מקצוע או סננו לפי תחום כדי לפתוח שיעורים מונפשים ב-Canvas, נוסחאות, תרחישי שטח ובדיקות הבנה.
+          </p>
         </section>
 
-        <SubjectsConstellationCanvas activeCategory={activeCategory} />
-
-        <div className="subjectsNotice">
-          מפת הלימודים בנויה לפי תחומי ההכשרה לחשמלאי מוסמך. יש לאמת דרישות הסמכה ותקנים מול הסילבוס העדכני. כל תרגול מעשי יתבצע בסביבה מנותקת, מוגנת ובהשגחת מדריך מוסמך בלבד.
-        </div>
-
-        <div className="subjectsToolbar">
+        <div className="studyFilterBar" style={{ marginTop: 0 }}>
           <input
             type="search"
-            className="subjectsSearch"
+            className="studySearchInput"
             value={searchQuery}
             onChange={(e) => {
               setSearchQuery(e.target.value);
               setSelectedSubjectId(null);
             }}
-            placeholder="🔍 חפש מקצוע או יחידת לימוד (למשל: שנאים, הארקה, PLC, חוק אוהם, תלת־פאזי)..."
+            placeholder="🔍 חפש מקצוע או יחידת לימוד (שנאים, הארקה, PLC, חוק אוהם, תלת־פאזי)..."
             aria-label="חיפוש מקצועות ויחידות לימוד"
           />
+          <button
+            type="button"
+            className={activeCategory === "all" ? "studyFilterPill active" : "studyFilterPill"}
+            aria-pressed={activeCategory === "all"}
+            onClick={() => { setActiveCategory("all"); setSelectedSubjectId(null); }}
+          >
+            הכול ({subjectCatalog.length})
+          </button>
+          {subjectCategories.map((category) => (
+            <button
+              id={category.id}
+              key={category.id}
+              type="button"
+              className={activeCategory === category.id ? "studyFilterPill active" : "studyFilterPill"}
+              aria-pressed={activeCategory === category.id}
+              onClick={() => { setActiveCategory(category.id); setSelectedSubjectId(null); }}
+            >
+              {category.title}
+            </button>
+          ))}
           {selectedSubjectId && (
             <button
               type="button"
@@ -145,67 +161,77 @@ export default function SubjectsPage() {
           )}
         </div>
 
-        <nav className="subjectsFilters" aria-label="סינון מקצועות">
-          <button type="button" className={activeCategory === "all" ? "subjectsFilter active" : "subjectsFilter"} aria-pressed={activeCategory === "all"} onClick={() => { setActiveCategory("all"); setSelectedSubjectId(null); }}>כל המקצועות ({subjectCatalog.length})</button>
-          {subjectCategories.map((category) => (
-            <button id={category.id} key={category.id} type="button" className={activeCategory === category.id ? "subjectsFilter active" : "subjectsFilter"} aria-pressed={activeCategory === category.id} onClick={() => { setActiveCategory(category.id); setSelectedSubjectId(null); }}>{category.title}</button>
-          ))}
-        </nav>
-
         <div className="subjectSelectionBar">
           <div>
-            <h2>{selectedSubjectId ? "המקצוע שנבחר ללמידה" : "באיזה מקצוע תרצה ללמוד?"}</h2>
-            <p>{selectedSubjectId ? "כאן מופיעות יחידות הלימוד של המקצוע שבחרת." : "בחר מקצוע כדי לפתוח את יחידות הלימוד שלו, או סנן לפי תחום/חיפוש."}</p>
+            <h2>{selectedSubjectId ? "המקצוע שנבחר ללמידה" : `מוצגים ${visibleSubjects.length} מקצועות`}</h2>
+            <p>{selectedSubjectId ? "לחצו על כל יחידה כדי להיכנס לשיעור המלא." : "לחצו על מקצוע לפתיחת רשימת יחידות הלימוד שלו."}</p>
           </div>
         </div>
 
         <section className="subjectsGrid" aria-live="polite">
-          {visibleSubjects.map((subject) => (
-            <article className="subjectCard" key={subject.id}>
-              <div className="subjectCardHead">
-                <h2>{subject.title}</h2>
-                <span className={subject.status === "core" ? "subjectStatus" : "subjectStatus extra"}>{subject.status === "core" ? "מקצוע ליבה" : "הרחבה"}</span>
-              </div>
-              <p>{subject.description}</p>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
-                <button type="button" className="subjectChoose" aria-expanded={selectedSubjectId === subject.id} aria-controls={`subject-units-${subject.id}`} onClick={() => setSelectedSubjectId(selectedSubjectId === subject.id ? null : subject.id)}>
-                  {selectedSubjectId === subject.id ? "הסתרת יחידות ↑" : "בחירת המקצוע ולצפייה ביחידות ←"}
-                </button>
-                {subject.id === "electrical-theory" && (
-                  <Link href="/electrical-theory" className="subjectHubLink">
-                    ⚡ לומדת 9 הפרקים המלאה ←
-                  </Link>
-                )}
-              </div>
-              <div className="subjectProgress">{subject.units.filter((unit) => completedUnitIds.includes(`${subject.id}:${unit.id}`)).length} מתוך {subject.units.length} יחידות הושלמו</div>
-              <div className="subjectUnits" id={`subject-units-${subject.id}`} hidden={selectedSubjectId !== subject.id}>
-                {selectedSubjectId === subject.id && (
-                  <>
-                    <h3>{subject.units.length} יחידות לימוד · פתיחת שיעור בלחיצה</h3>
-                    <ul>
-                      {subject.units.map((unit) => (
-                        <li key={unit.id}>
-                          <Link href={`/subjects/${subject.id}/${unit.id}`}>{unit.title} ←</Link>
-                          <span>{unit.description}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </>
-                )}
-              </div>
-              {selectedSubjectId === subject.id && subject.units.some((unit) => unit.mathConnections.length > 0) && (
-                <div className="subjectMath" aria-label="קשרי מתמטיקה">
-                  {[...new Set(subject.units.flatMap((unit) => unit.mathConnections))].map((item) => <span key={item}>מתמטיקה: {item}</span>)}
+          {visibleSubjects.map((subject) => {
+            const doneCount = subject.units.filter((unit) => completedUnitIds.includes(`${subject.id}:${unit.id}`)).length;
+            const pct = Math.round((doneCount / Math.max(1, subject.units.length)) * 100);
+            return (
+              <article className="subjectCard" key={subject.id}>
+                <div className="subjectCardHead">
+                  <h2>{subject.title}</h2>
+                  <span className={subject.status === "core" ? "subjectStatus" : "subjectStatus extra"}>{subject.status === "core" ? "מקצוע ליבה" : "הרחבה"}</span>
                 </div>
-              )}
-            </article>
-          ))}
+                <p>{subject.description}</p>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
+                  <div className="homeProgressTrack" style={{ flex: 1 }}>
+                    <span style={{ width: `${pct}%` }} />
+                  </div>
+                  <span style={{ fontSize: 12, fontWeight: 800, color: "#0369a1", whiteSpace: "nowrap" }}>
+                    {doneCount}/{subject.units.length} ({pct}%)
+                  </span>
+                </div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
+                  <button type="button" className="subjectChoose" aria-expanded={selectedSubjectId === subject.id} aria-controls={`subject-units-${subject.id}`} onClick={() => setSelectedSubjectId(selectedSubjectId === subject.id ? null : subject.id)}>
+                    {selectedSubjectId === subject.id ? "הסתרת יחידות ↑" : `פתיחת ${subject.units.length} יחידות ←`}
+                  </button>
+                  {subject.id === "electrical-theory" && (
+                    <Link href="/electrical-theory" className="subjectHubLink">
+                      ⚡ לומדת 9 הפרקים המלאה ←
+                    </Link>
+                  )}
+                </div>
+                <div className="subjectUnits" id={`subject-units-${subject.id}`} hidden={selectedSubjectId !== subject.id} style={{ marginTop: 12 }}>
+                  {selectedSubjectId === subject.id && (
+                    <>
+                      <h3>{subject.units.length} יחידות לימוד · פתיחת שיעור בלחיצה</h3>
+                      <ul>
+                        {subject.units.map((unit) => (
+                          <li key={unit.id}>
+                            <Link href={`/subjects/${subject.id}/${unit.id}`}>{unit.title} ←</Link>
+                            <span>{unit.description}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                </div>
+                {selectedSubjectId === subject.id && subject.units.some((unit) => unit.mathConnections.length > 0) && (
+                  <div className="subjectMath" aria-label="קשרי מתמטיקה">
+                    {[...new Set(subject.units.flatMap((unit) => unit.mathConnections))].map((item) => <span key={item}>מתמטיקה: {item}</span>)}
+                  </div>
+                )}
+              </article>
+            );
+          })}
         </section>
+
+        <div style={{ marginTop: 22 }}>
+          <SubjectsConstellationCanvas activeCategory={activeCategory} />
+        </div>
+
+        <div className="subjectsNotice" style={{ marginTop: 16, marginBottom: 0 }}>
+          מפת הלימודים בנויה לפי תחומי ההכשרה לחשמלאי מוסמך. יש לאמת דרישות הסמכה ותקנים מול הסילבוס העדכני. כל תרגול מעשי יתבצע בסביבה מנותקת, מוגנת ובהשגחת מדריך מוסמך בלבד.
+        </div>
 
         <footer className="subjectsFooter">
           {subjectCatalog.length} מקצועות ({coreCount} ליבה) · {totalUnitCount} יחידות לימוד מונפשות במפת התוכן
-          <br />
-          כל {totalUnitCount} היחידות כוללות שיעור ייעודי, המחשת HTML5 Canvas מונפשת ובדיקת הבנה — כולל 9 פרקים מלאים בתורת החשמל, מחולל תרגילים, מולטימטר וירטואלי וסימולטור PLC.
         </footer>
       </div>
     </main>

@@ -533,10 +533,10 @@ export function ExamPrepHub() {
 
   return (
     <main className={styles.pageWrap} dir="rtl">
-      {/* HERO BANNER */}
-      <section className={styles.hero}>
+      {/* HERO BANNER (auto-compacts during active quiz/exam for calm focus) */}
+      <section className={`${styles.hero} ${session && activeTab === "sims" ? styles.heroCompact : ""}`}>
         <div className={styles.heroTop}>
-          <span className={styles.badgePill}>🏅 מסלול חשמלאי מוסמך בלבד (עד 3 × 80 A)</span>
+          <span className={styles.badgePill}>🏅 מאגר משרד העבודה גרסה 8.1 • 500 שאלות • 10 נושאים</span>
           <button
             type="button"
             className={styles.tealBtn}
@@ -555,123 +555,138 @@ export function ExamPrepHub() {
         </div>
 
         <h1>מרכז ההכנה למבחן רישוי חשמלאי מוסמך (מאגר 8.1)</h1>
-        <p className={styles.heroLead}>
-          500 שאלות מדורגות ב-10 נושאים לפי מאגר משרד העבודה גרסה 8.1 (אוגוסט 2026), לימוד באמצעות אנלוגיות,
-          תרגול גם-וגם (אמריקאיות + פתוח), Quick 10, מבחן מתוזמן, יומן מבחנים, 6 מעבדות שטח, סדנת שרטוט ובונה לוחות.
-        </p>
+        {!(session && activeTab === "sims") && (
+          <>
+            <p className={styles.heroLead}>
+              500 שאלות מדורגות ב-10 נושאים לפי מאגר משרד העבודה גרסה 8.1 (אוגוסט 2026), לימוד באמצעות אנלוגיות,
+              תרגול גם-וגם (אמריקאיות + פתוח), Quick 10, מבחן מתוזמן, יומן מבחנים, 6 מעבדות שטח, סדנת שרטוט ובונה לוחות.
+            </p>
 
-        <div className={styles.heroStats}>
-          <div className={styles.heroStat}>
-            <strong dir="ltr">{LICENSING_QUESTION_BANK.length}</strong>
-            <span>שאלות מותאמות מאגר 8.1 ב-10 נושאים</span>
-          </div>
-          <div className={styles.heroStat}>
-            <strong dir="ltr">{overview.totalAttempts}</strong>
-            <span>סימולציות ביומן שלך</span>
-          </div>
-          <div className={styles.heroStat}>
-            <strong dir="ltr">{overview.totalAttempts > 0 ? `${overview.averagePercentage}%` : "—"}</strong>
-            <span>ממוצע ציונים (עובר: {PASSING_PERCENTAGE}%)</span>
-          </div>
-          <div className={styles.heroStat}>
-            <strong dir="ltr">{overview.weakTopics.length}</strong>
-            <span>נושאים הדורשים חיזוק</span>
-          </div>
-        </div>
+            <div className={styles.heroStats}>
+              <div className={styles.heroStat}>
+                <strong dir="ltr">{LICENSING_QUESTION_BANK.length}</strong>
+                <span>שאלות מותאמות מאגר 8.1 ב-10 נושאים</span>
+              </div>
+              <div className={styles.heroStat}>
+                <strong dir="ltr">{overview.totalAttempts}</strong>
+                <span>סימולציות ביומן שלך</span>
+              </div>
+              <div className={styles.heroStat}>
+                <strong dir="ltr">{overview.totalAttempts > 0 ? `${overview.averagePercentage}%` : "—"}</strong>
+                <span>ממוצע ציונים (עובר: {PASSING_PERCENTAGE}%)</span>
+              </div>
+              <div className={styles.heroStat}>
+                <strong dir="ltr">{overview.weakTopics.length}</strong>
+                <span>נושאים הדורשים חיזוק</span>
+              </div>
+            </div>
+          </>
+        )}
       </section>
 
-      {/* 6 NAVIGATION TABS */}
+      {/* ORGANIZED 2-GROUP NAVIGATION TABS */}
       <nav className={styles.tabsNav} role="tablist" aria-label="מדורי הכנה לרישוי">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "sims"}
-          className={`${styles.tabBtn} ${activeTab === "sims" ? styles.tabBtnActive : ""}`}
-          onClick={() => setActiveTab("sims")}
-        >
-          ⚡ Quick 10 וסימולציות
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "journal"}
-          className={`${styles.tabBtn} ${activeTab === "journal" ? styles.tabBtnActive : ""}`}
-          onClick={() => setActiveTab("journal")}
-        >
-          📊 יומן מבחנים
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "sketch"}
-          className={`${styles.tabBtn} ${activeTab === "sketch" ? styles.tabBtnActive : ""}`}
-          onClick={() => setActiveTab("sketch")}
-        >
-          ✏️ למד לשרטט (8)
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "panel"}
-          className={`${styles.tabBtn} ${activeTab === "panel" ? styles.tabBtnActive : ""}`}
-          onClick={() => setActiveTab("panel")}
-        >
-          🏗️ בונה לוח חד-קווי
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "flashcards"}
-          className={`${styles.tabBtn} ${activeTab === "flashcards" ? styles.tabBtnActive : ""}`}
-          onClick={() => setActiveTab("flashcards")}
-        >
-          🃏 כרטיסיות שינון ({LICENSED_FLASHCARDS.length})
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "wiring"}
-          className={`${styles.tabBtn} ${activeTab === "wiring" ? styles.tabBtnActive : ""}`}
-          onClick={() => setActiveTab("wiring")}
-        >
-          ⚡ סימולטור חיווט (7)
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "cable"}
-          className={`${styles.tabBtn} ${activeTab === "cable" ? styles.tabBtnActive : ""}`}
-          onClick={() => setActiveTab("cable")}
-        >
-          🔌 מחשבון שטח חתך
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "visuals"}
-          className={`${styles.tabBtn} ${activeTab === "visuals" ? styles.tabBtnActive : ""}`}
-          onClick={() => setActiveTab("visuals")}
-        >
-          🛁 עזרים מונפשים
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "formulas"}
-          className={`${styles.tabBtn} ${activeTab === "formulas" ? styles.tabBtnActive : ""}`}
-          onClick={() => setActiveTab("formulas")}
-        >
-          📐 נוסחאון וטיפים
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "regs"}
-          className={`${styles.tabBtn} ${activeTab === "regs" ? styles.tabBtnActive : ""}`}
-          onClick={() => setActiveTab("regs")}
-        >
-          📘 תקנות, PV ו-EV
-        </button>
+        <div className={styles.tabGroupRow}>
+          <span className={styles.tabGroupLabel}>📝 תרגול, מבחנים ועיון</span>
+          <div className={styles.tabGroupButtons}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "sims"}
+              className={`${styles.tabBtn} ${activeTab === "sims" ? styles.tabBtnActive : ""}`}
+              onClick={() => setActiveTab("sims")}
+            >
+              ⚡ Quick 10 וסימולציות
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "journal"}
+              className={`${styles.tabBtn} ${activeTab === "journal" ? styles.tabBtnActive : ""}`}
+              onClick={() => setActiveTab("journal")}
+            >
+              📊 יומן מבחנים
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "flashcards"}
+              className={`${styles.tabBtn} ${activeTab === "flashcards" ? styles.tabBtnActive : ""}`}
+              onClick={() => setActiveTab("flashcards")}
+            >
+              🃏 כרטיסיות שינון ({LICENSED_FLASHCARDS.length})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "formulas"}
+              className={`${styles.tabBtn} ${activeTab === "formulas" ? styles.tabBtnActive : ""}`}
+              onClick={() => setActiveTab("formulas")}
+            >
+              📐 נוסחאון וטיפים
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "regs"}
+              className={`${styles.tabBtn} ${activeTab === "regs" ? styles.tabBtnActive : ""}`}
+              onClick={() => setActiveTab("regs")}
+            >
+              📘 תקנות, PV ו-EV
+            </button>
+          </div>
+        </div>
+
+        <div className={styles.tabGroupRow}>
+          <span className={styles.tabGroupLabel}>🛠️ מעבדות, שרטוט וחיווט</span>
+          <div className={styles.tabGroupButtons}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "sketch"}
+              className={`${styles.tabBtn} ${activeTab === "sketch" ? styles.tabBtnActive : ""}`}
+              onClick={() => setActiveTab("sketch")}
+            >
+              ✏️ למד לשרטט (8)
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "panel"}
+              className={`${styles.tabBtn} ${activeTab === "panel" ? styles.tabBtnActive : ""}`}
+              onClick={() => setActiveTab("panel")}
+            >
+              🏗️ בונה לוח חד-קווי
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "wiring"}
+              className={`${styles.tabBtn} ${activeTab === "wiring" ? styles.tabBtnActive : ""}`}
+              onClick={() => setActiveTab("wiring")}
+            >
+              ⚡ סימולטור חיווט (7)
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "cable"}
+              className={`${styles.tabBtn} ${activeTab === "cable" ? styles.tabBtnActive : ""}`}
+              onClick={() => setActiveTab("cable")}
+            >
+              🔌 מחשבון שטח חתך
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "visuals"}
+              className={`${styles.tabBtn} ${activeTab === "visuals" ? styles.tabBtnActive : ""}`}
+              onClick={() => setActiveTab("visuals")}
+            >
+              🛁 עזרים מונפשים
+            </button>
+          </div>
+        </div>
       </nav>
 
       {/* ===================================================================
@@ -683,7 +698,7 @@ export function ExamPrepHub() {
             <>
               <div className={styles.cardHead}>
                 <div>
-                  <h2>סימולציות תרגול ומבחן מתוזמן — חשמלאי מוסמך</h2>
+                  <h2>סימולציות תרגול ומבחן מתוזמן — מאגר 8.1</h2>
                   <p>כל סימולציה נשמרת אוטומטית ביומן המבחנים האישי כדי לזהות חוזקות וחולשות.</p>
                 </div>
                 <label style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem", fontSize: "0.86rem", fontWeight: 800 }}>
@@ -700,7 +715,7 @@ export function ExamPrepHub() {
                 <article className={styles.modeCard}>
                   <div>
                     <h3>⚡ Quick 10 מאוזן</h3>
-                    <p>10 שאלות מהירות המכסות את כל 8 נושאי החשמלאי המוסמך — אידיאלי לחזרה יומית של 5 דקות.</p>
+                    <p>10 שאלות מהירות המכסות את כל 10 נושאי מאגר 8.1 — אידיאלי לחזרה יומית של 5 דקות.</p>
                   </div>
                   <button
                     type="button"
