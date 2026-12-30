@@ -145,7 +145,7 @@ export default function HomePage() {
           </p>
           <div className="homeHeroActions">
             <Link className="homePrimaryAction" href="/electrical-theory">
-              <Play size={17} fill="currentColor" /> לומדת תורת החשמל (9 נושאים)
+              <Play size={17} fill="currentColor" /> {hasStarted ? "להמשיך ללמוד (תורת החשמל)" : "להתחיל ללמוד — תורת החשמל"}
             </Link>
             <Link className="homeSecondaryAction" href="/exam-prep">
               🏅 הכנה לרישוי (מאגר 8.1)
