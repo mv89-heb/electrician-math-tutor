@@ -3,9 +3,9 @@ import { Suspense } from "react";
 import { ExamPrepHub } from "../../components/exam-prep/ExamPrepHub";
 
 export const metadata: Metadata = {
-  title: "הכנה למבחן רישוי חשמלאי מוסמך | ספארקי",
+  title: "הכנה למבחן רישוי חשמלאי מוסמך (מאגר 8.1) | ספארקי",
   description:
-    "סימולציות Quick 10, מבחן מתוזמן, יומן מבחנים אישי, מחשבון שטח חתך כבל, מעבדות חדר רטוב, IP/IK, מידור Form 1-4b וכוונון מפסק אלקטרוני LSI לחשמלאי מוסמך.",
+    "500 שאלות מדורגות ב-10 נושאים לפי מאגר משרד העבודה גרסה 8.1 (אוגוסט 2026), לימוד באנלוגיות, תרגול אמריקאיות + פתוח, Quick 10, מבחן מתוזמן, יומן מבחנים ו-6 מעבדות שטח.",
 };
 
 export default function ExamPrepPage() {

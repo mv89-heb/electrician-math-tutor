@@ -10,24 +10,48 @@ import {
   summarizeExamJournal,
 } from "./licensing-exam";
 
-describe("licensing-exam engine (חשמלאי מוסמך)", () => {
-  it("contains 120 unique original questions across all 8 licensing topics", () => {
-    expect(LICENSING_TOPICS).toHaveLength(8);
-    expect(LICENSING_QUESTION_BANK).toHaveLength(120);
+import { LICENSING_TOPIC_ANALOGIES } from "./licensing-v81-analogies";
+
+describe("licensing-exam engine (מאגר משרד העבודה גרסה 8.1 — 10 נושאים × 50 שאלות)", () => {
+  it("contains 500 unique questions across all 10 v8.1 topics (50/topic, graded 20/18/12, with analogies)", () => {
+    expect(LICENSING_TOPICS).toHaveLength(10);
+    expect(LICENSING_QUESTION_BANK).toHaveLength(500);
     const ids = new Set(LICENSING_QUESTION_BANK.map((q) => q.id));
-    expect(ids.size).toBe(120);
+    expect(ids.size).toBe(500);
+    const prompts = new Set(LICENSING_QUESTION_BANK.map((q) => q.prompt));
+    expect(prompts.size).toBe(500);
 
     for (const topic of LICENSING_TOPICS) {
-      const count = LICENSING_QUESTION_BANK.filter((q) => q.topicId === topic.id).length;
-      expect(count).toBe(15);
+      const list = LICENSING_QUESTION_BANK.filter((q) => q.topicId === topic.id);
+      expect(list).toHaveLength(50);
+
+      // Graded difficulty breakdown per topic: 20 L1, 18 L2, 12 L3
+      expect(list.filter((q) => q.difficulty === 1)).toHaveLength(20);
+      expect(list.filter((q) => q.difficulty === 2)).toHaveLength(18);
+      expect(list.filter((q) => q.difficulty === 3)).toHaveLength(12);
+
+      // Every topic has a rich analogy definition
+      const analogy = LICENSING_TOPIC_ANALOGIES[topic.id];
+      expect(analogy).toBeDefined();
+      expect(analogy.storyHe.length).toBeGreaterThan(20);
+      expect(analogy.mappings.length).toBeGreaterThanOrEqual(4);
+
+      for (const q of list) {
+        expect(q.options).toHaveLength(4);
+        expect(new Set(q.options).size).toBe(4);
+        expect(q.correctIndex).toBeGreaterThanOrEqual(0);
+        expect(q.correctIndex).toBeLessThanOrEqual(3);
+        expect(q.explanation.length).toBeGreaterThan(10);
+        expect((q.analogyHint ?? "").length).toBeGreaterThan(10);
+      }
     }
   });
 
-  it("builds balanced Quick 10 and weak-topic focused Quick 10 quizzes", () => {
+  it("builds balanced Quick 10 covering all 10 topics and weak-topic focused Quick 10 quizzes", () => {
     const balanced = buildQuick10([], 42);
     expect(balanced).toHaveLength(10);
     const coveredTopics = new Set(balanced.map((q) => q.topicId));
-    expect(coveredTopics.size).toBe(8);
+    expect(coveredTopics.size).toBe(10);
 
     const weakFocused = buildQuick10(["wet-rooms"], 42);
     expect(weakFocused).toHaveLength(10);
@@ -35,10 +59,21 @@ describe("licensing-exam engine (חשמלאי מוסמך)", () => {
     expect(wetRoomCount).toBe(6);
   });
 
-  it("builds topic simulations and mock exams with requested count", () => {
+  it("builds topic simulations (all / difficulty / v81 filters) and mock exams with requested count", () => {
     const pvSim = buildTopicSimulation("pv-solar", 11);
-    expect(pvSim).toHaveLength(15);
+    expect(pvSim).toHaveLength(50);
     expect(pvSim.every((q) => q.topicId === "pv-solar")).toBe(true);
+    // Ordered monotonically by difficulty by default
+    for (let i = 1; i < pvSim.length; i++) {
+      expect(pvSim[i].difficulty ?? 1).toBeGreaterThanOrEqual(pvSim[i - 1].difficulty ?? 1);
+    }
+
+    expect(buildTopicSimulation("pv-solar", 11, 1)).toHaveLength(20);
+    expect(buildTopicSimulation("pv-solar", 11, 2)).toHaveLength(18);
+    expect(buildTopicSimulation("pv-solar", 11, 3)).toHaveLength(12);
+    const v81Only = buildTopicSimulation("backup-power-quality", 11, "v81");
+    expect(v81Only.length).toBeGreaterThan(0);
+    expect(v81Only.every((q) => q.isNewInV81)).toBe(true);
 
     const mock = buildMockExam(30, 77);
     expect(mock).toHaveLength(30);

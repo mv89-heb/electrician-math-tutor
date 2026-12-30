@@ -27,6 +27,8 @@ import {
 import { summarizeExamJournal } from "../../lib/licensing-exam";
 import { useExamJournal } from "../../lib/exam-journal-store";
 import { useElectricalTheoryProgress } from "../../components/electrical-theory/useElectricalTheoryProgress";
+import { useTopicBankProgress } from "../../components/electrical-theory/useTopicBankProgress";
+import { ALL_TOPIC_EXERCISES } from "../../lib/topic-exercise-bank";
 import { ProgressEnergyCanvas } from "../../components/SystemMotionCanvases";
 import { CloudSyncCard } from "../../components/CloudSyncCard";
 import { PwaInstallButton } from "../../components/PwaInstallButton";
@@ -114,6 +116,7 @@ export default function ProgressPage() {
   const learning = useLearningProgress();
   const subjectProgress = useSubjectProgressStore();
   const theoryProgress = useElectricalTheoryProgress();
+  const topicBankProgress = useTopicBankProgress();
   const examJournal = useExamJournal();
   const flashcardsProgress = useFlashcardsProgress();
   const masteredFlashcardsCount = Object.values(flashcardsProgress.statusById).filter(
@@ -158,6 +161,7 @@ export default function ProgressPage() {
   const accuracy = attempts ? Math.round((correct / attempts) * 100) : 0;
   const mathPct = Math.round((learning.completed.length / Math.max(1, curriculum.length)) * 100);
   const unitsPct = Math.round((units / Math.max(1, totalUnits)) * 100);
+  const topicBankSolved = topicBankProgress.solvedIds.length;
 
   function handleExportFullBackup() {
     try {
@@ -173,7 +177,7 @@ export default function ProgressPage() {
       URL.revokeObjectURL(url);
       setBackupFeedback({
         kind: "ok",
-        text: "קובץ הגיבוי המלא ירד בהצלחה (כולל תורת החשמל, מתמטיקה, 54 יחידות, יומן מבחני הרישוי וכרטיסיות השינון).",
+        text: "קובץ הגיבוי המלא ירד בהצלחה (כולל תורת החשמל, בנק 450 התרגילים, מתמטיקה, 54 יחידות, יומן מבחני הרישוי וכרטיסיות השינון).",
       });
     } catch {
       setBackupFeedback({ kind: "err", text: "לא ניתן היה ליצור קובץ גיבוי בדפדפן זה." });
@@ -212,28 +216,26 @@ export default function ProgressPage() {
   }
 
   return (
-    <main className="progressPage" dir="rtl">
+    <main className="progressPage" dir="rtl" style={{ paddingTop: 26 }}>
       <header className="progressHeader">
         <span><TrendingUp size={16} /> תמונת מצב אישית</span>
         <h1>ההתקדמות שלי</h1>
-        <p>כל ההתקדמות שלך במקום אחד — לומדת תורת החשמל (9 פרקים), מתמטיקה, מקצועות לימוד וגיבוי מלא.</p>
+        <p>תוכנית לימודים לתאריך המבחן, מעקב שליטה ב-9 פרקי תורת החשמל, 10 נושאי הרישוי (8.1), 54 יחידות, ניתוח טעויות וגיבוי מלא.</p>
       </header>
 
-      <ProgressEnergyCanvas theoryPct={theorySummary.percentage} mathPct={mathPct} unitsPct={unitsPct} />
+      <nav className="studyFilterBar" aria-label="קפיצה מהירה במדורי ההתקדמות">
+        <a className="studyFilterPill" href="#progress-metrics">📊 מדדים מהירים</a>
+        <a className="studyFilterPill" href="#progress-plan-sync">📅 תוכנית לימוד וענן</a>
+        <a className="studyFilterPill" href="#progress-tracks">🎯 מסלולים וטעויות</a>
+        <a className="studyFilterPill" href="#etBreakdownHeading">⚡ 9 פרקי תורת החשמל</a>
+        <a className="studyFilterPill" href="#subjectsBreakdownHeading">📚 17 מקצועות</a>
+        <a className="studyFilterPill" href="#backupHeading">💾 גיבוי והתקנת PWA</a>
+      </nav>
 
-      <CloudSyncCard />
-
-      <StudyPlanCard
-        remainingUnits={Math.max(0, totalUnits - units)}
-        remainingFlashcards={remainingFlashcards}
-        theoryPercentage={theorySummary.percentage}
-        weakTopicTitleHe={journalSummary.weakTopics[0]?.shortTitle}
-      />
-
-      <section className="progressMetrics">
+      <section id="progress-metrics" className="progressMetrics" style={{ marginTop: 14 }}>
         <article className="progressMetric">
           <span className="progressMetricIcon"><Zap size={20} /></span>
-          <div><strong>{theorySummary.correctCount} / {theorySummary.totalQuestions}</strong><small>שאלות תורת החשמל שנפתרו נכונה</small></div>
+          <div><strong>{theorySummary.correctCount} / {theorySummary.totalQuestions}</strong><small>מבחני תורת החשמל • {topicBankSolved}/{ALL_TOPIC_EXERCISES.length} בבנק</small></div>
         </article>
         <article className="progressMetric">
           <span className="progressMetricIcon"><Target size={20} /></span>
@@ -245,21 +247,35 @@ export default function ProgressPage() {
         </article>
         <article className="progressMetric">
           <span className="progressMetricIcon"><CheckCircle2 size={20} /></span>
-          <div><strong>{accuracy}%</strong><small>דיוק בתרגול המתמטיקה</small></div>
+          <div><strong>{accuracy}%</strong><small>דיוק במתמטיקה • {journalSummary.totalAttempts} סימולציות</small></div>
         </article>
       </section>
 
-      <section className="progressPanels">
+      <div id="progress-plan-sync" className="progressTopSplit">
+        <StudyPlanCard
+          remainingUnits={Math.max(0, totalUnits - units)}
+          remainingFlashcards={remainingFlashcards}
+          theoryPercentage={theorySummary.percentage}
+          weakTopicTitleHe={journalSummary.weakTopics[0]?.shortTitle}
+        />
+        <CloudSyncCard />
+      </div>
+
+      <div style={{ marginTop: 18 }}>
+        <ProgressEnergyCanvas theoryPct={theorySummary.percentage} mathPct={mathPct} unitsPct={unitsPct} />
+      </div>
+
+      <section id="progress-tracks" className="progressPanels" style={{ marginTop: 18 }}>
         <article className="progressPanelCard">
           <div className="progressPanelTitle">
             <span className="progressMetricIcon"><Zap size={19} /></span>
-            <div><h2>לומדת תורת החשמל (9 פרקים)</h2><p>אלקטרוסטטיקה, אוהם, DC, הספק, AC, תלת-פאזי, RC/RL, cos φ ושנאים</p></div>
+            <div><h2>לומדת תורת החשמל (9 פרקים)</h2><p>מעבדות אנלוגיה, בנק 450 תרגילים, DC, הספק, AC, תלת-פאזי, RC/RL, cos φ ושנאים</p></div>
           </div>
           <div className="progressBarTrack" role="progressbar" aria-label="התקדמות בתורת החשמל" aria-valuemin={0} aria-valuemax={100} aria-valuenow={theorySummary.percentage}>
             <span style={{ width: `${theorySummary.percentage}%` }} />
           </div>
           <div className="progressBarMeta">
-            <strong>{theorySummary.percentage}% שליטה</strong>
+            <strong>{theorySummary.percentage}% שליטה • {topicBankSolved}/{ALL_TOPIC_EXERCISES.length} בבנק</strong>
             <span>{theorySummary.correctCount} מתוך {theorySummary.totalQuestions} שאלות</span>
           </div>
           <Link href="/electrical-theory" className="progressAction">לכניסה ללומדת תורת החשמל <ArrowLeft size={16} /></Link>
@@ -299,8 +315,8 @@ export default function ProgressPage() {
           <div className="progressPanelTitle">
             <span className="progressMetricIcon"><Award size={19} /></span>
             <div>
-              <h2>הכנה לרישוי חשמלאי מוסמך</h2>
-              <p>יומן מבחני Quick 10 וסימולציות לפי 8 נושאי הרישוי</p>
+              <h2>הכנה לרישוי חשמלאי מוסמך (מאגר 8.1)</h2>
+              <p>יומן מבחני Quick 10 וסימולציות לפי 10 נושאי הרישוי (500 שאלות)</p>
             </div>
           </div>
           <div

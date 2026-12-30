@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   Accessibility,
   Award,
@@ -16,6 +16,8 @@ import {
   Layers3,
   Menu,
   Moon,
+  PanelRightClose,
+  PanelRightOpen,
   Pause,
   Play,
   Search,
@@ -32,14 +34,43 @@ import {
   type FontScale,
 } from "../lib/user-preferences";
 
+const FOCUS_MODE_STORAGE_KEY = "sparky-focus-mode-v1";
+const FOCUS_MODE_EVENT = "sparky-focus-mode-change";
+
+function subscribeFocusMode(listener: () => void) {
+  window.addEventListener("storage", listener);
+  window.addEventListener(FOCUS_MODE_EVENT, listener);
+  return () => {
+    window.removeEventListener("storage", listener);
+    window.removeEventListener(FOCUS_MODE_EVENT, listener);
+  };
+}
+
+function getFocusModeSnapshot(): boolean {
+  try {
+    return window.localStorage.getItem(FOCUS_MODE_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function writeFocusMode(next: boolean) {
+  try {
+    window.localStorage.setItem(FOCUS_MODE_STORAGE_KEY, next ? "1" : "0");
+    window.dispatchEvent(new Event(FOCUS_MODE_EVENT));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 const items = [
-  { href: "/", label: "מסך הבית", short: "בית", description: "מוכנות לרישוי וקיצורי דרך", icon: Home, matches: (path: string) => path === "/" },
-  { href: "/electrical-theory", label: "לומדת תורת החשמל", short: "תורת החשמל", description: "9 פרקים, 75 תרגילים ומעבדות", icon: Zap, matches: (path: string) => path.startsWith("/electrical-theory") },
-  { href: "/exam-prep", label: "הכנה לרישוי מוסמך", short: "רישוי", description: "Quick 10, כרטיסיות, חיווט וכבלים", icon: Award, matches: (path: string) => path.startsWith("/exam-prep") },
+  { href: "/", label: "מסך הבית", short: "בית", description: "מסלול למידה ומוכנות לרישוי", icon: Home, matches: (path: string) => path === "/" },
+  { href: "/electrical-theory", label: "לומדת תורת החשמל", short: "תורת החשמל", description: "9 נושאים, אנלוגיות ו-450 תרגילים", icon: Zap, matches: (path: string) => path.startsWith("/electrical-theory") },
+  { href: "/exam-prep", label: "הכנה לרישוי (מאגר 8.1)", short: "רישוי", description: "500 שאלות, אנלוגיות וסימולציות", icon: Award, matches: (path: string) => path.startsWith("/exam-prep") },
   { href: "/subjects", label: "מקצועות לימוד", short: "מקצועות", description: "54 יחידות לימוד מונפשות", icon: Layers3, matches: (path: string) => path.startsWith("/subjects") },
-  { href: "/math", label: "מתמטיקה לחשמל", short: "מתמטיקה", description: "תרגול והסברים אישיים", icon: BookOpen, matches: (path: string) => path.startsWith("/math") },
-  { href: "/labs", label: "מעבדות וסימולטורים", short: "מעבדות", description: "למידה מעשית ואינטראקטיבית", icon: FlaskConical, matches: (path: string) => path.startsWith("/labs") },
-  { href: "/progress", label: "ההתקדמות שלי", short: "התקדמות", description: "פירוט, מעקב וגיבוי מערכת", icon: ChartNoAxesCombined, matches: (path: string) => path.startsWith("/progress") },
+  { href: "/math", label: "מתמטיקה לחשמל", short: "מתמטיקה", description: "תרגול הדרגתי והסברים", icon: BookOpen, matches: (path: string) => path.startsWith("/math") },
+  { href: "/labs", label: "מעבדות וסימולטורים", short: "מעבדות", description: "מעבדות Canvas, חיווט ושרטוט", icon: FlaskConical, matches: (path: string) => path.startsWith("/labs") },
+  { href: "/progress", label: "ההתקדמות שלי", short: "התקדמות", description: "מעקב, תוכנית לימוד וגיבוי", icon: ChartNoAxesCombined, matches: (path: string) => path.startsWith("/progress") },
 ];
 
 const MOBILE_PRIMARY_HREFS = new Set(["/", "/electrical-theory", "/exam-prep", "/subjects"]);
@@ -76,9 +107,18 @@ export function AppNavigation() {
   const [calcOpen, setCalcOpen] = useState(false);
   const [a11yOpen, setA11yOpen] = useState(false);
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
+  const focusMode = useSyncExternalStore(subscribeFocusMode, getFocusModeSnapshot, () => false);
+  const setFocusMode = (next: boolean | ((prev: boolean) => boolean)) => {
+    const resolved = typeof next === "function" ? next(getFocusModeSnapshot()) : next;
+    writeFocusMode(resolved);
+  };
 
   const motionEnabled = useGlobalMotionEnabled();
   const prefs = useAccessibilityPrefs();
+
+  useEffect(() => {
+    document.documentElement.dataset.focusMode = focusMode ? "on" : "off";
+  }, [focusMode]);
 
   useEffect(() => {
     document.documentElement.dataset.motion = motionEnabled ? "on" : "paused";
@@ -104,6 +144,9 @@ export function AppNavigation() {
         setA11yOpen(false);
         setMobileMoreOpen(false);
         setCalcOpen((prev) => !prev);
+      } else if (e.altKey && e.key.toLowerCase() === "f") {
+        e.preventDefault();
+        setFocusMode((prev) => !prev);
       } else if (e.key === "Escape") {
         setA11yOpen(false);
         setMobileMoreOpen(false);
@@ -119,11 +162,33 @@ export function AppNavigation() {
   return (
     <>
       <a className="skipToContent" href="#main-content">דלג לתוכן</a>
+      {focusMode && (
+        <button
+          type="button"
+          className="appFocusRestoreBtn"
+          onClick={() => setFocusMode(false)}
+          title="הצג שוב את תפריט הניווט (Alt+F)"
+        >
+          <PanelRightOpen size={16} />
+          <span>תפריט ניווט</span>
+        </button>
+      )}
       <aside className="appSidebar" dir="rtl" aria-label="סרגל ניווט ראשי">
-        <Link href="/" className="appSidebarBrand" aria-label="ספארקי — מסך הבית">
-          <span className="appSidebarLogo"><Zap size={22} fill="currentColor" /></span>
-          <span><strong>ספארקי</strong><small>לומדת חשמלאי מוסמך</small></span>
-        </Link>
+        <div className="appSidebarBrandRow">
+          <Link href="/" className="appSidebarBrand" aria-label="ספארקי — מסך הבית">
+            <span className="appSidebarLogo"><Zap size={22} fill="currentColor" /></span>
+            <span><strong>ספארקי</strong><small>לומדת חשמלאי מוסמך</small></span>
+          </Link>
+          <button
+            type="button"
+            className="appSidebarCollapseBtn"
+            onClick={() => setFocusMode(true)}
+            title="מצב מיקוד — הסתר תפריט למסך רחב (Alt+F)"
+            aria-label="הסתר תפריט למצב מיקוד"
+          >
+            <PanelRightClose size={16} />
+          </button>
+        </div>
 
         <button
           type="button"

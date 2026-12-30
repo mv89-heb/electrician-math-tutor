@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useMemo, useState } from "react";
 import {
   Activity,
   ArrowLeft,
@@ -21,71 +24,71 @@ const electricalTheoryLabs = [
   {
     href: "/electrical-theory",
     icon: Zap,
-    title: "מרכז לומדת תורת החשמל המלאה (פרקים 1–9)",
-    description: "נקודת הכניסה הראשית לכל 9 פרקי תורת החשמל: 75 תרגילים פתורים, 17+ מעבדות Canvas ומד שליטה כולל.",
+    title: "מרכז לומדת תורת החשמל (פרקים 1–9 + 9 מעבדות אנלוגיה)",
+    description: "נקודת הכניסה הראשית לכל 9 פרקי תורת החשמל: מעבדות אנלוגיה חיות, 450 תרגילים מדורגים, 75 תרגילים פתורים ו-17+ מעבדות Canvas.",
     tag: "מסלול מלא • פרקים 1–9",
   },
   {
     href: "/electrical-theory?chapter=electrostatics",
     icon: Atom,
     title: "פרק 1: מטענים, כוחות ושדות חשמליים",
-    description: "תרגילים 1-1 עד 1-10, בונה אטום ויון, חוק קולון ואיור 1-9 מונפש.",
+    description: "אנלוגיית רוח במפרש, 50 תרגילים מדורגים, בונה אטום ויון, חוק קולון ואיור 1-9 מונפש.",
     tag: "שלב א׳ • פרק 1",
   },
   {
     href: "/electrical-theory?chapter=ohms-law",
     icon: Zap,
     title: "פרק 2: מתח, זרם, התנגדות וחוק אוהם",
-    description: "תרגילים 2-1 עד 2-10, סימולטור זרימת זרם, צפיפות זרם, טמפרטורה ובונה התנגדות מוליך (R = ρ·L/A).",
+    description: "אנלוגיית מערכת מים בלחץ, 50 תרגילים, סימולטור זרימת זרם, צפיפות זרם, טמפרטורה והתנגדות מוליך (R = ρ·L/A).",
     tag: "שלב א׳ • פרק 2",
   },
   {
     href: "/electrical-theory?chapter=dc-circuits",
     icon: CircuitBoard,
     title: "פרק 3: מעגלי זרם ישר וחוקי קירכהוף",
-    description: "תרגילים 3-1 עד 3-11, מעגלים טורי/מקבילי/מעורב, KCL/KVL, סוללות, ויטסטון ו-Δ→Y.",
+    description: "אנלוגיית קופות ונתיבים, 50 תרגילים, טורי/מקבילי/מעורב, KCL/KVL, סוללות, ויטסטון ו-Δ→Y.",
     tag: "שלב א׳ • פרק 3",
   },
   {
     href: "/electrical-theory?chapter=power-energy",
     icon: Flame,
     title: "פרק 4: הספק, אנרגיה, חום ונצילות",
-    description: "תרגילים 4-1 עד 4-8, התחממות כבל תרמית (חוק ג׳אול), דיאגרמת סנקי לנצילות ודוד חימום.",
+    description: "אנלוגיית מנוע ודלק, 50 תרגילים, התחממות כבל תרמית (חוק ג׳אול), דיאגרמת סנקי ודוד חימום.",
     tag: "שלב ב׳ • פרק 4",
   },
   {
     href: "/electrical-theory?chapter=ac-circuits",
     icon: Radio,
     title: "פרק 5: זרם חילופין (AC), RLC ועכבה",
-    description: "תרגילים 5-1 עד 5-9, אוסצילוסקופ חי ופאזור מסתובב, משולש עכבות ותדר תהודה.",
+    description: "אנלוגיית מסור דו-כיווני + 90°, 50 תרגילים, אוסצילוסקופ חי ופאזור מסתובב, משולש עכבות ותהודה.",
     tag: "שלב ב׳ • פרק 5",
   },
   {
     href: "/electrical-theory?chapter=three-phase",
     icon: RotateCw,
     title: "פרק 6: מערכות תלת־פאזיות (כוכב / משולש)",
-    description: "תרגילים 6-1 עד 6-7, סימולטור 3 גלי 120°, החלקת מנוע והשוואה חיה בין כוכב (Y) למשולש (Δ).",
+    description: "אנלוגיית 3 בוכנות ב-120°, 50 תרגילים, סימולטור 3 גלים, החלקת מנוע והשוואה חיה בין Y ל-Δ.",
     tag: "שלב ב׳ • פרק 6",
   },
   {
     href: "/electrical-theory?chapter=transients",
     icon: Activity,
     title: "פרק 7: תופעות מעבר RC / RL וקבוע זמן τ",
-    description: "תרגילים 7-1 עד 7-6, גרף טעינה/פריקה אקספוננציאלי חי ב-Canvas ואגירת אנרגיה.",
+    description: "אנלוגיית מילוי דלי דרך ברז, 50 תרגילים, גרף טעינה/פריקה אקספוננציאלי חי ב-Canvas ואגירת אנרגיה.",
     tag: "שלב ג׳ • פרק 7",
   },
   {
     href: "/electrical-theory?chapter=power-factor-drop",
     icon: Gauge,
     title: "פרק 8: שיפור cos φ, מפל מתח ותבנין",
-    description: "תרגילים 8-1 עד 8-7, קבלים לשיפור גורם הספק (×1.43) ובודק עמידה בתקן מפל מתח (3%/5%).",
+    description: "אנלוגיית כוס הבירה וצינור ארוך, 50 תרגילים, קבלים (×1.43) ובודק תקן מפל מתח (3%/5%).",
     tag: "שלב ג׳ • פרק 8",
   },
   {
     href: "/electrical-theory?chapter=electromagnetism",
     icon: RotateCw,
     title: "פרק 9: אלקטרומגנטיות, פאראדיי ושנאי אידיאלי",
-    description: "תרגילים 9-1 עד 9-7, סימולטור שנאי חי, זרם קצר (uk%) ומעבדת כוח לורנץ.",
+    description: "אנלוגיית הילוכים באופניים, 50 תרגילים, סימולטור שנאי חי, זרם קצר (uk%) ומעבדת כוח לורנץ.",
     tag: "שלב ג׳ • פרק 9",
   },
 ];
@@ -109,7 +112,7 @@ const smartToolsLabs = [
     href: "/electrical-theory?mode=exam",
     icon: Timer,
     title: "מבחן מסכם משולב עם טיימר",
-    description: "בדיקת מוכנות של 10 דקות על כל 9 פרקי תורת החשמל עם ציון מיידי.",
+    description: "בדיקת מוכנות על כל 9 פרקי תורת החשמל עם ציון מיידי וערכת 3 סבבים.",
     tag: "בדיקת מוכנות",
   },
   {
@@ -130,15 +133,15 @@ const smartToolsLabs = [
     href: "/exam-prep?tab=sketch",
     icon: Sliders,
     title: "סדנת למד לשרטט לפני פתרון (8 תבניות + דף טיוטה ועקיבה)",
-    description: "תרגול שרטוט מהיר ב-10 שניות לכוחות, DC, משולש הספקים, RLC, Y/Δ, לולאת תקלה, מפל מתח וסולם פיקוד — עם ציור חופשי בעכבר/אצבע.",
-    tag: "חדש • שרטוט למבחן",
+    description: "תרגול שרטוט מהיר ב-10 שניות לכוחות, DC, משולש הספקים, RLC, Y/Δ, לולאת תקלה, מפל מתח וסולם פיקוד.",
+    tag: "שרטוט למבחן",
   },
   {
     href: "/exam-prep?tab=panel",
     icon: CircuitBoard,
     title: "בונה שרטוט חד-קווי של לוח חשמל (עד 3×80A + ייצוא PNG)",
     description: "תכנון לוח דירתי/תלת-פאזי מלא עם ראשי, SPD, פחת, איזון L1/L2/L3, בדיקת עומסים והורדת סכימה להדפסה.",
-    tag: "חדש • תכנון לוחות",
+    tag: "תכנון לוחות",
   },
   {
     href: "/exam-prep?tab=wiring",
@@ -187,69 +190,125 @@ const professionalLabs = [
   },
 ];
 
+type LabCategoryFilter = "all" | "theory" | "tools" | "pro";
+
 export default function LabsPage() {
+  const [filter, setFilter] = useState<LabCategoryFilter>("all");
+  const [query, setQuery] = useState("");
+
+  const match = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return (item: { title: string; description: string; tag: string }) =>
+      !q ||
+      item.title.toLowerCase().includes(q) ||
+      item.description.toLowerCase().includes(q) ||
+      item.tag.toLowerCase().includes(q);
+  }, [query]);
+
+  const visibleTheory = useMemo(() => electricalTheoryLabs.filter(match), [match]);
+  const visibleTools = useMemo(() => smartToolsLabs.filter(match), [match]);
+  const visiblePro = useMemo(() => professionalLabs.filter(match), [match]);
+
   return (
-    <main className="labsPage" dir="rtl">
+    <main className="labsPage" dir="rtl" style={{ paddingTop: 26 }}>
       <header className="labsHeader">
-        <span><Activity size={15} /> למידה מעשית</span>
+        <span><Activity size={15} /> למידה מעשית ומוחשית</span>
         <h1>מעבדות וסימולציות</h1>
-        <p>כל הסימולטורים והמעבדות המונפשות של המערכת — מאורגנים לפי סדר הלימוד: תורת החשמל (1–9), כלי תרגול חכמים ומעבדות מקצועיות.</p>
+        <p>כל הסימולטורים והמעבדות המונפשות במקום אחד — סננו לפי קטגוריה או חפשו נושא כדי לקפוץ ישירות למעבדה.</p>
       </header>
-      <LabsShowcaseCanvas />
 
-      <section className="labsSection" aria-labelledby="labs-theory-title">
-        <div className="labsSectionHead">
-          <h2 id="labs-theory-title">1. לומדת תורת החשמל (פרקים 1 עד 9 לפי הסדר)</h2>
-          <span>10 מסלולים • 75 תרגילים • 17+ מעבדות Canvas</span>
-        </div>
-        <div className="labsGrid">
-          {electricalTheoryLabs.map(({ href, icon: Icon, title, description, tag }) => (
-            <Link className="labsCard" href={href} key={href}>
-              <div className="labsCardIcon"><Icon size={25} /></div>
-              <span className="labsTag">{tag}</span>
-              <h3>{title}</h3>
-              <p>{description}</p>
-              <span className="labsAction">כניסה לפרק <ArrowLeft size={17} /></span>
-            </Link>
-          ))}
-        </div>
-      </section>
+      <div className="studyFilterBar" role="region" aria-label="סינון וחיפוש מעבדות">
+        <input
+          type="search"
+          className="studySearchInput"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="🔍 חפש מעבדה (אוהם, פחת, כוכב-משולש, PLC, חיווט, שרטוט)..."
+          aria-label="חיפוש מעבדות וסימולטורים"
+        />
+        {(
+          [
+            ["all", `הכול (${electricalTheoryLabs.length + smartToolsLabs.length + professionalLabs.length})`],
+            ["theory", `תורת החשמל (${electricalTheoryLabs.length})`],
+            ["tools", `כלי רישוי ושרטוט (${smartToolsLabs.length})`],
+            ["pro", `מעבדות מקצועיות (${professionalLabs.length})`],
+          ] as Array<[LabCategoryFilter, string]>
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            className={filter === id ? "studyFilterPill active" : "studyFilterPill"}
+            aria-pressed={filter === id}
+            onClick={() => setFilter(id)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
 
-      <section className="labsSection" aria-labelledby="labs-tools-title">
-        <div className="labsSectionHead">
-          <h2 id="labs-tools-title">2. כלי תרגול חכמים, איתור תקלות, חיווט ורישוי</h2>
-          <span>6 כלי תרגול ורישוי אינטראקטיביים</span>
-        </div>
-        <div className="labsGrid">
-          {smartToolsLabs.map(({ href, icon: Icon, title, description, tag }) => (
-            <Link className="labsCard" href={href} key={href}>
-              <div className="labsCardIcon"><Icon size={25} /></div>
-              <span className="labsTag">{tag}</span>
-              <h3>{title}</h3>
-              <p>{description}</p>
-              <span className="labsAction">פתיחת הכלי <ArrowLeft size={17} /></span>
-            </Link>
-          ))}
-        </div>
-      </section>
+      {(filter === "all" || filter === "theory") && visibleTheory.length > 0 && (
+        <section className="labsSection" aria-labelledby="labs-theory-title">
+          <div className="labsSectionHead">
+            <h2 id="labs-theory-title">1. לומדת תורת החשמל (פרקים 1 עד 9 לפי הסדר)</h2>
+            <span>9 מעבדות אנלוגיה • 450 תרגילים • 17+ מעבדות Canvas</span>
+          </div>
+          <div className="labsGrid" style={{ marginTop: 14 }}>
+            {visibleTheory.map(({ href, icon: Icon, title, description, tag }) => (
+              <Link className="labsCard" href={href} key={href}>
+                <div className="labsCardIcon"><Icon size={23} /></div>
+                <span className="labsTag">{tag}</span>
+                <h3>{title}</h3>
+                <p>{description}</p>
+                <span className="labsAction">כניסה לפרק <ArrowLeft size={16} /></span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
-      <section className="labsSection" aria-labelledby="labs-pro-title">
-        <div className="labsSectionHead">
-          <h2 id="labs-pro-title">3. מעבדות מקצועיות משאר מקצועות הקורס</h2>
-          <span>אלקטרוניקה • מכונות • מתקנים • פיקוד • PLC</span>
-        </div>
-        <div className="labsGrid">
-          {professionalLabs.map(({ href, icon: Icon, title, description, tag }) => (
-            <Link className="labsCard" href={href} key={href}>
-              <div className="labsCardIcon"><Icon size={25} /></div>
-              <span className="labsTag">{tag}</span>
-              <h3>{title}</h3>
-              <p>{description}</p>
-              <span className="labsAction">כניסה למעבדה <ArrowLeft size={17} /></span>
-            </Link>
-          ))}
-        </div>
-      </section>
+      {(filter === "all" || filter === "tools") && visibleTools.length > 0 && (
+        <section className="labsSection" aria-labelledby="labs-tools-title">
+          <div className="labsSectionHead">
+            <h2 id="labs-tools-title">2. כלי תרגול חכמים, איתור תקלות, חיווט ורישוי</h2>
+            <span>{smartToolsLabs.length} כלי תרגול ורישוי אינטראקטיביים</span>
+          </div>
+          <div className="labsGrid" style={{ marginTop: 14 }}>
+            {visibleTools.map(({ href, icon: Icon, title, description, tag }) => (
+              <Link className="labsCard" href={href} key={href}>
+                <div className="labsCardIcon"><Icon size={23} /></div>
+                <span className="labsTag">{tag}</span>
+                <h3>{title}</h3>
+                <p>{description}</p>
+                <span className="labsAction">פתיחת הכלי <ArrowLeft size={16} /></span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {(filter === "all" || filter === "pro") && visiblePro.length > 0 && (
+        <section className="labsSection" aria-labelledby="labs-pro-title">
+          <div className="labsSectionHead">
+            <h2 id="labs-pro-title">3. מעבדות מקצועיות משאר מקצועות הקורס</h2>
+            <span>אלקטרוניקה • מכונות • מתקנים • פיקוד • PLC</span>
+          </div>
+          <div className="labsGrid" style={{ marginTop: 14 }}>
+            {visiblePro.map(({ href, icon: Icon, title, description, tag }) => (
+              <Link className="labsCard" href={href} key={href}>
+                <div className="labsCardIcon"><Icon size={23} /></div>
+                <span className="labsTag">{tag}</span>
+                <h3>{title}</h3>
+                <p>{description}</p>
+                <span className="labsAction">כניסה למעבדה <ArrowLeft size={16} /></span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <div style={{ marginTop: 16 }}>
+        <LabsShowcaseCanvas />
+      </div>
 
       <p className="labsSafety">הסימולציות מיועדות ללמידה בלבד. אין לבצע עבודה או מדידות במתקן חשמלי חי במסגרת התרגול.</p>
     </main>

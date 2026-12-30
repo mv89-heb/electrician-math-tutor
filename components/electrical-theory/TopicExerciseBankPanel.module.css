@@ -1,0 +1,514 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  direction: rtl;
+}
+
+.headerCard {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-right: 5px solid #0d9488;
+  border-radius: 18px;
+  padding: 18px 20px;
+}
+
+.headerTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.title {
+  margin: 0 0 4px 0;
+  font-size: 1.18rem;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #475569;
+}
+
+.progressSummary {
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  border-radius: 12px;
+  padding: 8px 14px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #0f766e;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.progressBarTrack {
+  height: 9px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  direction: ltr;
+  margin-bottom: 14px;
+}
+
+.progressBarFill {
+  height: 100%;
+  background: linear-gradient(90deg, #059669 0%, #0284c7 100%);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.difficultyBar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.diffBtn {
+  background: #f8fafc;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 10px 12px;
+  text-align: right;
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: all 0.15s ease;
+}
+
+.diffBtn:hover {
+  border-color: #0284c7;
+}
+
+.diffBtnActive {
+  background: #eff6ff;
+  border-color: #0284c7;
+  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.16);
+}
+
+.diffBtnTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.86rem;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.diffBtnSub {
+  font-size: 0.76rem;
+  color: #475569;
+}
+
+.subtopicBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.subChip {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.subChipActive {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+
+.gridCard {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 16px;
+  padding: 14px 16px;
+}
+
+.gridHeader {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #334155;
+}
+
+.numberGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+  gap: 6px;
+}
+
+.numBtn {
+  position: relative;
+  background: #f8fafc;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 7px 4px;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #0f172a;
+  cursor: pointer;
+  transition: transform 0.1s ease, border-color 0.15s ease;
+}
+
+.numBtn:hover {
+  transform: translateY(-1px);
+  border-color: #0284c7;
+}
+
+.numBtnL1 {
+  border-bottom: 3px solid #10b981;
+}
+
+.numBtnL2 {
+  border-bottom: 3px solid #f59e0b;
+}
+
+.numBtnL3 {
+  border-bottom: 3px solid #ef4444;
+}
+
+.numBtnSolved {
+  background: #ecfdf5;
+  border-color: #10b981;
+  color: #065f46;
+}
+
+.numBtnActive {
+  background: #0284c7 !important;
+  border-color: #0369a1 !important;
+  color: #ffffff !important;
+}
+
+.solverCard {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-right: 5px solid #0284c7;
+  border-radius: 18px;
+  padding: 20px 22px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+
+.solverMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.badgeDiff {
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.badgeSub {
+  background: #e0f2fe;
+  color: #0369a1;
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.badgeNum {
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.exTitle {
+  margin: 0 0 8px 0;
+  font-size: 1.12rem;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.promptBox {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.65;
+  margin-bottom: 14px;
+}
+
+.answerForm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.numInput {
+  flex: 1 1 170px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 2px solid #cbd5e1;
+  font-size: 1.05rem;
+  font-weight: 800;
+  background: #ffffff;
+  color: #0f172a;
+  direction: ltr;
+}
+
+.unitSelect {
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 2px solid #cbd5e1;
+  font-size: 1rem;
+  font-weight: 800;
+  background: #ffffff;
+  color: #0f172a;
+  direction: ltr;
+}
+
+.btnPrimary {
+  background: #0284c7;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 11px 18px;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.supportRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.btnSupport {
+  background: #f1f5f9;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 8px 13px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btnSupportAnalogy {
+  background: #ecfeff;
+  border-color: #67e8f9;
+  color: #0e7490;
+}
+
+.feedbackCorrect {
+  background: #ecfdf5;
+  border: 1.5px solid #10b981;
+  color: #065f46;
+  border-radius: 12px;
+  padding: 11px 14px;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.feedbackWarn {
+  background: #fffbeb;
+  border: 1.5px solid #f59e0b;
+  color: #92400e;
+  border-radius: 12px;
+  padding: 11px 14px;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.feedbackWrong {
+  background: #fff1f2;
+  border: 1.5px solid #f43f5e;
+  color: #9f1239;
+  border-radius: 12px;
+  padding: 11px 14px;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.hintBox {
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-right: 4px solid #0284c7;
+  border-radius: 12px;
+  padding: 11px 14px;
+  font-size: 0.9rem;
+  color: #0c4a6e;
+  margin-bottom: 10px;
+}
+
+.solutionBox {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-right: 4px solid #059669;
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+
+.solutionStep {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin-top: 6px;
+  text-align: left;
+}
+
+.navRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #e2e8f0;
+}
+
+/* =========================================================
+   DARK MODE SUPPORT
+   ========================================================= */
+:global(html[data-theme="dark"]) .headerCard,
+:global(html[data-theme="dark"]) .gridCard,
+:global(html[data-theme="dark"]) .solverCard {
+  background: #1e293b;
+  border-color: #334155;
+}
+
+:global(html[data-theme="dark"]) .title,
+:global(html[data-theme="dark"]) .exTitle,
+:global(html[data-theme="dark"]) .diffBtnTop,
+:global(html[data-theme="dark"]) .promptBox,
+:global(html[data-theme="dark"]) .solutionStep {
+  color: #f1f5f9;
+}
+
+:global(html[data-theme="dark"]) .subtitle,
+:global(html[data-theme="dark"]) .diffBtnSub,
+:global(html[data-theme="dark"]) .gridHeader {
+  color: #cbd5e1;
+}
+
+:global(html[data-theme="dark"]) .progressSummary {
+  background: #064e3b;
+  border-color: #10b981;
+  color: #a7f3d0;
+}
+
+:global(html[data-theme="dark"]) .progressBarTrack {
+  background: #0f172a;
+}
+
+:global(html[data-theme="dark"]) .diffBtn,
+:global(html[data-theme="dark"]) .promptBox,
+:global(html[data-theme="dark"]) .solutionBox,
+:global(html[data-theme="dark"]) .numBtn,
+:global(html[data-theme="dark"]) .btnSupport {
+  background: #0f172a;
+  border-color: #475569;
+  color: #f1f5f9;
+}
+
+:global(html[data-theme="dark"]) .diffBtnActive {
+  background: #1e3a5f;
+  border-color: #38bdf8;
+}
+
+:global(html[data-theme="dark"]) .subChip {
+  background: #0f172a;
+  border-color: #475569;
+  color: #cbd5e1;
+}
+
+:global(html[data-theme="dark"]) .numBtnSolved {
+  background: #064e3b;
+  border-color: #10b981;
+  color: #d1fae5;
+}
+
+:global(html[data-theme="dark"]) .numInput,
+:global(html[data-theme="dark"]) .unitSelect {
+  background: #0f172a;
+  border-color: #475569;
+  color: #f8fafc;
+}
+
+:global(html[data-theme="dark"]) .badgeSub {
+  background: #0c4a6e;
+  color: #7dd3fc;
+}
+
+:global(html[data-theme="dark"]) .badgeNum {
+  background: #0f172a;
+  color: #cbd5e1;
+}
+
+:global(html[data-theme="dark"]) .btnSupportAnalogy {
+  background: #083344;
+  border-color: #06b6d4;
+  color: #67e8f9;
+}
+
+:global(html[data-theme="dark"]) .hintBox {
+  background: #0c4a6e;
+  border-color: #0284c7;
+  color: #e0f2fe;
+}
+
+:global(html[data-theme="dark"]) .feedbackCorrect {
+  background: #064e3b;
+  color: #d1fae5;
+}
+
+:global(html[data-theme="dark"]) .feedbackWarn {
+  background: #422006;
+  color: #fef08a;
+}
+
+:global(html[data-theme="dark"]) .feedbackWrong {
+  background: #4c0519;
+  color: #fecdd3;
+}
+
+:global(html[data-theme="dark"]) .navRow {
+  border-top-color: #334155;
+}

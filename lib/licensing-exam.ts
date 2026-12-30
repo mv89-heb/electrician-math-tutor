@@ -4,6 +4,12 @@
    topic simulations, mock timed exams, and personal strength/weakness journal.
    ========================================================================= */
 
+import { LICENSING_TOPIC_ANALOGIES } from "./licensing-v81-analogies";
+import { LICENSING_V81_QUESTIONS_PART1 } from "./licensing-v81-questions-part1";
+import { LICENSING_V81_QUESTIONS_PART2 } from "./licensing-v81-questions-part2";
+
+export type LicensingDifficulty = 1 | 2 | 3;
+
 export type LicensingTopicId =
   | "regulations"
   | "earthing"
@@ -12,7 +18,9 @@ export type LicensingTopicId =
   | "motors-control"
   | "measurements-faults"
   | "pv-solar"
-  | "ev-charging";
+  | "ev-charging"
+  | "transformers-mv"
+  | "backup-power-quality";
 
 export type LicensingTopicMeta = {
   id: LicensingTopicId;
@@ -25,73 +33,91 @@ export type LicensingTopicMeta = {
 export const LICENSING_TOPICS: readonly LicensingTopicMeta[] = [
   {
     id: "regulations",
-    title: "חוק החשמל ורישוי חשמלאי מוסמך",
+    title: "חוק החשמל, רישיונות, תקנים ובטיחות בעבודה",
     shortTitle: "חוק ורישוי",
     icon: "⚖️",
-    description: "סמכויות חשמלאי מוסמך (עד 3×80A), חובות מתקין, תכנון וביצוע.",
+    description: "סמכויות מוסמך/ראשי/טכנאי/הנדסאי/בודק, 5 כללי הזהב, עבודה בחי, כב״ה וחדש 8.1.",
   },
   {
     id: "earthing",
-    title: "הארקות והגנה בפני חישמול",
+    title: "הארקות, איפוס והגנה בפני חישמול",
     shortTitle: "הארקות והגנות",
     icon: "🛡️",
-    description: "TT, איפוס TN-C-S, מוליך PEN, מפסק מגן 30mA, LT ומתח מגע.",
+    description: "TT, TN-C-S, TN-S, IT, פה״פ, הארקת יסוד, LT, פחת 30mA, מוליך PEN והגנה קתודית.",
   },
   {
     id: "wet-rooms",
-    title: "חדרים רטובים ומקלחות (אזורים 0–3)",
-    shortTitle: "חדר רטוב",
+    title: "מתקנים מיוחדים (רטובים, רפואי, בריכות, מאגר מים ונפיץ Ex)",
+    shortTitle: "מתקנים מיוחדים",
     icon: "🛁",
-    description: "חלוקת אזורים, דרגות IPX7/IPX4, מתח נמוך מאוד (SELV) ודוד חימום.",
+    description: "חדרים רטובים 0–3, בריכות, אתרים רפואיים IT, מאגר מים תשפ״ד, חקלאי וחדרי גז Ex.",
   },
   {
     id: "cables-panels",
-    title: "כבלים, שטח חתך, הגנות ולוחות חשמל",
+    title: "כבלים, העמסה, לוחות חשמל וסלקטיביות",
     shortTitle: "כבלים ולוחות",
     icon: "🔌",
-    description: "העמסה Ib ≤ In ≤ Iz, מפל מתח 3%/5%, אופייני מא״ז B/C/D, IP/IK ומידור Form.",
+    description: "Ib ≤ In ≤ Iz, מפל מתח 3%/5%, מא״ז B/C/D, נתיכי HRC, Icu/Ics/Icw, 61439 ו-Form.",
   },
   {
     id: "motors-control",
-    title: "מנועים, התנעה ומעגלי פיקוד",
+    title: "מנועים, מכונות חשמל, התנעה ופיקוד",
     shortTitle: "מנועים ופיקוד",
     icon: "⚙️",
-    description: "התנעת כוכב-משולש, הגנת עומס יתר, היפוך כיוון סיבוב ומגעי החזקה עצמית.",
+    description: "כוכב-משולש, אוטו-טרפו, VFD, מגענים AC-2/3/4, בידוד Class B/F/H וזיהוי 6 הדקים.",
   },
   {
     id: "measurements-faults",
-    title: "בדיקות מתקן, מדידות ואיתור תקלות",
+    title: "בדיקות מתקן, מדידות, ממסרים ואיתור תקלות",
     shortTitle: "מדידות ותקלות",
     icon: "📟",
-    description: "מדידת בידוד (מגר), רציפות הארקה, לולאת תקלה LT ובדיקת ממסר פחת.",
+    description: "מגר, רציפות, LT, פחת, PT100 (3 חוטים), tan δ, DGA, קודי ANSI ו-IEC 61850.",
   },
   {
     id: "pv-solar",
-    title: "מתקנים פוטו־וולטאיים (PV סולארי)",
-    shortTitle: "PV סולארי",
+    title: "מתקנים פוטו־וולטאיים (PV) ואגירת אנרגיה (BESS)",
+    shortTitle: "PV ואגירה BESS",
     icon: "☀️",
-    description: "בטיחות צד DC, מפסקי ניתוק, הגנת מתח יתר SPD, שילוט והזנה כפולה.",
+    description: "צד DC, הוראה 543, עקומת I-V, חישוב C-rate, בריחה תרמית UL 9540A ורביעי P/Q.",
   },
   {
     id: "ev-charging",
     title: "עמדות טעינה לרכב חשמלי (EV)",
     shortTitle: "עמדות טעינה EV",
     icon: "🚗",
-    description: "Mode 3, פחת Type A+6mA DC או Type B, מעגל ייעודי ואיפוס בחניונים.",
+    description: "Mode 3/4, פחת נפרד לכל נקודה, Type A+6mA DC (62955), CP/PP, DLM ואיפוס בחניונים.",
+  },
+  {
+    id: "transformers-mv",
+    title: "שנאים, מתח גבוה (מ״ג) ותחנות השנאה",
+    shortTitle: "שנאים ומ״ג",
+    icon: "🏭",
+    description: "שנאים במקביל, Dyn11, חישוב קצר %Uk, סדר ניתוק מ״ג, CT/VT, SF6 ובוכהולץ.",
+  },
+  {
+    id: "backup-power-quality",
+    title: "גנרטורים, אל-פסק (UPS), cos φ והרמוניות",
+    shortTitle: "גיבוי ואיכות חשמל",
+    icon: "🔄",
+    description: "ATS 4-קוטבי, אינטגרציית חירום, UPS Online, דה-טיונינג, הרמוניות באפס ות״י 50160.",
   },
 ];
 
 export type LicensingQuestion = {
   id: string;
   topicId: LicensingTopicId;
+  difficulty?: LicensingDifficulty;
+  subtopicHe?: string;
   prompt: string;
   options: [string, string, string, string];
   correctIndex: 0 | 1 | 2 | 3;
   explanation: string;
+  analogyHint?: string;
   reference: string;
+  isNewInV81?: boolean;
 };
 
-export const LICENSING_QUESTION_BANK: readonly LicensingQuestion[] = [
+const BASE_LICENSING_QUESTIONS: readonly LicensingQuestion[] = [
   // ================= 1. REGULATIONS (6) =================
   {
     id: "reg-1",
@@ -1824,6 +1850,30 @@ export const LICENSING_QUESTION_BANK: readonly LicensingQuestion[] = [
   },
 ];
 
+const ENRICHED_BASE_QUESTIONS: readonly LicensingQuestion[] = (() => {
+  const seenPerTopic = new Map<LicensingTopicId, number>();
+  return BASE_LICENSING_QUESTIONS.map((q) => {
+    const idx = seenPerTopic.get(q.topicId) ?? 0;
+    seenPerTopic.set(q.topicId, idx + 1);
+    const difficulty: LicensingDifficulty = idx < 7 ? 1 : idx < 12 ? 2 : 3;
+    const analogy = LICENSING_TOPIC_ANALOGIES[q.topicId];
+    return {
+      ...q,
+      difficulty: q.difficulty ?? difficulty,
+      subtopicHe: q.subtopicHe ?? q.reference.split("—")[0]?.trim() ?? analogy.analogyTitleHe,
+      analogyHint: q.analogyHint ?? analogy.taglineHe,
+    };
+  });
+})();
+
+export const LICENSING_QUESTION_BANK: readonly LicensingQuestion[] = [
+  ...ENRICHED_BASE_QUESTIONS,
+  ...LICENSING_V81_QUESTIONS_PART1,
+  ...LICENSING_V81_QUESTIONS_PART2,
+];
+
+export type TopicSimulationFilter = "all" | LicensingDifficulty | "v81";
+
 export type ExamModeKind = "quick10" | "topic" | "mock" | "dynamic-calc";
 
 export type ExamAttemptTopicStat = {
@@ -1894,8 +1944,26 @@ export function shuffleItems<T>(items: readonly T[], seed?: number): T[] {
   return arr;
 }
 
-export function buildTopicSimulation(topicId: LicensingTopicId, seed?: number): LicensingQuestion[] {
-  const filtered = LICENSING_QUESTION_BANK.filter((q) => q.topicId === topicId);
+export function buildTopicSimulation(
+  topicId: LicensingTopicId,
+  seed?: number,
+  filter: TopicSimulationFilter = "all",
+  orderByDifficulty = true,
+): LicensingQuestion[] {
+  const byTopic = LICENSING_QUESTION_BANK.filter((q) => q.topicId === topicId);
+  const filtered =
+    filter === "all"
+      ? byTopic
+      : filter === "v81"
+        ? byTopic.filter((q) => q.isNewInV81)
+        : byTopic.filter((q) => (q.difficulty ?? 1) === filter);
+
+  if (orderByDifficulty && filter === "all") {
+    const l1 = shuffleItems(filtered.filter((q) => (q.difficulty ?? 1) === 1), seed);
+    const l2 = shuffleItems(filtered.filter((q) => (q.difficulty ?? 1) === 2), seed !== undefined ? seed + 17 : undefined);
+    const l3 = shuffleItems(filtered.filter((q) => (q.difficulty ?? 1) === 3), seed !== undefined ? seed + 31 : undefined);
+    return [...l1, ...l2, ...l3];
+  }
   return shuffleItems(filtered, seed);
 }
 

@@ -15,7 +15,13 @@ import {
   type ExamAttemptRecord,
   type ExamModeKind,
   type LicensingQuestion,
+  type LicensingTopicId,
+  type TopicSimulationFilter,
 } from "../../lib/licensing-exam";
+import {
+  LICENSING_DIFFICULTY_META,
+  LICENSING_TOPIC_ANALOGIES,
+} from "../../lib/licensing-v81-analogies";
 import {
   appendExamAttempt,
   clearExamJournal,
@@ -375,6 +381,12 @@ export function ExamPrepHub() {
   const [elapsedSec, setElapsedSec] = useState(0);
   const [instantFeedbackPref, setInstantFeedbackPref] = useState(true);
   const [reviewFilter, setReviewFilter] = useState<"all" | "wrong" | "flagged">("all");
+  const [topicDiffFilter, setTopicDiffFilter] = useState<TopicSimulationFilter>("all");
+  const [openAnalogyTopicId, setOpenAnalogyTopicId] = useState<LicensingTopicId | null>(null);
+  const [practiceFormat, setPracticeFormat] = useState<"mixed" | "mcq" | "open">("mixed");
+  const [revealedOptionsMap, setRevealedOptionsMap] = useState<Record<string, boolean>>({});
+  const [openRecallDrafts, setOpenRecallDrafts] = useState<Record<string, string>>({});
+  const [showAnalogyHintInSession, setShowAnalogyHintInSession] = useState(false);
 
   const sessionRunning = Boolean(session && !session.finishedRecord);
   const sessionRef = useRef<ActiveExamSession | null>(session);
@@ -423,6 +435,9 @@ export function ExamPrepHub() {
   ) => {
     setElapsedSec(0);
     setReviewFilter("all");
+    setRevealedOptionsMap({});
+    setOpenRecallDrafts({});
+    setShowAnalogyHintInSession(false);
     setSession({
       mode,
       label,
@@ -518,10 +533,10 @@ export function ExamPrepHub() {
 
   return (
     <main className={styles.pageWrap} dir="rtl">
-      {/* HERO BANNER */}
-      <section className={styles.hero}>
+      {/* HERO BANNER (auto-compacts during active quiz/exam for calm focus) */}
+      <section className={`${styles.hero} ${session && activeTab === "sims" ? styles.heroCompact : ""}`}>
         <div className={styles.heroTop}>
-          <span className={styles.badgePill}>🏅 מסלול חשמלאי מוסמך בלבד (עד 3 × 80 A)</span>
+          <span className={styles.badgePill}>🏅 מאגר משרד העבודה גרסה 8.1 • 500 שאלות • 10 נושאים</span>
           <button
             type="button"
             className={styles.tealBtn}
@@ -539,124 +554,139 @@ export function ExamPrepHub() {
           </button>
         </div>
 
-        <h1>מרכז ההכנה למבחן רישוי חשמלאי מוסמך</h1>
-        <p className={styles.heroLead}>
-          סימולציות מבחן לפי נושאים, תרגול Quick 10 מותאם לנקודות החולשה שלך, יומן מבחנים אישי,
-          מחשבון שטח חתך כבל תלת-קריטריוני, 6 מעבדות שטח מונפשות, נוסחאון מורחב ותקציר תקנות (כולל PV ו-EV).
-        </p>
+        <h1>מרכז ההכנה למבחן רישוי חשמלאי מוסמך (מאגר 8.1)</h1>
+        {!(session && activeTab === "sims") && (
+          <>
+            <p className={styles.heroLead}>
+              500 שאלות מדורגות ב-10 נושאים לפי מאגר משרד העבודה גרסה 8.1 (אוגוסט 2026), לימוד באמצעות אנלוגיות,
+              תרגול גם-וגם (אמריקאיות + פתוח), Quick 10, מבחן מתוזמן, יומן מבחנים, 6 מעבדות שטח, סדנת שרטוט ובונה לוחות.
+            </p>
 
-        <div className={styles.heroStats}>
-          <div className={styles.heroStat}>
-            <strong dir="ltr">{LICENSING_QUESTION_BANK.length}</strong>
-            <span>שאלות מקוריות ב-8 נושאים</span>
-          </div>
-          <div className={styles.heroStat}>
-            <strong dir="ltr">{overview.totalAttempts}</strong>
-            <span>סימולציות ביומן שלך</span>
-          </div>
-          <div className={styles.heroStat}>
-            <strong dir="ltr">{overview.totalAttempts > 0 ? `${overview.averagePercentage}%` : "—"}</strong>
-            <span>ממוצע ציונים (עובר: {PASSING_PERCENTAGE}%)</span>
-          </div>
-          <div className={styles.heroStat}>
-            <strong dir="ltr">{overview.weakTopics.length}</strong>
-            <span>נושאים הדורשים חיזוק</span>
-          </div>
-        </div>
+            <div className={styles.heroStats}>
+              <div className={styles.heroStat}>
+                <strong dir="ltr">{LICENSING_QUESTION_BANK.length}</strong>
+                <span>שאלות מותאמות מאגר 8.1 ב-10 נושאים</span>
+              </div>
+              <div className={styles.heroStat}>
+                <strong dir="ltr">{overview.totalAttempts}</strong>
+                <span>סימולציות ביומן שלך</span>
+              </div>
+              <div className={styles.heroStat}>
+                <strong dir="ltr">{overview.totalAttempts > 0 ? `${overview.averagePercentage}%` : "—"}</strong>
+                <span>ממוצע ציונים (עובר: {PASSING_PERCENTAGE}%)</span>
+              </div>
+              <div className={styles.heroStat}>
+                <strong dir="ltr">{overview.weakTopics.length}</strong>
+                <span>נושאים הדורשים חיזוק</span>
+              </div>
+            </div>
+          </>
+        )}
       </section>
 
-      {/* 6 NAVIGATION TABS */}
+      {/* ORGANIZED 2-GROUP NAVIGATION TABS */}
       <nav className={styles.tabsNav} role="tablist" aria-label="מדורי הכנה לרישוי">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "sims"}
-          className={`${styles.tabBtn} ${activeTab === "sims" ? styles.tabBtnActive : ""}`}
-          onClick={() => setActiveTab("sims")}
-        >
-          ⚡ Quick 10 וסימולציות
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "journal"}
-          className={`${styles.tabBtn} ${activeTab === "journal" ? styles.tabBtnActive : ""}`}
-          onClick={() => setActiveTab("journal")}
-        >
-          📊 יומן מבחנים
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "sketch"}
-          className={`${styles.tabBtn} ${activeTab === "sketch" ? styles.tabBtnActive : ""}`}
-          onClick={() => setActiveTab("sketch")}
-        >
-          ✏️ למד לשרטט (8)
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "panel"}
-          className={`${styles.tabBtn} ${activeTab === "panel" ? styles.tabBtnActive : ""}`}
-          onClick={() => setActiveTab("panel")}
-        >
-          🏗️ בונה לוח חד-קווי
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "flashcards"}
-          className={`${styles.tabBtn} ${activeTab === "flashcards" ? styles.tabBtnActive : ""}`}
-          onClick={() => setActiveTab("flashcards")}
-        >
-          🃏 כרטיסיות שינון ({LICENSED_FLASHCARDS.length})
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "wiring"}
-          className={`${styles.tabBtn} ${activeTab === "wiring" ? styles.tabBtnActive : ""}`}
-          onClick={() => setActiveTab("wiring")}
-        >
-          ⚡ סימולטור חיווט (7)
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "cable"}
-          className={`${styles.tabBtn} ${activeTab === "cable" ? styles.tabBtnActive : ""}`}
-          onClick={() => setActiveTab("cable")}
-        >
-          🔌 מחשבון שטח חתך
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "visuals"}
-          className={`${styles.tabBtn} ${activeTab === "visuals" ? styles.tabBtnActive : ""}`}
-          onClick={() => setActiveTab("visuals")}
-        >
-          🛁 עזרים מונפשים
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "formulas"}
-          className={`${styles.tabBtn} ${activeTab === "formulas" ? styles.tabBtnActive : ""}`}
-          onClick={() => setActiveTab("formulas")}
-        >
-          📐 נוסחאון וטיפים
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "regs"}
-          className={`${styles.tabBtn} ${activeTab === "regs" ? styles.tabBtnActive : ""}`}
-          onClick={() => setActiveTab("regs")}
-        >
-          📘 תקנות, PV ו-EV
-        </button>
+        <div className={styles.tabGroupRow}>
+          <span className={styles.tabGroupLabel}>📝 תרגול, מבחנים ועיון</span>
+          <div className={styles.tabGroupButtons}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "sims"}
+              className={`${styles.tabBtn} ${activeTab === "sims" ? styles.tabBtnActive : ""}`}
+              onClick={() => setActiveTab("sims")}
+            >
+              ⚡ Quick 10 וסימולציות
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "journal"}
+              className={`${styles.tabBtn} ${activeTab === "journal" ? styles.tabBtnActive : ""}`}
+              onClick={() => setActiveTab("journal")}
+            >
+              📊 יומן מבחנים
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "flashcards"}
+              className={`${styles.tabBtn} ${activeTab === "flashcards" ? styles.tabBtnActive : ""}`}
+              onClick={() => setActiveTab("flashcards")}
+            >
+              🃏 כרטיסיות שינון ({LICENSED_FLASHCARDS.length})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "formulas"}
+              className={`${styles.tabBtn} ${activeTab === "formulas" ? styles.tabBtnActive : ""}`}
+              onClick={() => setActiveTab("formulas")}
+            >
+              📐 נוסחאון וטיפים
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "regs"}
+              className={`${styles.tabBtn} ${activeTab === "regs" ? styles.tabBtnActive : ""}`}
+              onClick={() => setActiveTab("regs")}
+            >
+              📘 תקנות, PV ו-EV
+            </button>
+          </div>
+        </div>
+
+        <div className={styles.tabGroupRow}>
+          <span className={styles.tabGroupLabel}>🛠️ מעבדות, שרטוט וחיווט</span>
+          <div className={styles.tabGroupButtons}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "sketch"}
+              className={`${styles.tabBtn} ${activeTab === "sketch" ? styles.tabBtnActive : ""}`}
+              onClick={() => setActiveTab("sketch")}
+            >
+              ✏️ למד לשרטט (8)
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "panel"}
+              className={`${styles.tabBtn} ${activeTab === "panel" ? styles.tabBtnActive : ""}`}
+              onClick={() => setActiveTab("panel")}
+            >
+              🏗️ בונה לוח חד-קווי
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "wiring"}
+              className={`${styles.tabBtn} ${activeTab === "wiring" ? styles.tabBtnActive : ""}`}
+              onClick={() => setActiveTab("wiring")}
+            >
+              ⚡ סימולטור חיווט (7)
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "cable"}
+              className={`${styles.tabBtn} ${activeTab === "cable" ? styles.tabBtnActive : ""}`}
+              onClick={() => setActiveTab("cable")}
+            >
+              🔌 מחשבון שטח חתך
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "visuals"}
+              className={`${styles.tabBtn} ${activeTab === "visuals" ? styles.tabBtnActive : ""}`}
+              onClick={() => setActiveTab("visuals")}
+            >
+              🛁 עזרים מונפשים
+            </button>
+          </div>
+        </div>
       </nav>
 
       {/* ===================================================================
@@ -668,7 +698,7 @@ export function ExamPrepHub() {
             <>
               <div className={styles.cardHead}>
                 <div>
-                  <h2>סימולציות תרגול ומבחן מתוזמן — חשמלאי מוסמך</h2>
+                  <h2>סימולציות תרגול ומבחן מתוזמן — מאגר 8.1</h2>
                   <p>כל סימולציה נשמרת אוטומטית ביומן המבחנים האישי כדי לזהות חוזקות וחולשות.</p>
                 </div>
                 <label style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem", fontSize: "0.86rem", fontWeight: 800 }}>
@@ -685,7 +715,7 @@ export function ExamPrepHub() {
                 <article className={styles.modeCard}>
                   <div>
                     <h3>⚡ Quick 10 מאוזן</h3>
-                    <p>10 שאלות מהירות המכסות את כל 8 נושאי החשמלאי המוסמך — אידיאלי לחזרה יומית של 5 דקות.</p>
+                    <p>10 שאלות מהירות המכסות את כל 10 נושאי מאגר 8.1 — אידיאלי לחזרה יומית של 5 דקות.</p>
                   </div>
                   <button
                     type="button"
@@ -765,20 +795,166 @@ export function ExamPrepHub() {
 
               <div className={styles.cardHead} style={{ marginTop: "0.4rem" }}>
                 <div>
-                  <h2>סימולציות לפי נושא (8 תחומי הליבה)</h2>
-                  <p>בחר נושא ממוקד כדי לעבור על כל השאלות והסברי התקנות שלו.</p>
+                  <h2>🗂️ 10 נושאי מאגר משרד העבודה (גרסה 8.1 — אוגוסט 2026 · 500 שאלות)</h2>
+                  <p>
+                    בכל נושא בדיוק <strong>50 שאלות מדורגות</strong> לפי דרגות הבחינה (20 בסיסי/מוסמך ← 18 הנדסאים ← 12 מהנדסים) +{" "}
+                    <strong>המחשה אינטואיטיבית באנלוגיה</strong> לפני התרגול.
+                  </p>
                 </div>
               </div>
 
+              {/* DIFFICULTY & PRACTICE FORMAT BAR */}
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 10,
+                  padding: "12px 14px",
+                  borderRadius: 14,
+                  border: "1px solid rgba(148,163,184,0.35)",
+                  marginBottom: 14,
+                }}
+              >
+                <div className={styles.chipRow}>
+                  <span style={{ fontSize: "0.82rem", fontWeight: 900 }}>🎯 סינון רמת קושי (עמ׳ 460 במאגר 8.1):</span>
+                  {(
+                    [
+                      ["all", "📚 כל 50 השאלות (מדורג 1←3)"],
+                      [1, "🟢 רמה 1: בסיסי / טכנאי-מוסמך (20)"],
+                      [2, "🟠 רמה 2: הנדסאים ומהנדסים (18)"],
+                      [3, "🔴 רמה 3: מהנדסים / מתקדם (12)"],
+                      ["v81", "🆕 חדש בגרסה 8.1 (אוגוסט 2026)"],
+                    ] as Array<[TopicSimulationFilter, string]>
+                  ).map(([val, lbl]) => (
+                    <button
+                      key={String(val)}
+                      type="button"
+                      className={topicDiffFilter === val ? styles.primaryBtn : styles.chipBtn}
+                      style={{ padding: "6px 12px", fontSize: "0.8rem" }}
+                      onClick={() => setTopicDiffFilter(val)}
+                    >
+                      {lbl}
+                    </button>
+                  ))}
+                </div>
+
+                <div className={styles.chipRow}>
+                  <span style={{ fontSize: "0.82rem", fontWeight: 900 }}>📝 שיטת תרגול (במבחן האמיתי: אמריקאיות):</span>
+                  {(
+                    [
+                      ["mixed", "🔀 גם וגם (משולב אמריקאי + פתוח)"],
+                      ["mcq", "☑️ שאלות אמריקאיות בלבד (כמו במבחן)"],
+                      ["open", "✍️ תרגול פתוח (נסח תשובה ← חשוף אפשרויות)"],
+                    ] as Array<["mixed" | "mcq" | "open", string]>
+                  ).map(([fmt, lbl]) => (
+                    <button
+                      key={fmt}
+                      type="button"
+                      className={practiceFormat === fmt ? styles.tealBtn : styles.chipBtn}
+                      style={{ padding: "6px 12px", fontSize: "0.8rem" }}
+                      onClick={() => setPracticeFormat(fmt)}
+                    >
+                      {lbl}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* EXPANDED ANALOGY GUIDE DRAWER FOR SELECTED TOPIC */}
+              {openAnalogyTopicId && (() => {
+                const an = LICENSING_TOPIC_ANALOGIES[openAnalogyTopicId];
+                const meta = LICENSING_TOPICS.find((t) => t.id === openAnalogyTopicId)!;
+                return (
+                  <section
+                    aria-label={`המחשה באנלוגיה: ${meta.title}`}
+                    style={{
+                      border: "2px solid #0284c7",
+                      borderRadius: 16,
+                      padding: "16px 18px",
+                      marginBottom: 16,
+                      background: "rgba(2,132,199,0.06)",
+                    }}
+                  >
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 8 }}>
+                      <strong style={{ fontSize: "1.06rem" }}>
+                        {an.emoji} הבנה באנלוגיה — נושא {an.orderNumber}: {an.analogyTitleHe}
+                      </strong>
+                      <button
+                        type="button"
+                        className={styles.chipBtn}
+                        onClick={() => setOpenAnalogyTopicId(null)}
+                      >
+                        ✕ סגור
+                      </button>
+                    </div>
+                    <p style={{ fontWeight: 800, margin: "0 0 6px 0", color: "#0369a1" }}>{an.taglineHe}</p>
+                    <p style={{ margin: "0 0 12px 0", lineHeight: 1.65, fontSize: "0.92rem" }}>{an.storyHe}</p>
+
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 8, marginBottom: 10 }}>
+                      {an.mappings.map((m) => (
+                        <div
+                          key={m.conceptHe}
+                          style={{
+                            border: "1px solid rgba(148,163,184,0.4)",
+                            borderRadius: 10,
+                            padding: "9px 11px",
+                            fontSize: "0.84rem",
+                          }}
+                        >
+                          <div style={{ fontWeight: 900, marginBottom: 2 }}>⚡ {m.conceptHe}</div>
+                          <div style={{ opacity: 0.9, marginBottom: 3 }}>🌍 <strong>באנלוגיה:</strong> {m.analogyHe}</div>
+                          <div style={{ color: "#0d9488", fontWeight: 700 }}>✓ {m.takeawayHe}</div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div style={{ fontSize: "0.84rem", marginBottom: 8 }}>
+                      <strong>⚠️ גבול האנלוגיה:</strong> {an.limitHe}
+                    </div>
+                    <div style={{ fontSize: "0.83rem", marginBottom: 10 }}>
+                      <strong>🆕 דגשים ממאגר 8.1 (אוגוסט 2026):</strong>{" "}
+                      {an.v81HighlightsHe.join(" • ")}
+                    </div>
+                    <button
+                      type="button"
+                      className={styles.primaryBtn}
+                      onClick={() => {
+                        const qs = buildTopicSimulation(openAnalogyTopicId, undefined, topicDiffFilter);
+                        if (qs.length > 0) {
+                          startSession(
+                            "topic",
+                            `נושא ${an.orderNumber}: ${meta.shortTitle}`,
+                            qs,
+                            null,
+                            instantFeedbackPref,
+                          );
+                        }
+                      }}
+                    >
+                      🚀 הבנתי את האנלוגיה — התחל לתרגל ({buildTopicSimulation(openAnalogyTopicId, undefined, topicDiffFilter).length} שאלות) ←
+                    </button>
+                  </section>
+                );
+              })()}
+
               <div className={styles.topicsGrid}>
-                {LICENSING_TOPICS.map((topic) => {
+                {LICENSING_TOPICS.map((topic, idx) => {
                   const stat = overview.topicSummaries.find((s) => s.topicId === topic.id);
-                  const count = LICENSING_QUESTION_BANK.filter((q) => q.topicId === topic.id).length;
+                  const allTopicQs = LICENSING_QUESTION_BANK.filter((q) => q.topicId === topic.id);
+                  const filteredQs =
+                    topicDiffFilter === "all"
+                      ? allTopicQs
+                      : topicDiffFilter === "v81"
+                        ? allTopicQs.filter((q) => q.isNewInV81)
+                        : allTopicQs.filter((q) => (q.difficulty ?? 1) === topicDiffFilter);
+                  const an = LICENSING_TOPIC_ANALOGIES[topic.id];
                   return (
                     <article key={topic.id} className={styles.topicCard}>
                       <div>
                         <div className={styles.topicCardTop}>
-                          <span className={styles.topicIcon}>{topic.icon}</span>
+                          <span className={styles.topicIcon}>
+                            {topic.icon} <small style={{ fontSize: "0.75rem", fontWeight: 900 }}>נושא {idx + 1}</small>
+                          </span>
                           <span
                             className={`${styles.statusBadge} ${
                               stat?.status === "strong"
@@ -790,27 +966,44 @@ export function ExamPrepHub() {
                                     : styles.statusUntested
                             }`}
                           >
-                            {stat?.accuracy !== null && stat?.accuracy !== undefined ? `${stat.accuracy}%` : `${count} שאלות`}
+                            {stat?.accuracy !== null && stat?.accuracy !== undefined ? `${stat.accuracy}%` : `${allTopicQs.length} שאלות`}
                           </span>
                         </div>
                         <h4>{topic.title}</h4>
                         <p>{topic.description}</p>
+                        <div style={{ fontSize: "0.78rem", fontWeight: 700, opacity: 0.9, marginTop: 4 }}>
+                          {an.emoji} אנלוגיה: {an.analogyTitleHe.split("(")[0].trim()}
+                        </div>
                       </div>
-                      <button
-                        type="button"
-                        className={styles.secondaryBtn}
-                        onClick={() =>
-                          startSession(
-                            "topic",
-                            `נושא: ${topic.shortTitle}`,
-                            buildTopicSimulation(topic.id),
-                            null,
-                            instantFeedbackPref,
-                          )
-                        }
-                      >
-                        תרגל נושא ({count})
-                      </button>
+                      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 6 }}>
+                        <button
+                          type="button"
+                          className={styles.chipBtn}
+                          style={{ flex: "1 1 110px", padding: "7px 8px", fontSize: "0.8rem" }}
+                          onClick={() =>
+                            setOpenAnalogyTopicId((prev) => (prev === topic.id ? null : topic.id))
+                          }
+                        >
+                          {openAnalogyTopicId === topic.id ? "✓ אנלוגיה פתוחה" : "💡 למד באנלוגיה"}
+                        </button>
+                        <button
+                          type="button"
+                          className={styles.secondaryBtn}
+                          style={{ flex: "1 1 120px", padding: "7px 10px", fontSize: "0.82rem" }}
+                          disabled={filteredQs.length === 0}
+                          onClick={() =>
+                            startSession(
+                              "topic",
+                              `נושא ${idx + 1}: ${topic.shortTitle}`,
+                              buildTopicSimulation(topic.id, undefined, topicDiffFilter),
+                              null,
+                              instantFeedbackPref,
+                            )
+                          }
+                        >
+                          תרגל ({filteredQs.length})
+                        </button>
+                      </div>
                     </article>
                   );
                 })}
@@ -972,51 +1165,167 @@ export function ExamPrepHub() {
               </div>
 
               <div className={styles.qPromptBox}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 4 }}>
-                  <span style={{ fontSize: "0.78rem", fontWeight: 900, color: "#b45309" }}>
-                    {LICENSING_TOPICS.find((t) => t.id === currentQuestion.topicId)?.title}
-                  </span>
-                  <SpeakButton text={currentQuestion.prompt} label="הקרא שאלה" compact />
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 6 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                    <span style={{ fontSize: "0.78rem", fontWeight: 900, color: "#b45309" }}>
+                      {LICENSING_TOPICS.find((t) => t.id === currentQuestion.topicId)?.title}
+                    </span>
+                    {currentQuestion.difficulty && (
+                      <span
+                        style={{
+                          background: LICENSING_DIFFICULTY_META[currentQuestion.difficulty].color,
+                          color: "#ffffff",
+                          borderRadius: 999,
+                          padding: "2px 9px",
+                          fontSize: "0.72rem",
+                          fontWeight: 800,
+                        }}
+                      >
+                        {LICENSING_DIFFICULTY_META[currentQuestion.difficulty].labelHe}
+                      </span>
+                    )}
+                    {currentQuestion.isNewInV81 && (
+                      <span
+                        style={{
+                          background: "#0284c7",
+                          color: "#ffffff",
+                          borderRadius: 999,
+                          padding: "2px 9px",
+                          fontSize: "0.72rem",
+                          fontWeight: 800,
+                        }}
+                      >
+                        🆕 חדש 8.1
+                      </span>
+                    )}
+                  </div>
+                  <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
+                    {currentQuestion.analogyHint && session.mode !== "mock" && (
+                      <button
+                        type="button"
+                        className={styles.chipBtn}
+                        style={{ padding: "4px 10px", fontSize: "0.76rem" }}
+                        onClick={() => setShowAnalogyHintInSession((v) => !v)}
+                      >
+                        💡 {showAnalogyHintInSession ? "הסתר אנלוגיה" : "רמז באנלוגיה"}
+                      </button>
+                    )}
+                    <SpeakButton text={currentQuestion.prompt} label="הקרא שאלה" compact />
+                  </div>
                 </div>
                 <h3>{currentQuestion.prompt}</h3>
+                {showAnalogyHintInSession && currentQuestion.analogyHint && (
+                  <div
+                    style={{
+                      marginTop: 8,
+                      padding: "8px 12px",
+                      borderRadius: 10,
+                      borderRight: "4px solid #0284c7",
+                      background: "rgba(2,132,199,0.09)",
+                      fontSize: "0.86rem",
+                      fontWeight: 700,
+                    }}
+                  >
+                    {LICENSING_TOPIC_ANALOGIES[currentQuestion.topicId].emoji}{" "}
+                    <strong>תחשוב על זה באנלוגיה:</strong> {currentQuestion.analogyHint}
+                  </div>
+                )}
               </div>
 
               <ExamScratchpad questionKey={currentQuestion.id} compact />
 
-              <div className={styles.optionsList}>
-                {currentQuestion.options.map((opt, idx) => {
-                  const chosen = session.answers[currentQuestion.id];
-                  const showInstant = session.instantCheck && chosen !== undefined;
-                  const isCorrect = idx === currentQuestion.correctIndex;
-                  const isSelected = chosen === idx;
-                  const cls = showInstant
-                    ? isCorrect
-                      ? styles.optionCorrect
-                      : isSelected
-                        ? styles.optionWrong
-                        : ""
-                    : isSelected
-                      ? styles.optionSelected
-                      : "";
-                  const letters = ["א׳", "ב׳", "ג׳", "ד׳"];
+              {(() => {
+                const useOpenRecall =
+                  session.mode !== "mock" &&
+                  session.answers[currentQuestion.id] === undefined &&
+                  !revealedOptionsMap[currentQuestion.id] &&
+                  (practiceFormat === "open" ||
+                    (practiceFormat === "mixed" && session.currentIndex % 2 === 1));
+
+                if (useOpenRecall) {
                   return (
-                    <button
-                      key={`${currentQuestion.id}-${idx}`}
-                      type="button"
-                      className={`${styles.optionBtn} ${cls}`}
-                      onClick={() =>
-                        setSession({
-                          ...session,
-                          answers: { ...session.answers, [currentQuestion.id]: idx },
-                        })
-                      }
+                    <div
+                      style={{
+                        border: "1.5px dashed #0284c7",
+                        borderRadius: 14,
+                        padding: "14px 16px",
+                        marginBottom: 14,
+                        background: "rgba(2,132,199,0.05)",
+                      }}
                     >
-                      <span className={styles.optIndex}>{letters[idx]}</span>
-                      <span>{opt}</span>
-                    </button>
+                      <div style={{ fontWeight: 900, fontSize: "0.9rem", marginBottom: 6 }}>
+                        ✍️ תרגול פתוח (לפני האפשרויות האמריקאיות): נסחו תשובה או חישוב משלכם
+                      </div>
+                      <textarea
+                        rows={2}
+                        value={openRecallDrafts[currentQuestion.id] ?? ""}
+                        onChange={(e) =>
+                          setOpenRecallDrafts((prev) => ({
+                            ...prev,
+                            [currentQuestion.id]: e.target.value,
+                          }))
+                        }
+                        placeholder="כתבו כאן בקצרה את התשובה או הדרך שלכם, ואז חשפו את 4 האפשרויות לבחירה ובדיקה..."
+                        style={{
+                          width: "100%",
+                          padding: "10px 12px",
+                          borderRadius: 10,
+                          border: "1px solid #94a3b8",
+                          fontFamily: "inherit",
+                          fontSize: "0.92rem",
+                          marginBottom: 10,
+                        }}
+                      />
+                      <button
+                        type="button"
+                        className={styles.primaryBtn}
+                        onClick={() =>
+                          setRevealedOptionsMap((prev) => ({ ...prev, [currentQuestion.id]: true }))
+                        }
+                      >
+                        👁️ חשוף את 4 האפשרויות האמריקאיות ובחור תשובה
+                      </button>
+                    </div>
                   );
-                })}
-              </div>
+                }
+
+                return (
+                  <div className={styles.optionsList}>
+                    {currentQuestion.options.map((opt, idx) => {
+                      const chosen = session.answers[currentQuestion.id];
+                      const showInstant = session.instantCheck && chosen !== undefined;
+                      const isCorrect = idx === currentQuestion.correctIndex;
+                      const isSelected = chosen === idx;
+                      const cls = showInstant
+                        ? isCorrect
+                          ? styles.optionCorrect
+                          : isSelected
+                            ? styles.optionWrong
+                            : ""
+                        : isSelected
+                          ? styles.optionSelected
+                          : "";
+                      const letters = ["א׳", "ב׳", "ג׳", "ד׳"];
+                      return (
+                        <button
+                          key={`${currentQuestion.id}-${idx}`}
+                          type="button"
+                          className={`${styles.optionBtn} ${cls}`}
+                          onClick={() =>
+                            setSession({
+                              ...session,
+                              answers: { ...session.answers, [currentQuestion.id]: idx },
+                            })
+                          }
+                        >
+                          <span className={styles.optIndex}>{letters[idx]}</span>
+                          <span>{opt}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                );
+              })()}
 
               {session.instantCheck && session.answers[currentQuestion.id] !== undefined && (
                 <div className={styles.explanationBox} role="status" aria-live="polite">
@@ -1026,6 +1335,11 @@ export function ExamPrepHub() {
                       : "❌ שגוי — שים לב להסבר: "}
                   </strong>
                   {currentQuestion.explanation}
+                  {currentQuestion.analogyHint && (
+                    <div style={{ marginTop: "0.35rem", fontSize: "0.84rem", fontWeight: 700 }}>
+                      💡 באנלוגיה: {currentQuestion.analogyHint}
+                    </div>
+                  )}
                   <div style={{ marginTop: "0.35rem", fontSize: "0.82rem", color: "#0369a1", fontWeight: 800 }}>
                     סימוכין: {currentQuestion.reference}
                   </div>
@@ -1140,7 +1454,7 @@ export function ExamPrepHub() {
           </div>
 
           <h3 style={{ margin: "0 0 0.7rem", fontSize: "1.02rem", fontWeight: 900 }}>
-            פירוט שליטה ב-8 תחומי חשמלאי מוסמך
+            פירוט שליטה ב-10 תחומי הרישוי (מאגר 8.1)
           </h3>
           <div className={styles.strengthGrid}>
             {overview.topicSummaries.map((topic) => {
