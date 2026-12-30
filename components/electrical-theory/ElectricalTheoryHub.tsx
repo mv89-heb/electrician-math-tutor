@@ -21,8 +21,9 @@ import { CHAPTER_9_ELECTROMAGNETISM } from "./chapter9Electromagnetism";
 import { DynamicPracticePanel } from "./DynamicPracticePanel";
 import { ExamStrategyPanel } from "./ExamStrategyPanel";
 import { FourStepPracticePanel } from "./FourStepPracticePanel";
+import { OrganizedSyllabusPanel } from "./OrganizedSyllabusPanel";
 import styles from "./ElectricalTheoryHub.module.css";
-import { TheoryChapterView } from "./TheoryChapterView";
+import { TheoryChapterView, type ChapterTutorTab } from "./TheoryChapterView";
 import type { ChapterDefinition } from "./types";
 import { useElectricalTheoryProgress } from "./useElectricalTheoryProgress";
 import { VirtualMultimeterLab } from "./VirtualMultimeterLab";
@@ -45,15 +46,15 @@ const CHAPTER_META: Array<{
   subtitle: string;
   keywords: string;
 }> = [
-  { id: "electrostatics", num: 1, title: "מטענים, כוחות ושדות", subtitle: "1-1 עד 1-10 • אלקטרוסטטיקה וקולון", keywords: "מטען יון קטיון אניון קולון שדה 1-1 1-10" },
-  { id: "ohms-law", num: 2, title: "מתח, זרם, התנגדות וחוק אוהם", subtitle: "2-1 עד 2-10 • מוליכים, צפיפות זרם וטמפרטורה", keywords: "אוהם זרם מתח התנגדות נחושת אלומיניום מוליך סימנס צפיפות טמפרטורה 2-1" },
-  { id: "dc-circuits", num: 3, title: "מעגלי זרם ישר וקירכהוף", subtitle: "3-1 עד 3-11 • טורי, מקבילי, ויטסטון, סוללות ו-Δ→Y", keywords: "טורי מקבילי מעורב מחלק מתח זרם קירכהוף כאמ סוללות ויטסטון כוכב משולש 3-1" },
-  { id: "power-energy", num: 4, title: "הספק, אנרגיה, חום ונצילות", subtitle: "4-1 עד 4-8 • kWh, ג׳אול, נצילות ודוד מים", keywords: "הספק וואט אנרגיה קוטש kwh גאול חום נצילות דוד 4-1" },
-  { id: "ac-circuits", num: 5, title: "זרם חילופין (AC), RLC ועכבה", subtitle: "5-1 עד 5-8 • RMS, היגבים, תהודה", keywords: "סינוס תדר 50hz rms סליל קבל עכבה תהודה cos 5-1" },
-  { id: "three-phase", num: 6, title: "מערכות תלת־פאזיות (Y / Δ)", subtitle: "6-1 עד 6-6 • כוכב, משולש והספק 3~", keywords: "תלת פאזי כוכב משולש 400v אפס 120 6-1" },
-  { id: "transients", num: 7, title: "תופעות מעבר RC / RL (τ)", subtitle: "7-1 עד 7-6 • טעינה, פריקה ואנרגיה", keywords: "קבוע זמן tau טעינה פריקה קבל סליל מעבר rc rl 7-1" },
-  { id: "power-factor-drop", num: 8, title: "שיפור cos φ, מפל מתח ותבנין", subtitle: "8-1 עד 8-6 • קבלים, ΔU% ו-Y↔Δ", keywords: "שיפור גורם הספק מפל מתח כבל תבנין משולש כוכב 8-1" },
-  { id: "electromagnetism", num: 9, title: "אלקטרומגנטיות, פאראדיי ושנאי", subtitle: "9-1 עד 9-6 • שטף, לורנץ ושנאי", keywords: "מגנט שטף טסלה וובר לורנץ פאראדיי לנץ שנאי 9-1" },
+  { id: "electrostatics", num: 1, title: "מטענים, כוחות ושדות", subtitle: "⛵ רוח במפרש • 50 תרגילים מדורגים", keywords: "מטען יון קטיון אניון קולון שדה אנלוגיה 1-1 1-10" },
+  { id: "ohms-law", num: 2, title: "מתח, זרם, התנגדות וחוק אוהם", subtitle: "🚰 מערכת מים בלחץ • 50 תרגילים מדורגים", keywords: "אוהם זרם מתח התנגדות נחושת אלומיניום מוליך סימנס צפיפות טמפרטורה אנלוגיה 2-1" },
+  { id: "dc-circuits", num: 3, title: "מעגלי זרם ישר וקירכהוף", subtitle: "🛣️ קופות בסופר ואגרה • 50 תרגילים מדורגים", keywords: "טורי מקבילי מעורב מחלק מתח זרם קירכהוף כאמ סוללות ויטסטון כוכב משולש אנלוגיה 3-1" },
+  { id: "power-energy", num: 4, title: "הספק, אנרגיה, חום ונצילות", subtitle: "🚗 מנוע רכב ודלק • 50 תרגילים מדורגים", keywords: "הספק וואט אנרגיה קוטש kwh גאול חום נצילות דוד אנלוגיה 4-1" },
+  { id: "ac-circuits", num: 5, title: "זרם חילופין (AC), RLC ועכבה", subtitle: "🪚 מסור דו-כיווני + 90° • 50 תרגילים מדורגים", keywords: "סינוס תדר 50hz rms סליל קבל עכבה תהודה cos אנלוגיה 5-1" },
+  { id: "three-phase", num: 6, title: "מערכות תלת־פאזיות (Y / Δ)", subtitle: "⚙️ 3 בוכנות ב-120° • 50 תרגילים מדורגים", keywords: "תלת פאזי כוכב משולש 400v אפס 120 אנלוגיה 6-1" },
+  { id: "transients", num: 7, title: "תופעות מעבר RC / RL (τ)", subtitle: "🪣 מילוי דלי דרך ברז • 50 תרגילים מדורגים", keywords: "קבוע זמן tau טעינה פריקה קבל סליל מעבר rc rl אנלוגיה 7-1" },
+  { id: "power-factor-drop", num: 8, title: "שיפור cos φ, מפל מתח ותבנין", subtitle: "🍺 כוס בירה + צינור ארוך • 50 תרגילים מדורגים", keywords: "שיפור גורם הספק מפל מתח כבל תבנין משולש כוכב אנלוגיה 8-1" },
+  { id: "electromagnetism", num: 9, title: "אלקטרומגנטיות, פאראדיי ושנאי", subtitle: "🚲 הילוכים באופניים • 50 תרגילים מדורגים", keywords: "מגנט שטף טסלה וובר לורנץ פאראדיי לנץ שנאי אנלוגיה 9-1" },
 ];
 
 const CHAPTER_STAGES: Array<{
@@ -66,7 +67,7 @@ const CHAPTER_STAGES: Array<{
   { stageId: "stage-3", label: "שלב ג׳ • מעברים, תכנון ומגנטיות", chapters: ["transients", "power-factor-drop", "electromagnetism"] },
 ];
 
-type HubMode = "chapters" | "four-steps" | "dynamic" | "multimeter" | "exam";
+type HubMode = "chapters" | "syllabus" | "four-steps" | "dynamic" | "multimeter" | "exam";
 
 function getChapterCorrectMap(id: ElectricalTheoryChapterId): Record<string, number> {
   if (id === "electrostatics") return QUIZ_CORRECT_ANSWERS;
@@ -98,6 +99,10 @@ export function ElectricalTheoryHub({
 }) {
   const [hubMode, setHubMode] = useState<HubMode>(initialMode);
   const [activeChapter, setActiveChapter] = useState<ElectricalTheoryChapterId>(initialChapter);
+  const [chapterTabState, setChapterTabState] = useState<{
+    tab: ChapterTutorTab;
+    nonce: number;
+  }>({ tab: "formulas", nonce: 0 });
   const [searchQuery, setSearchQuery] = useState("");
   const [backupMessage, setBackupMessage] = useState<string | null>(null);
 
@@ -230,12 +235,12 @@ export function ElectricalTheoryHub({
         <header className={styles.hubHero}>
           <div className={styles.hubHeroTop}>
             <div>
-              <div className={styles.hubEyebrow}>⚡ מסלול מלא • 9 פרקי תורת החשמל</div>
+              <div className={styles.hubEyebrow}>⚡ מסלול מלא • 9 נושאים × 50 תרגילים (450 תרגילים) + אנלוגיות חיות</div>
               <h1>לומדת תורת החשמל המלאה (פרקים 1 עד 9)</h1>
               <p>
-                מיצוי מלא של תורת החשמל לחשמלאי מוסמך: 9 פרקים מונפשים, 75 תרגילים פתורים בכתיב
-                מחברת (RTL/LTR מבודד), 17+ מעבדות HTML5 Canvas, מחולל תרגילים דינמי, מולטימטר
-                וירטואלי ומבחן מסכם עם טיימר.
+                מיצוי מלא של תורת החשמל לחשמלאי מוסמך: 9 נושאים מסודרים עם <strong>מעבדת אנלוגיות חיה מהחיים</strong>,{" "}
+                <strong>בנק 450 תרגילים מדורגים (50 לכל נושא ב-3 רמות קושי)</strong>, 75 תרגילים פתורים
+                במחברת (RTL/LTR מבודד), 17+ מעבדות Canvas, מולטימטר וירטואלי ומבחן מסכם.
               </p>
             </div>
             <div className={styles.masteryBox}>
@@ -309,6 +314,7 @@ export function ElectricalTheoryHub({
             {(
               [
                 ["chapters", "📚 9 פרקי הלימוד"],
+                ["syllabus", "🗂️ סילבוס מסודר (450 תרגילים + אנלוגיות)"],
                 ["four-steps", "🔤 שיטת 4 הצעדים (מצא את האותיות)"],
                 ["dynamic", "🎲 תרגול אינסופי (אבחון טעויות)"],
                 ["multimeter", "🛠️ מולטימטר ואיתור תקלות"],
@@ -419,9 +425,16 @@ export function ElectricalTheoryHub({
         {hubMode === "chapters" && (
           <>
             {activeChapter === "electrostatics" ? (
-              <ChargesFieldsTutor />
+              <ChargesFieldsTutor
+                key={`electrostatics-${chapterTabState.nonce}`}
+                initialTab={chapterTabState.tab}
+              />
             ) : (
-              <TheoryChapterView key={activeChapter} chapter={CHAPTER_DEFS[activeChapter]} />
+              <TheoryChapterView
+                key={`${activeChapter}-${chapterTabState.nonce}`}
+                chapter={CHAPTER_DEFS[activeChapter]}
+                initialTab={chapterTabState.tab}
+              />
             )}
             <nav
               aria-label="ניווט בין פרקי תורת החשמל"
@@ -506,6 +519,17 @@ export function ElectricalTheoryHub({
               )}
             </nav>
           </>
+        )}
+
+        {hubMode === "syllabus" && (
+          <OrganizedSyllabusPanel
+            onOpenTopic={(chapterId, tab) => {
+              setActiveChapter(chapterId);
+              setChapterTabState((prev) => ({ tab, nonce: prev.nonce + 1 }));
+              setHubMode("chapters");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          />
         )}
 
         {hubMode === "four-steps" && <FourStepPracticePanel chapterId="all" />}

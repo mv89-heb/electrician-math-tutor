@@ -67,7 +67,7 @@ export function computeLicensingReadiness(input: ReadinessInput): ReadinessSumma
       score,
       levelLabel,
       nextActionTitle: "בצע סימולציית Quick 10 ראשונה",
-      nextActionDesc: "10 שאלות מהירות ב-8 תחומי חשמלאי מוסמך שימפו את החוזקות והחולשות שלך ביומן.",
+      nextActionDesc: "10 שאלות מהירות ב-10 תחומי הרישוי (מאגר 8.1) שימפו את החוזקות והחולשות שלך ביומן.",
       nextActionHref: "/exam-prep?tab=sims",
     };
   }
@@ -120,7 +120,11 @@ export function getRemediationLinkForTopic(topicId: LicensingTopicId): {
     case "ev-charging":
       return { label: "🚗 פתח סימולטור עמדת EV + DLM ו-6mA DC", href: "/exam-prep?tab=visuals" };
     case "pv-solar":
-      return { label: "☀️ קרא תקציר הנחיות PV סולארי", href: "/exam-prep?tab=regs" };
+      return { label: "☀️ קרא תקציר PV ואגירת אנרגיה BESS", href: "/exam-prep?tab=regs" };
+    case "transformers-mv":
+      return { label: "🏭 תרגל שנאים, %Uk ומתח גבוה", href: "/electrical-theory?chapter=electromagnetism" };
+    case "backup-power-quality":
+      return { label: "🔄 תרגל שיפור cos φ, גנרטורים ואיכות חשמל", href: "/electrical-theory?chapter=power-factor-drop" };
     case "regulations":
     default:
       return { label: "🃏 שנן סמכויות וערכי סף בכרטיסיות", href: "/exam-prep?tab=flashcards" };

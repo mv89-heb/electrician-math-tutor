@@ -49,6 +49,12 @@ import {
   SUBJECT_PROGRESS_STORAGE_KEY,
   type SubjectProgress,
 } from "./subject-progress";
+import {
+  emptyTopicBankProgress,
+  parseTopicBankProgress,
+  TOPIC_BANK_STORAGE_KEY,
+  type TopicBankProgress,
+} from "./topic-exercise-bank";
 
 export const MATH_LEARNING_STORAGE_KEY = "electrician-math-learning";
 export const STUDY_STREAK_STORAGE_KEY = "sparky-study-streak-v1";
@@ -96,6 +102,7 @@ export type SystemBackupPayload = {
   mathLearning: LearningState;
   subjectProgress: SubjectProgress;
   electricalTheory: ElectricalTheoryProgress;
+  topicBankProgress?: TopicBankProgress;
   examJournal?: ExamJournalState;
   flashcards?: FlashcardsProgressState;
   fourStepCompleted?: string[];
@@ -114,6 +121,9 @@ export function createSystemBackup(storage: Storage | null): SystemBackupPayload
   );
   const electricalTheory = parseElectricalTheoryProgress(
     storage ? storage.getItem(ELECTRICAL_THEORY_STORAGE_KEY) : null,
+  );
+  const topicBankProgress = parseTopicBankProgress(
+    storage ? storage.getItem(TOPIC_BANK_STORAGE_KEY) : null,
   );
   const examJournal = parseExamJournal(
     storage ? storage.getItem(EXAM_JOURNAL_STORAGE_KEY) : null,
@@ -149,6 +159,7 @@ export function createSystemBackup(storage: Storage | null): SystemBackupPayload
     mathLearning,
     subjectProgress,
     electricalTheory,
+    topicBankProgress,
     examJournal,
     flashcards,
     fourStepCompleted,
@@ -198,6 +209,10 @@ export function parseSystemBackupJson(raw: string): ParsedBackupResult {
       parsed.electricalTheory ? JSON.stringify(parsed.electricalTheory) : null,
     );
 
+    const topicBankProgress = parseTopicBankProgress(
+      parsed.topicBankProgress ? JSON.stringify(parsed.topicBankProgress) : null,
+    );
+
     const examJournal = parseExamJournal(
       parsed.examJournal ? JSON.stringify(parsed.examJournal) : null,
     );
@@ -235,6 +250,7 @@ export function parseSystemBackupJson(raw: string): ParsedBackupResult {
         mathLearning,
         subjectProgress,
         electricalTheory,
+        topicBankProgress,
         examJournal,
         flashcards,
         fourStepCompleted,
@@ -256,6 +272,10 @@ export function applySystemBackup(storage: Storage | null, payload: SystemBackup
   saveLearningState(storage, payload.mathLearning);
   storage.setItem(SUBJECT_PROGRESS_STORAGE_KEY, JSON.stringify(payload.subjectProgress));
   storage.setItem(ELECTRICAL_THEORY_STORAGE_KEY, JSON.stringify(payload.electricalTheory));
+  storage.setItem(
+    TOPIC_BANK_STORAGE_KEY,
+    JSON.stringify(payload.topicBankProgress ?? emptyTopicBankProgress()),
+  );
   storage.setItem(
     EXAM_JOURNAL_STORAGE_KEY,
     JSON.stringify(payload.examJournal ?? emptyExamJournal()),
@@ -300,6 +320,7 @@ export function clearAllSystemProgress(storage: Storage | null): void {
   saveLearningState(storage, { ...emptyLearningState });
   storage.setItem(SUBJECT_PROGRESS_STORAGE_KEY, JSON.stringify({ ...emptySubjectProgress }));
   storage.setItem(ELECTRICAL_THEORY_STORAGE_KEY, JSON.stringify(emptyElectricalTheoryProgress()));
+  storage.setItem(TOPIC_BANK_STORAGE_KEY, JSON.stringify(emptyTopicBankProgress()));
   storage.setItem(EXAM_JOURNAL_STORAGE_KEY, JSON.stringify(emptyExamJournal()));
   storage.setItem(FLASHCARDS_STORAGE_KEY, JSON.stringify(emptyFlashcardsProgress()));
   storage.setItem(FOUR_STEP_STORAGE_KEY, JSON.stringify([]));

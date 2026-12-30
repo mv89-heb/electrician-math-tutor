@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { scoreQuizMap } from "../../lib/electrical-theory-progress";
 import styles from "../ChargesFieldsTutor.module.css";
 import { FourStepPracticePanel } from "./FourStepPracticePanel";
+import { TopicAnalogyLab } from "./TopicAnalogyLab";
+import { TopicExerciseBankPanel } from "./TopicExerciseBankPanel";
 import type { ChapterDefinition } from "./types";
 import {
   clearElectricalTheoryChapter,
@@ -12,10 +14,16 @@ import {
 } from "./useElectricalTheoryProgress";
 
 const HEBREW_LETTERS = ["א׳", "ב׳", "ג׳", "ד׳"] as const;
-type TutorTab = "formulas" | "four-steps" | "notebook" | "lab" | "quiz";
+export type ChapterTutorTab = "analogy" | "formulas" | "bank" | "four-steps" | "notebook" | "lab" | "quiz";
 
-export function TheoryChapterView({ chapter }: { chapter: ChapterDefinition }) {
-  const [activeTab, setActiveTab] = useState<TutorTab>("formulas");
+export function TheoryChapterView({
+  chapter,
+  initialTab = "formulas",
+}: {
+  chapter: ChapterDefinition;
+  initialTab?: ChapterTutorTab;
+}) {
+  const [activeTab, setActiveTab] = useState<ChapterTutorTab>(initialTab);
   const [animRunning, setAnimRunning] = useState(true);
   const [pendingScrollExId, setPendingScrollExId] = useState<string | null>(null);
   const progress = useElectricalTheoryProgress();
@@ -164,12 +172,32 @@ export function TheoryChapterView({ chapter }: { chapter: ChapterDefinition }) {
           <button
             type="button"
             role="tab"
+            aria-selected={activeTab === "analogy"}
+            className={`${styles.tabBtn} ${activeTab === "analogy" ? styles.tabBtnActive : ""}`}
+            onClick={() => setActiveTab("analogy")}
+          >
+            <span>💡</span>
+            <span>הבנה באנלוגיה</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
             aria-selected={activeTab === "formulas"}
             className={`${styles.tabBtn} ${activeTab === "formulas" ? styles.tabBtnActive : ""}`}
             onClick={() => setActiveTab("formulas")}
           >
             <span>📐</span>
             <span>דף נוסחאות וקבועים</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "bank"}
+            className={`${styles.tabBtn} ${activeTab === "bank" ? styles.tabBtnActive : ""}`}
+            onClick={() => setActiveTab("bank")}
+          >
+            <span>📝</span>
+            <span>בנק 50 תרגילים מדורגים</span>
           </button>
           <button
             type="button"
@@ -216,6 +244,21 @@ export function TheoryChapterView({ chapter }: { chapter: ChapterDefinition }) {
 
       {/* BODY */}
       <div className={styles.bodyContainer}>
+        {/* TAB 0: INTERACTIVE ANALOGY LAB */}
+        {activeTab === "analogy" && (
+          <TopicAnalogyLab
+            chapterId={chapter.chapterId}
+            animRunning={animRunning}
+            onGoToFormulas={() => setActiveTab("formulas")}
+            onGoToBank={() => setActiveTab("bank")}
+          />
+        )}
+
+        {/* TAB: 50 GRADED EXERCISES BANK */}
+        {activeTab === "bank" && (
+          <TopicExerciseBankPanel chapterId={chapter.chapterId} />
+        )}
+
         {/* TAB 1: FORMULAS & CONSTANTS */}
         {activeTab === "formulas" && (
           <div>
@@ -230,13 +273,27 @@ export function TheoryChapterView({ chapter }: { chapter: ChapterDefinition }) {
               <p style={{ fontSize: "0.95rem", color: "#334155", margin: 0 }}>
                 מזהים את <strong>הנתונים ומילות המפתח</strong> בשאלה ובוחרים מיד את הנוסחה המתאימה:
               </p>
-              <div style={{ marginTop: 10 }}>
+              <div style={{ marginTop: 10, display: "flex", flexWrap: "wrap", gap: 8 }}>
+                <button
+                  type="button"
+                  className={`${styles.actionBtn} ${styles.actionBtnTeal}`}
+                  onClick={() => setActiveTab("analogy")}
+                >
+                  💡 חדש בנושא? הבן קודם דרך אנלוגיה חיה מהחיים ←
+                </button>
                 <button
                   type="button"
                   className={styles.actionBtn}
+                  onClick={() => setActiveTab("bank")}
+                >
+                  📝 בנק 50 תרגילים מדורגים לפי רמת קושי ←
+                </button>
+                <button
+                  type="button"
+                  className={`${styles.actionBtn} ${styles.actionBtnLight}`}
                   onClick={() => setActiveTab("four-steps")}
                 >
-                  🔤 עמוס מדי? תרגל ישר בשיטת 4 הצעדים (מצא את האותיות) ←
+                  🔤 תרגול 4 צעדים (מצא את האותיות) ←
                 </button>
               </div>
               <div className={styles.decisionGrid}>
