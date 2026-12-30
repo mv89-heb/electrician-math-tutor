@@ -49,6 +49,7 @@ import {
 } from "./AdvancedFieldLabs";
 import { LICENSED_FLASHCARDS } from "../../lib/flashcards";
 import { INTERPRETATION_RULINGS } from "../../lib/interpretations-committee";
+import { ExamCheatSheetPanel } from "./ExamCheatSheetPanel";
 import { FlashcardsDeck } from "./FlashcardsDeck";
 import { SingleLinePanelBuilder } from "./SingleLinePanelBuilder";
 import { SketchingTrainerLab } from "./SketchingTrainerLab";
@@ -387,6 +388,7 @@ export function ExamPrepHub() {
   const [revealedOptionsMap, setRevealedOptionsMap] = useState<Record<string, boolean>>({});
   const [openRecallDrafts, setOpenRecallDrafts] = useState<Record<string, string>>({});
   const [showAnalogyHintInSession, setShowAnalogyHintInSession] = useState(false);
+  const [formulaSubView, setFormulaSubView] = useState<"tricks" | "booklet">("tricks");
 
   const sessionRunning = Boolean(session && !session.finishedRecord);
   const sessionRef = useRef<ActiveExamSession | null>(session);
@@ -537,21 +539,33 @@ export function ExamPrepHub() {
       <section className={`${styles.hero} ${session && activeTab === "sims" ? styles.heroCompact : ""}`}>
         <div className={styles.heroTop}>
           <span className={styles.badgePill}>🏅 מאגר משרד העבודה גרסה 8.1 • 500 שאלות • 10 נושאים</span>
-          <button
-            type="button"
-            className={styles.tealBtn}
-            onClick={() =>
-              startSession(
-                "quick10",
-                overview.weakTopics.length > 0 ? "Quick 10 ממוקד נושאים חלשים" : "Quick 10 מאוזן",
-                buildQuick10(overview.weakTopics.map((t) => t.topicId)),
-                null,
-                instantFeedbackPref,
-              )
-            }
-          >
-            ⚡ התחל Quick 10 עכשיו
-          </button>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+            <button
+              type="button"
+              className={styles.secondaryBtn}
+              onClick={() => {
+                setFormulaSubView("tricks");
+                setActiveTab("formulas");
+              }}
+            >
+              🧠 שטיקים וזיכרון מהיר
+            </button>
+            <button
+              type="button"
+              className={styles.tealBtn}
+              onClick={() =>
+                startSession(
+                  "quick10",
+                  overview.weakTopics.length > 0 ? "Quick 10 ממוקד נושאים חלשים" : "Quick 10 מאוזן",
+                  buildQuick10(overview.weakTopics.map((t) => t.topicId)),
+                  null,
+                  instantFeedbackPref,
+                )
+              }
+            >
+              ⚡ התחל Quick 10 עכשיו
+            </button>
+          </div>
         </div>
 
         <h1>מרכז ההכנה למבחן רישוי חשמלאי מוסמך (מאגר 8.1)</h1>
@@ -1852,67 +1866,90 @@ export function ExamPrepHub() {
       )}
 
       {/* ===================================================================
-          TAB 5: EXTENDED FORMULA BOOKLET & EXAM TIPS (PRINTABLE)
+          TAB 5: SIMPLE EXAM TRICKS + EXTENDED FORMULA BOOKLET (PRINTABLE)
          =================================================================== */}
       {activeTab === "formulas" && (
         <section className={styles.card}>
           <div className={styles.cardHead}>
             <div>
               <h2>📐 נוסחאון מורחב וטיפים למבחן חשמלאי מוסמך</h2>
-              <p>ריכוז הנוסחאות השימושיות ביותר מתורת החשמל ותכנון מתקנים, כולל טבלת תחיליות SI (טרה עד פיקו).</p>
+              <p>שטיקים בשפה הכי פשוטה שיש, 15 מספרי ברזל עם מצב בחינה עצמית, הנוסחאון המלא וטבלת תחיליות SI.</p>
             </div>
             <div className={styles.chipRow}>
-              <input
-                type="search"
-                className={styles.searchInput}
-                placeholder="סנן נוסחה (למשל: מפל מתח, LSI, שנאי, 5 אוהם)…"
-                value={formulaQuery}
-                onChange={(e) => setFormulaQuery(e.target.value)}
-              />
+              <button
+                type="button"
+                className={`${styles.chipBtn} ${formulaSubView === "tricks" ? styles.chipBtnActive : ""}`}
+                onClick={() => setFormulaSubView("tricks")}
+              >
+                🧠 שטיקים ומספרי ברזל (הכי פשוט!)
+              </button>
+              <button
+                type="button"
+                className={`${styles.chipBtn} ${formulaSubView === "booklet" ? styles.chipBtnActive : ""}`}
+                onClick={() => setFormulaSubView("booklet")}
+              >
+                📐 נוסחאון מלא ותחיליות SI
+              </button>
               <button type="button" className={styles.secondaryBtn} onClick={() => window.print()}>
-                🖨️ הדפס נוסחאון
+                🖨️ הדפס לכיס / PDF
               </button>
             </div>
           </div>
 
-          <div className={styles.formulaGrid}>
-            {filteredFormulas.map((item) => (
-              <article key={item.id} className={styles.formulaCard}>
-                <span style={{ fontSize: "0.78rem", fontWeight: 800, color: "#0369a1" }}>{item.category}</span>
-                <h3>{item.title}</h3>
-                <div className={styles.formulaEqRow}>{item.equation}</div>
-                <div className={styles.formulaTip}>💡 {item.tip}</div>
-              </article>
-            ))}
-          </div>
+          {formulaSubView === "tricks" ? (
+            <ExamCheatSheetPanel />
+          ) : (
+            <>
+              <div style={{ marginBottom: "0.9rem" }}>
+                <input
+                  type="search"
+                  className={styles.searchInput}
+                  placeholder="סנן נוסחה (למשל: מפל מתח, LSI, שנאי, 5 אוהם)…"
+                  value={formulaQuery}
+                  onChange={(e) => setFormulaQuery(e.target.value)}
+                />
+              </div>
 
-          <div style={{ marginTop: "1.35rem" }}>
-            <h3 style={{ margin: "0 0 0.6rem", fontSize: "1.02rem", fontWeight: 900 }}>
-              טבלת תחיליות SI (מטרה ועד פיקו) — חובה להמרות יחידות במבחן
-            </h3>
-            <div style={{ overflowX: "auto" }}>
-              <table className={styles.siTable}>
-                <thead>
-                  <tr>
-                    <th>תחילית</th>
-                    <th>סימול</th>
-                    <th>חזקת 10</th>
-                    <th>דוגמה בחשמל</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {SI_PREFIXES.map((p) => (
-                    <tr key={p.sym}>
-                      <td>{p.name}</td>
-                      <td dir="ltr">{p.sym}</td>
-                      <td dir="ltr">{p.pow}</td>
-                      <td dir="ltr">{p.example}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+              <div className={styles.formulaGrid}>
+                {filteredFormulas.map((item) => (
+                  <article key={item.id} className={styles.formulaCard}>
+                    <span style={{ fontSize: "0.78rem", fontWeight: 800, color: "#0369a1" }}>{item.category}</span>
+                    <h3>{item.title}</h3>
+                    <div className={styles.formulaEqRow}>{item.equation}</div>
+                    <div className={styles.formulaTip}>💡 {item.tip}</div>
+                  </article>
+                ))}
+              </div>
+
+              <div style={{ marginTop: "1.35rem" }}>
+                <h3 style={{ margin: "0 0 0.6rem", fontSize: "1.02rem", fontWeight: 900 }}>
+                  טבלת תחיליות SI (מטרה ועד פיקו) — חובה להמרות יחידות במבחן
+                </h3>
+                <div style={{ overflowX: "auto" }}>
+                  <table className={styles.siTable}>
+                    <thead>
+                      <tr>
+                        <th>תחילית</th>
+                        <th>סימול</th>
+                        <th>חזקת 10</th>
+                        <th>דוגמה בחשמל</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {SI_PREFIXES.map((p) => (
+                        <tr key={p.sym}>
+                          <td>{p.name}</td>
+                          <td dir="ltr">{p.sym}</td>
+                          <td dir="ltr">{p.pow}</td>
+                          <td dir="ltr">{p.example}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </>
+          )}
         </section>
       )}
 
