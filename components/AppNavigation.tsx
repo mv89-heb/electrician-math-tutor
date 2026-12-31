@@ -17,12 +17,15 @@ import {
   Layers3,
   Menu,
   Moon,
+  MoonStar,
   PanelRightClose,
   PanelRightOpen,
   Pause,
   Play,
   Search,
+  Sparkles,
   Sun,
+  Wrench,
   X,
   Zap,
 } from "lucide-react";
@@ -34,6 +37,7 @@ import {
   useAccessibilityPrefs,
   type FontScale,
 } from "../lib/user-preferences";
+import { recordLastStudyLocation, useMistakeBank } from "../lib/study-experience-store";
 
 const FOCUS_MODE_STORAGE_KEY = "sparky-focus-mode-v1";
 const FOCUS_MODE_EVENT = "sparky-focus-mode-change";
@@ -64,44 +68,95 @@ function writeFocusMode(next: boolean) {
   }
 }
 
-const items = [
-  { href: "/", label: "מסך הבית", short: "בית", description: "מסלול למידה ומוכנות לרישוי", icon: Home, matches: (path: string) => path === "/" },
-  { href: "/playground", label: "מגרש משחקים לחשמל", short: "משחקים", description: "דמויות חיות, מיני-משחקים ו-8.1", icon: Gamepad2, matches: (path: string) => path.startsWith("/playground") },
-  { href: "/electrical-theory", label: "לומדת תורת החשמל", short: "תורת החשמל", description: "9 נושאים, אנלוגיות ו-450 תרגילים", icon: Zap, matches: (path: string) => path.startsWith("/electrical-theory") },
-  { href: "/exam-prep", label: "הכנה לרישוי (מאגר 8.1)", short: "רישוי", description: "500 שאלות, אנלוגיות וסימולציות", icon: Award, matches: (path: string) => path.startsWith("/exam-prep") },
-  { href: "/subjects", label: "מקצועות לימוד", short: "מקצועות", description: "54 יחידות לימוד מונפשות", icon: Layers3, matches: (path: string) => path.startsWith("/subjects") },
-  { href: "/math", label: "מתמטיקה לחשמל", short: "מתמטיקה", description: "תרגול הדרגתי והסברים", icon: BookOpen, matches: (path: string) => path.startsWith("/math") },
-  { href: "/labs", label: "מעבדות וסימולטורים", short: "מעבדות", description: "מעבדות Canvas, חיווט ושרטוט", icon: FlaskConical, matches: (path: string) => path.startsWith("/labs") },
-  { href: "/progress", label: "ההתקדמות שלי", short: "התקדמות", description: "מעקב, תוכנית לימוד וגיבוי", icon: ChartNoAxesCombined, matches: (path: string) => path.startsWith("/progress") },
+/** 4 crystal-clear primary pillars to eliminate navigation fatigue */
+const primaryPillars = [
+  {
+    href: "/",
+    label: "האימון שלי",
+    short: "האימון",
+    description: "מסלול יומי (10 דק׳) ומוכנות",
+    icon: Home,
+    matches: (path: string) => path === "/",
+  },
+  {
+    href: "/electrical-theory",
+    label: "לומדים לפי הסדר",
+    short: "לומדים",
+    description: "9 פרקים, אנלוגיות ו-450 תרגילים",
+    icon: Zap,
+    matches: (path: string) => path.startsWith("/electrical-theory"),
+  },
+  {
+    href: "/exam-prep",
+    label: "מבחן 8.1 ושטיקים",
+    short: "מבחן 8.1",
+    description: "500 שאלות, Quick 10 ומספרי ברזל",
+    icon: Award,
+    matches: (path: string) => path.startsWith("/exam-prep") || path.startsWith("/exam-eve"),
+  },
+  {
+    href: "/playground",
+    label: "סדנה ומגרש משחקים",
+    short: "משחקים",
+    description: "דמויות חיות ומיני-משחקים",
+    icon: Gamepad2,
+    matches: (path: string) => path.startsWith("/playground"),
+  },
 ];
 
-const MOBILE_PRIMARY_HREFS = new Set(["/", "/electrical-theory", "/exam-prep", "/subjects"]);
+/** Compact secondary study tools (still 1 click away, never competing with the 4 pillars) */
+const secondaryItems = [
+  {
+    href: "/math",
+    label: "מתמטיקה לחשמל",
+    short: "מתמטיקה",
+    description: "בסיס, שברים ומשוואות",
+    icon: BookOpen,
+    matches: (path: string) => path.startsWith("/math"),
+  },
+  {
+    href: "/subjects",
+    label: "54 יחידות לימוד",
+    short: "מקצועות",
+    description: "17 מקצועות + PLC",
+    icon: Layers3,
+    matches: (path: string) => path.startsWith("/subjects"),
+  },
+  {
+    href: "/labs",
+    label: "כל המעבדות",
+    short: "מעבדות",
+    description: "חיווט, שרטוט ו-Canvas",
+    icon: FlaskConical,
+    matches: (path: string) => path.startsWith("/labs"),
+  },
+  {
+    href: "/progress",
+    label: "ההתקדמות שלי",
+    short: "התקדמות",
+    description: "תוכנית לימוד, ענן וגיבוי",
+    icon: ChartNoAxesCombined,
+    matches: (path: string) => path.startsWith("/progress"),
+  },
+  {
+    href: "/exam-eve",
+    label: "ערב לפני מבחן",
+    short: "ערב מבחן",
+    description: "חבילת רענון 30 דקות",
+    icon: MoonStar,
+    matches: (path: string) => path.startsWith("/exam-eve"),
+  },
+];
 
-function DesktopNavigationLinks() {
-  const pathname = usePathname();
-  return (
-    <>
-      {items.map(({ href, label, description, icon: Icon, matches }) => {
-        const active = matches(pathname);
-        return (
-          <Link
-            key={href}
-            href={href}
-            className={["appNavItem", active ? "active" : ""].filter(Boolean).join(" ")}
-            aria-current={active ? "page" : undefined}
-          >
-            <span className="appNavItemIcon"><Icon size={18} strokeWidth={2} /></span>
-            <span className="appNavItemCopy">
-              <strong>{label}</strong>
-              <small>{description}</small>
-            </span>
-            <ChevronLeft className="appNavChevron" size={16} />
-          </Link>
-        );
-      })}
-    </>
-  );
-}
+const ROUTE_LABELS: Array<{ prefix: string; labelHe: string }> = [
+  { prefix: "/playground", labelHe: "מגרש המשחקים לחשמל" },
+  { prefix: "/electrical-theory", labelHe: "לומדת תורת החשמל (9 פרקים)" },
+  { prefix: "/exam-prep", labelHe: "הכנה למבחן רישוי 8.1" },
+  { prefix: "/exam-eve", labelHe: "חבילת ערב לפני מבחן" },
+  { prefix: "/math", labelHe: "מתמטיקה לחשמל" },
+  { prefix: "/subjects", labelHe: "מפת 54 היחידות" },
+  { prefix: "/labs", labelHe: "מעבדות וסימולטורים" },
+];
 
 export function AppNavigation() {
   const pathname = usePathname();
@@ -109,6 +164,8 @@ export function AppNavigation() {
   const [calcOpen, setCalcOpen] = useState(false);
   const [a11yOpen, setA11yOpen] = useState(false);
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
+  const [toolboxOpen, setToolboxOpen] = useState(false);
+
   const focusMode = useSyncExternalStore(subscribeFocusMode, getFocusModeSnapshot, () => false);
   const setFocusMode = (next: boolean | ((prev: boolean) => boolean)) => {
     const resolved = typeof next === "function" ? next(getFocusModeSnapshot()) : next;
@@ -117,6 +174,16 @@ export function AppNavigation() {
 
   const motionEnabled = useGlobalMotionEnabled();
   const prefs = useAccessibilityPrefs();
+  const mistakeBank = useMistakeBank();
+  const totalMistakes = mistakeBank.licensingIds.length + mistakeBank.theoryExerciseIds.length;
+
+  // Remember last active study screen for instant "Continue where you left off" on Home
+  useEffect(() => {
+    const matched = ROUTE_LABELS.find((r) => pathname.startsWith(r.prefix));
+    if (matched) {
+      recordLastStudyLocation(pathname, matched.labelHe);
+    }
+  }, [pathname]);
 
   useEffect(() => {
     document.documentElement.dataset.focusMode = focusMode ? "on" : "off";
@@ -139,12 +206,14 @@ export function AppNavigation() {
         setCalcOpen(false);
         setA11yOpen(false);
         setMobileMoreOpen(false);
+        setToolboxOpen(false);
         setSearchOpen((prev) => !prev);
       } else if (e.altKey && e.key.toLowerCase() === "c") {
         e.preventDefault();
         setSearchOpen(false);
         setA11yOpen(false);
         setMobileMoreOpen(false);
+        setToolboxOpen(false);
         setCalcOpen((prev) => !prev);
       } else if (e.altKey && e.key.toLowerCase() === "f") {
         e.preventDefault();
@@ -152,6 +221,7 @@ export function AppNavigation() {
       } else if (e.key === "Escape") {
         setA11yOpen(false);
         setMobileMoreOpen(false);
+        setToolboxOpen(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -159,7 +229,7 @@ export function AppNavigation() {
   }, []);
 
   const cycleFontScale = (next: FontScale) => updateAccessibilityPrefs({ fontScale: next });
-  const isMoreRouteActive = items.some((it) => !MOBILE_PRIMARY_HREFS.has(it.href) && it.matches(pathname));
+  const isSecondaryActive = secondaryItems.some((it) => it.matches(pathname));
 
   return (
     <>
@@ -175,6 +245,8 @@ export function AppNavigation() {
           <span>תפריט ניווט</span>
         </button>
       )}
+
+      {/* CLEAN 4-PILLAR DESKTOP SIDEBAR */}
       <aside className="appSidebar" dir="rtl" aria-label="סרגל ניווט ראשי">
         <div className="appSidebarBrandRow">
           <Link href="/" className="appSidebarBrand" aria-label="ספארקי — מסך הבית">
@@ -203,8 +275,52 @@ export function AppNavigation() {
           <kbd dir="ltr">Ctrl+K</kbd>
         </button>
 
-        <div className="appSidebarSectionLabel">סביבת הלמידה</div>
-        <nav className="appSidebarNav" aria-label="ניווט ראשי"><DesktopNavigationLinks /></nav>
+        <div className="appSidebarSectionLabel">4 שלבי הלמידה</div>
+        <nav className="appSidebarNav" aria-label="ניווט ראשי">
+          {primaryPillars.map(({ href, label, description, icon: Icon, matches }) => {
+            const active = matches(pathname);
+            return (
+              <Link
+                key={href}
+                href={href}
+                className={["appNavItem", active ? "active" : ""].filter(Boolean).join(" ")}
+                aria-current={active ? "page" : undefined}
+              >
+                <span className="appNavItemIcon"><Icon size={18} strokeWidth={2} /></span>
+                <span className="appNavItemCopy">
+                  <strong>{label}</strong>
+                  <small>{description}</small>
+                </span>
+                <ChevronLeft className="appNavChevron" size={16} />
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* COMPACT SECONDARY TOOLS GRID */}
+        <div className="appSidebarSectionLabel" style={{ marginTop: 14 }}>עוד במסלול</div>
+        <div className="appSidebarSubGrid" role="region" aria-label="קישורי עזר נוספים">
+          {secondaryItems.map(({ href, short, icon: Icon, matches }) => {
+            const active = matches(pathname);
+            return (
+              <Link
+                key={href}
+                href={href}
+                className={`appSidebarSubChip ${active ? "active" : ""}`}
+                aria-current={active ? "page" : undefined}
+              >
+                <Icon size={14} />
+                <span>{short}</span>
+              </Link>
+            );
+          })}
+          {totalMistakes > 0 && (
+            <Link href="/exam-prep?mode=mistakes" className="appSidebarSubChip mistakes">
+              <Sparkles size={14} />
+              <span>טעויות ({totalMistakes})</span>
+            </Link>
+          )}
+        </div>
 
         <div className="appSidebarTools">
           <button
@@ -290,28 +406,78 @@ export function AppNavigation() {
         </div>
       </aside>
 
-      {/* SPACIOUS 5-SLOT MOBILE BOTTOM DOCK (NO FLOATING OVERLAP BUTTONS!) */}
-      <nav className="appUnifiedMobileNav" dir="rtl" aria-label="ניווט ראשי">
-        {items
-          .filter((it) => MOBILE_PRIMARY_HREFS.has(it.href))
-          .map(({ href, short, icon: Icon, matches }) => {
-            const active = matches(pathname);
-            return (
-              <Link
-                key={href}
-                href={href}
-                className={["appNavItem", "mobile", active ? "active" : ""].filter(Boolean).join(" ")}
-                aria-current={active ? "page" : undefined}
-                onClick={() => setMobileMoreOpen(false)}
-              >
-                <span className="appNavItemIcon"><Icon size={20} strokeWidth={2} /></span>
-                <span className="appNavItemCopy"><strong>{short}</strong></span>
-              </Link>
-            );
-          })}
+      {/* FLOATING STUDY TOOLBOX (Desktop quick-access drawer inside any screen) */}
+      <div className="appFloatingToolbox" dir="rtl">
+        {toolboxOpen && (
+          <div className="appFloatingMenu" role="region" aria-label="ארגז כלים מהיר ללמידה">
+            <button
+              type="button"
+              onClick={() => {
+                setToolboxOpen(false);
+                setCalcOpen(true);
+              }}
+            >
+              🧮 מחשבון חשמלאי (Alt+C)
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setToolboxOpen(false);
+                setSearchOpen(true);
+              }}
+            >
+              🔍 חיפוש מהיר (Ctrl+K)
+            </button>
+            <Link href="/exam-prep?tab=formulas" onClick={() => setToolboxOpen(false)}>
+              🧠 שטיקים ומספרי ברזל
+            </Link>
+            <Link href="/exam-eve" onClick={() => setToolboxOpen(false)}>
+              🌙 מצב ערב לפני מבחן
+            </Link>
+            <button
+              type="button"
+              onClick={() => {
+                setToolboxOpen(false);
+                setFocusMode((v) => !v);
+              }}
+            >
+              {focusMode ? "📖 הצג תפריט (Alt+F)" : "🎯 מצב מיקוד (Alt+F)"}
+            </button>
+          </div>
+        )}
         <button
           type="button"
-          className={["appNavItem", "mobile", mobileMoreOpen || isMoreRouteActive ? "active" : ""].filter(Boolean).join(" ")}
+          className={`appFloatingFab ${toolboxOpen ? "open" : ""}`}
+          onClick={() => setToolboxOpen((v) => !v)}
+          aria-expanded={toolboxOpen}
+          aria-label="ארגז כלים מהיר ללמידה"
+          title="ארגז כלים מהיר (מחשבון, שטיקים, חיפוש, מיקוד)"
+        >
+          {toolboxOpen ? <X size={17} /> : <Wrench size={16} />}
+          <span>ארגז כלים</span>
+        </button>
+      </div>
+
+      {/* SPACIOUS 5-SLOT MOBILE BOTTOM DOCK (4 PILLARS + MORE) */}
+      <nav className="appUnifiedMobileNav" dir="rtl" aria-label="ניווט ראשי">
+        {primaryPillars.map(({ href, short, icon: Icon, matches }) => {
+          const active = matches(pathname);
+          return (
+            <Link
+              key={href}
+              href={href}
+              className={["appNavItem", "mobile", active ? "active" : ""].filter(Boolean).join(" ")}
+              aria-current={active ? "page" : undefined}
+              onClick={() => setMobileMoreOpen(false)}
+            >
+              <span className="appNavItemIcon"><Icon size={20} strokeWidth={2} /></span>
+              <span className="appNavItemCopy"><strong>{short}</strong></span>
+            </Link>
+          );
+        })}
+        <button
+          type="button"
+          className={["appNavItem", "mobile", mobileMoreOpen || isSecondaryActive ? "active" : ""].filter(Boolean).join(" ")}
           onClick={() => setMobileMoreOpen((v) => !v)}
           aria-expanded={mobileMoreOpen}
           aria-label="תפריט נוסף, כלים ונגישות"
@@ -339,22 +505,20 @@ export function AppNavigation() {
             </div>
 
             <div className="appMobileSheetLinks">
-              {items
-                .filter((it) => !MOBILE_PRIMARY_HREFS.has(it.href))
-                .map(({ href, label, description, icon: Icon, matches }) => (
-                  <Link
-                    key={href}
-                    href={href}
-                    className={`appMobileSheetLink ${matches(pathname) ? "active" : ""}`}
-                    onClick={() => setMobileMoreOpen(false)}
-                  >
-                    <Icon size={18} />
-                    <span>
-                      <strong>{label}</strong>
-                      <small>{description}</small>
-                    </span>
-                  </Link>
-                ))}
+              {secondaryItems.map(({ href, label, description, icon: Icon, matches }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className={`appMobileSheetLink ${matches(pathname) ? "active" : ""}`}
+                  onClick={() => setMobileMoreOpen(false)}
+                >
+                  <Icon size={18} />
+                  <span>
+                    <strong>{label}</strong>
+                    <small>{description}</small>
+                  </span>
+                </Link>
+              ))}
             </div>
 
             <div className="appMobileSheetTools">

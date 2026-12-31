@@ -56,6 +56,11 @@ import { SketchingTrainerLab } from "./SketchingTrainerLab";
 import { WiringSimulatorLab } from "./WiringSimulatorLab";
 import { ExamScratchpad } from "../ExamScratchpad";
 import { SpeakButton } from "../SpeakButton";
+import { getLicensingMistakeQuestions } from "../../lib/study-experience";
+import {
+  trackLicensingAnswerInMistakeBank,
+  useMistakeBank,
+} from "../../lib/study-experience-store";
 import styles from "./ExamPrepHub.module.css";
 
 type ExamPrepTab =
@@ -359,9 +364,16 @@ export function ExamPrepHub() {
     setTabOverride({ fromUrl: rawTabParam, tab });
   };
 
-  // Exam Journal (useSyncExternalStore)
+  // Exam Journal & Smart Mistake Bank (useSyncExternalStore)
   const journal = useExamJournal();
   const overview = useMemo(() => summarizeExamJournal(journal), [journal]);
+  const mistakeBank = useMistakeBank();
+  const mistakeQuestions = useMemo(
+    () => getLicensingMistakeQuestions(mistakeBank.licensingIds),
+    [mistakeBank.licensingIds],
+  );
+  const rawModeParam = searchParams.get("mode");
+  const autoLaunchedModeRef = useRef<string | null>(null);
 
   // Active Exam Runner State (+ sessionStorage draft auto-save so refresh never loses a mock exam)
   const DRAFT_KEY = "sparky-active-exam-draft-v1";
@@ -419,6 +431,11 @@ export function ExamPrepHub() {
             answers: cur.answers,
             durationSeconds: cur.timeLimitSec,
           });
+          for (const q of cur.questions) {
+            if (cur.answers[q.id] !== undefined) {
+              trackLicensingAnswerInMistakeBank(q.id, cur.answers[q.id] === q.correctIndex);
+            }
+          }
           appendExamAttempt(record);
           setSession({ ...cur, finishedRecord: record });
         }
@@ -428,13 +445,13 @@ export function ExamPrepHub() {
     return () => window.clearInterval(id);
   }, [sessionRunning]);
 
-  const startSession = (
+  function startSession(
     mode: ExamModeKind,
     label: string,
     questions: LicensingQuestion[],
     timeLimitSec: number | null,
     instantCheck: boolean,
-  ) => {
+  ) {
     setElapsedSec(0);
     setReviewFilter("all");
     setRevealedOptionsMap({});
@@ -453,10 +470,102 @@ export function ExamPrepHub() {
       finishedRecord: null,
     });
     setActiveTab("sims");
-  };
+  }
+
+  // Support direct links from Home & Exam-Eve: ?mode=mistakes or ?mode=quick10
+  useEffect(() => {
+    if (!rawModeParam || autoLaunchedModeRef.current === rawModeParam) return;
+    if (sessionRef.current && !sessionRef.current.finishedRecord) return;
+
+    const launch = (label: string, questions: LicensingQuestion[]) => {
+      setElapsedSec(0);
+      setReviewFilter("all");
+      setRevealedOptionsMap({});
+      setOpenRecallDrafts({});
+      setShowAnalogyHintInSession(false);
+      setSession({
+        mode: "quick10",
+        label,
+        questions,
+        currentIndex: 0,
+        answers: {},
+        flagged: {},
+        instantCheck: true,
+        timeLimitSec: null,
+        startedAt: Date.now(),
+        finishedRecord: null,
+      });
+      setTabOverride({ fromUrl: rawTabParam, tab: "sims" });
+    };
+
+    if (rawModeParam === "mistakes" && mistakeQuestions.length > 0) {
+      autoLaunchedModeRef.current = rawModeParam;
+      const t = window.setTimeout(() => {
+        launch(`תרגול הטעויות שלי (${mistakeQuestions.length} שאלות)`, mistakeQuestions);
+      }, 0);
+      return () => window.clearTimeout(t);
+    }
+    if (rawModeParam === "quick10") {
+      autoLaunchedModeRef.current = rawModeParam;
+      const t = window.setTimeout(() => {
+        launch("Quick 10 מאוזן (10 נושאים)", buildQuick10());
+      }, 0);
+      return () => window.clearTimeout(t);
+    }
+  }, [rawModeParam, rawTabParam, mistakeQuestions]);
+
+  // Fast keyboard shortcuts while answering a question (1-4 pick option, H hint, Enter/ArrowLeft next)
+  useEffect(() => {
+    if (!sessionRunning) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const cur = sessionRef.current;
+      if (!cur || cur.finishedRecord) return;
+      const q = cur.questions[cur.currentIndex];
+      if (!q) return;
+
+      if (["1", "2", "3", "4"].includes(e.key)) {
+        e.preventDefault();
+        const optIdx = Number(e.key) - 1;
+        setRevealedOptionsMap((prev) => ({ ...prev, [q.id]: true }));
+        setSession({
+          ...cur,
+          answers: { ...cur.answers, [q.id]: optIdx },
+        });
+        trackLicensingAnswerInMistakeBank(q.id, optIdx === q.correctIndex);
+      } else if (e.key.toLowerCase() === "h") {
+        e.preventDefault();
+        setShowAnalogyHintInSession((v) => !v);
+      } else if (
+        (e.key === "ArrowLeft" || (e.key === "Enter" && cur.answers[q.id] !== undefined)) &&
+        cur.currentIndex < cur.questions.length - 1
+      ) {
+        e.preventDefault();
+        setShowAnalogyHintInSession(false);
+        setSession({ ...cur, currentIndex: cur.currentIndex + 1 });
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [sessionRunning]);
 
   const finishSession = () => {
     if (!session || session.finishedRecord) return;
+    for (const q of session.questions) {
+      if (session.answers[q.id] !== undefined) {
+        trackLicensingAnswerInMistakeBank(q.id, session.answers[q.id] === q.correctIndex);
+      }
+    }
     const record = evaluateExamSession({
       mode: session.mode,
       label: session.label,
@@ -806,6 +915,47 @@ export function ExamPrepHub() {
                   </button>
                 </article>
               </div>
+
+              {mistakeQuestions.length > 0 && (
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: "0.75rem",
+                    padding: "0.95rem 1.15rem",
+                    marginBottom: "1rem",
+                    borderRadius: 15,
+                    border: "1.5px solid #fda4af",
+                    background: "rgba(255, 241, 242, 0.7)",
+                  }}
+                >
+                  <div>
+                    <strong style={{ fontSize: "0.96rem", color: "#9f1239", display: "block" }}>
+                      🎯 תרגול הטעויות שלי בלבד ({mistakeQuestions.length} שאלות ממתינות לתיקון)
+                    </strong>
+                    <span style={{ fontSize: "0.84rem", color: "#881337" }}>
+                      כל שאלה שתענו עליה נכון תימחק אוטומטית מהרשימה! (כבר נסגרו {mistakeBank.resolvedCount} טעויות)
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    className={styles.dangerBtn}
+                    onClick={() =>
+                      startSession(
+                        "quick10",
+                        `תיקון הטעויות שלי (${mistakeQuestions.length} שאלות)`,
+                        mistakeQuestions,
+                        null,
+                        true,
+                      )
+                    }
+                  >
+                    🎯 נקה עכשיו את הטעויות שלי ←
+                  </button>
+                </div>
+              )}
 
               <div className={styles.cardHead} style={{ marginTop: "0.4rem" }}>
                 <div>
@@ -1325,12 +1475,16 @@ export function ExamPrepHub() {
                           key={`${currentQuestion.id}-${idx}`}
                           type="button"
                           className={`${styles.optionBtn} ${cls}`}
-                          onClick={() =>
+                          onClick={() => {
                             setSession({
                               ...session,
                               answers: { ...session.answers, [currentQuestion.id]: idx },
-                            })
-                          }
+                            });
+                            trackLicensingAnswerInMistakeBank(
+                              currentQuestion.id,
+                              idx === currentQuestion.correctIndex,
+                            );
+                          }}
                         >
                           <span className={styles.optIndex}>{letters[idx]}</span>
                           <span>{opt}</span>

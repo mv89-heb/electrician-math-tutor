@@ -3,18 +3,38 @@
 import Link from "next/link";
 import { useMemo, useSyncExternalStore } from "react";
 import {
-  Activity, ArrowLeft, ArrowUpLeft, Award, BookOpen, CheckCircle2, CircuitBoard,
-  GraduationCap, Layers3, Play, Sparkles, Target, Zap
+  Activity,
+  ArrowLeft,
+  ArrowUpLeft,
+  Award,
+  CheckCircle2,
+  Gamepad2,
+  GraduationCap,
+  MoonStar,
+  Play,
+  Sparkles,
+  Target,
+  Zap,
 } from "lucide-react";
-import { subjectCatalog, subjectCategories } from "../lib/subject-catalog";
+import { subjectCatalog } from "../lib/subject-catalog";
 import { curriculum } from "../lib/curriculum";
-import { chooseNextExercise } from "../lib/learning";
 import { countCompletedSubjectUnits } from "../lib/subject-progress";
 import { summarizeOverallElectricalTheory } from "../lib/electrical-theory-progress";
 import { LICENSING_QUESTION_BANK, summarizeExamJournal } from "../lib/licensing-exam";
 import { summarizeFlashcards } from "../lib/flashcards";
 import { computeLicensingReadiness } from "../lib/readiness";
 import { ALL_TOPIC_EXERCISES } from "../lib/topic-exercise-bank";
+import {
+  buildDailyStudyPlan,
+  STUDY_GOALS,
+  type StudyGoalTrack,
+} from "../lib/study-experience";
+import {
+  useLastStudyLocation,
+  useMistakeBank,
+  useStudyGoal,
+  writeStudyGoal,
+} from "../lib/study-experience-store";
 import {
   ERROR_ANALYTICS_EVENT,
   ERROR_ANALYTICS_STORAGE_KEY,
@@ -31,7 +51,6 @@ import { HomeGridCanvas } from "../components/SystemMotionCanvases";
 import { useLearningProgress, useSubjectProgressStore } from "../lib/useSystemProgress";
 
 const totalUnits = subjectCatalog.reduce((sum, subject) => sum + subject.units.length, 0);
-const coreSubjects = subjectCatalog.filter((subject) => subject.status === "core").length;
 
 const EMPTY_HOME_ERRORS: ErrorLogEntry[] = [];
 let cachedHomeErrRaw: string | null | undefined;
@@ -67,6 +86,10 @@ export default function HomePage() {
   const examJournal = useExamJournal();
   const flashcardsProgress = useFlashcardsProgress();
   const streak = useStudyStreak();
+  const goal = useStudyGoal();
+  const mistakeBank = useMistakeBank();
+  const lastStudy = useLastStudyLocation();
+
   const errorLog = useSyncExternalStore(
     subscribeHomeErrors,
     getHomeErrorsSnapshot,
@@ -85,16 +108,12 @@ export default function HomePage() {
   const journalSummary = useMemo(() => summarizeExamJournal(examJournal), [examJournal]);
   const flashcardsSummary = useMemo(() => summarizeFlashcards(flashcardsProgress), [flashcardsProgress]);
 
-  const nextExercise = useMemo(() => {
-    if (!curriculum.length) return null;
-    const index = chooseNextExercise(curriculum, learning);
-    return curriculum[index] ?? curriculum[0];
-  }, [learning]);
-
   const mathPercent = Math.round((learning.completed.length / Math.max(1, curriculum.length)) * 100);
   const subjectPercent = Math.round((completedUnits / Math.max(1, totalUnits)) * 100);
   const topicBankSolved = topicBankProgress.solvedIds.length;
   const topicBankPct = Math.round((topicBankSolved / Math.max(1, ALL_TOPIC_EXERCISES.length)) * 100);
+  const licensingMistakesCount = mistakeBank.licensingIds.length;
+
   const readiness = useMemo(
     () =>
       computeLicensingReadiness({
@@ -124,6 +143,7 @@ export default function HomePage() {
       errorSummary.topTag,
     ],
   );
+
   const hasStarted =
     learning.attempts > 0 ||
     completedUnits > 0 ||
@@ -131,43 +151,113 @@ export default function HomePage() {
     topicBankSolved > 0 ||
     journalSummary.totalAttempts > 0 ||
     flashcardsSummary.mastered > 0;
-  const allMathDone = learning.completed.length >= curriculum.length;
+
+  const activeGoalMeta = STUDY_GOALS[goal];
+  const dailySteps = useMemo(
+    () =>
+      buildDailyStudyPlan({
+        goal,
+        mistakesCount: licensingMistakesCount,
+        weakTopicTitleHe: journalSummary.weakTopics[0]?.shortTitle ?? null,
+      }),
+    [goal, licensingMistakesCount, journalSummary.weakTopics],
+  );
 
   return (
     <main className="homeDashboard" dir="rtl">
       <section className="homeWelcome">
         <div className="homeWelcomeCopy">
-          <div className="homeEyebrow"><Sparkles size={15} /> סביבת הלמידה של ספארקי • מאגר 8.1</div>
-          <h1>{hasStarted ? "טוב שחזרת!" : "מתחילים מהבסיס,"}<br /><span>{hasStarted ? "לומדים בצורה מסודרת." : "מבינים לעומק ומוכנים לרישוי."}</span></h1>
+          <div className="homeEyebrow"><Sparkles size={15} /> ספארקי • למידה אינטואיטיבית למאגר 8.1</div>
+          <h1>
+            {hasStarted ? "טוב שחזרת!" : "מתחילים מהבסיס,"}
+            <br />
+            <span>{hasStarted ? "לומדים 10 דקות ביום — בלי לחץ." : "מבינים במשחק ומוכנים למבחן."}</span>
+          </h1>
           <p>
-            כל המסלול מסודר לפי שלבים ברורים: אנלוגיות חיות מהחיים, 450 תרגילים בתורת החשמל ו-500 שאלות
-            מותאמות למאגר משרד העבודה גרסה 8.1 — במצב אמריקאיות + פתוח.
+            בלי עומס ובלי ספרים יבשים: בוחרים מטרה, לומדים ב-4 צעדים פשוטים עם דמויות ואנלוגיות,
+            ומתרגלים 950 שאלות מדורגות (גם אמריקאיות וגם פתוח).
           </p>
           <div className="homeHeroActions">
-            <Link className="homePrimaryAction" href="/electrical-theory">
-              <Play size={17} fill="currentColor" /> {hasStarted ? "להמשיך ללמוד (תורת החשמל)" : "להתחיל ללמוד — תורת החשמל"}
+            <Link
+              className="homePrimaryAction"
+              href={hasStarted && lastStudy ? lastStudy.href : activeGoalMeta.primaryHref}
+            >
+              <Play size={17} fill="currentColor" />{" "}
+              {hasStarted && lastStudy
+                ? `המשך: ${lastStudy.labelHe}`
+                : `להתחיל ללמוד — ${activeGoalMeta.titleHe}`}
             </Link>
-            <Link className="homeSecondaryAction" href="/playground">
-              🎮 מגרש משחקים (דמויות חיות!)
+            <Link className="homeSecondaryAction" href="/exam-eve">
+              <MoonStar size={16} /> ערב לפני מבחן (30 דק׳)
             </Link>
-            <Link className="homeSecondaryAction" href="/exam-prep">
-              🏅 הכנה לרישוי (מאגר 8.1)
-            </Link>
-            <Link className="homeSecondaryAction" href="/math">
-              📐 מתמטיקה לחשמל <ArrowLeft size={16} />
-            </Link>
+            {licensingMistakesCount > 0 && (
+              <Link className="homeSecondaryAction" href="/exam-prep?mode=mistakes">
+                🎯 תרגל {licensingMistakesCount} טעויות שלי
+              </Link>
+            )}
           </div>
         </div>
         <div className="homeWelcomeVisual" aria-hidden="true">
           <div className="homeVisualRing ringOuter" />
           <div className="homeVisualRing ringInner" />
           <div className="homeVisualBolt"><Zap size={56} fill="currentColor" strokeWidth={1.4} /></div>
-          <span className="homeVisualChip chipTop"><CheckCircle2 size={14} /> אנלוגיות חיות</span>
-          <span className="homeVisualChip chipBottom"><Activity size={14} /> 950 תרגילים</span>
+          <span className="homeVisualChip chipTop"><CheckCircle2 size={14} /> 10 דק׳ ביום</span>
+          <span className="homeVisualChip chipBottom"><Activity size={14} /> מאגר 8.1</span>
           <span className="homeVisualDot dotOne" /><span className="homeVisualDot dotTwo" />
         </div>
         <div className="homeWelcomeFoot">
-          <span>⚡</span> קיצורי נוחות ללמידה: חיפוש מהיר (Ctrl+K) • מחשבון חשמלאי (Alt+C) • מצב מיקוד ומסך רחב (Alt+F).
+          <span>⚡</span> קיצורי מהירות: חיפוש (Ctrl+K) • מחשבון (Alt+C) • מצב מיקוד (Alt+F) • תשובה במקלדת (1–4).
+        </div>
+      </section>
+
+      {/* 10-SECOND GOAL PICKER */}
+      <section className="homeGoalStrip" aria-label="בחירת מסלול אישי">
+        <div className="homeGoalHead">
+          <strong>🧭 מה המטרה שלך כרגע? (מתאים אוטומטית את האימון היומי שלך)</strong>
+          <span>אפשר להחליף בכל רגע בלחיצה</span>
+        </div>
+        <div className="homeGoalGrid" role="group" aria-label="בחירת מטרת למידה">
+          {(Object.keys(STUDY_GOALS) as StudyGoalTrack[]).map((trackId) => {
+            const meta = STUDY_GOALS[trackId];
+            const isSelected = goal === trackId;
+            return (
+              <button
+                key={trackId}
+                type="button"
+                className={`homeGoalBtn ${isSelected ? "active" : ""}`}
+                aria-pressed={isSelected}
+                onClick={() => writeStudyGoal(trackId)}
+              >
+                <strong>{meta.emoji} {meta.titleHe}</strong>
+                <small>{meta.subtitleHe}</small>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* DAILY 10-MINUTE GUIDED LOOP */}
+      <section className="homeDailyCard" aria-label="האימון היומי שלך">
+        <div className="homeDailyHead">
+          <div>
+            <h2>⚡ האימון היומי שלך — 10 דקות ממוקדות ({activeGoalMeta.titleHe})</h2>
+            <p>3 משימות קצרות לפי הסדר כדי להתקדם כל יום בלי להתפזר.</p>
+          </div>
+          <Link className="homeReadinessBtn" href={dailySteps[0]?.href ?? "/electrical-theory"}>
+            התחל שלב 1 עכשיו <ArrowLeft size={15} />
+          </Link>
+        </div>
+        <div className="homeDailySteps">
+          {dailySteps.map((step, idx) => (
+            <Link key={step.id} href={step.href} className="homeDailyStep">
+              <div className="homeDailyStepTop">
+                <span>שלב {idx + 1} • {step.emoji}</span>
+                <span>⏱️ {step.minutes} דק׳</span>
+              </div>
+              <strong>{step.titleHe}</strong>
+              <p>{step.descHe}</p>
+            </Link>
+          ))}
         </div>
       </section>
 
@@ -185,11 +275,11 @@ export default function HomePage() {
           <span className="homeSectionKicker" style={{ color: "#7dd3fc" }}>
             מד מוכנות משוקלל לחשמלאי מוסמך • {readiness.levelLabel}
           </span>
-          <h2>הצעד הבא המומלץ שלך: {readiness.nextActionTitle}</h2>
+          <h2>ההמלצה החכמה הבאה: {readiness.nextActionTitle}</h2>
           <p>{readiness.nextActionDesc}</p>
           <div className="homeReadinessMeta">
             <span className="homeStreakPill">
-              🔥 רצף למידה: {streak.currentStreak} {streak.currentStreak === 1 ? "יום" : "ימים"}
+              🔥 רצף: {streak.currentStreak} {streak.currentStreak === 1 ? "יום" : "ימים"}
             </span>
             <span className="homeStreakPill" style={{ background: "rgba(56,189,248,.16)", borderColor: "rgba(56,189,248,.4)", color: "#7dd3fc" }}>
               🃏 כרטיסיות: {flashcardsSummary.mastered}/{flashcardsSummary.total}
@@ -204,37 +294,32 @@ export default function HomePage() {
         </Link>
       </section>
 
-      {/* CLEAR 5-STAGE STUDY PATH */}
+      {/* 4 CRYSTAL-CLEAR STUDY PILLARS */}
       <section className="homeExplore" style={{ marginTop: 26 }}>
         <div className="homeSectionHeading">
-          <div><span className="homeSectionKicker">מסלול הלימוד המסודר</span><h2>בוחרים שלב ומתחילים ללמוד</h2></div>
-          <p>מומלץ להתקדם לפי הסדר — או לקפוץ ישירות לנושא שצריך לחזק.</p>
+          <div><span className="homeSectionKicker">4 המדורים של ספארקי</span><h2>לאן נכנסים עכשיו?</h2></div>
+          <p>כל החומר והכלים מאורגנים ב-4 אזורים ברורים — בלי ללכת לאיבוד.</p>
         </div>
         <div className="homeExploreGrid">
-          <Link href="/math" className="homeExploreCard math">
-            <span className="homeExploreIcon"><BookOpen size={22} /></span><span className="homeExploreEyebrow">שלב 1 • בסיס מתמטי</span>
-            <h3>מתמטיקה לחשמלאים</h3><p>חשבון, שברים, משוואות, חזקות, רמזים ומחברת פתרון אינטראקטיבית.</p>
-            <span className="homeExploreLink">לכניסה לתרגול <ArrowLeft size={15} /></span>
+          <Link href="/playground" className="homeExploreCard math">
+            <span className="homeExploreIcon"><Gamepad2 size={22} /></span><span className="homeExploreEyebrow">הבנה בכיף • 6 דמויות</span>
+            <h3>מגרש משחקים לחשמל</h3><p>שחק עם וולט, אמפר, אוהם, קבל, סליל ופחת ב-6 משימות קצרות — וקפוץ ישר לשאלת 8.1.</p>
+            <span className="homeExploreLink">למגרש המשחקים <ArrowLeft size={15} /></span>
           </Link>
           <Link href="/electrical-theory" className="homeExploreCard theory">
-            <span className="homeExploreIcon"><Zap size={22} /></span><span className="homeExploreEyebrow">שלב 2 • תורת החשמל</span>
-            <h3>9 פרקים + אנלוגיות + 450 תרגילים</h3><p>מעבדת אנלוגיה חיה לכל נושא, 50 תרגילים מדורגים (אמריקאיות + פתוח), שיטת 4 הצעדים ומחברת פתרון.</p>
-            <span className="homeExploreLink">לכניסה ללומדה <ArrowLeft size={15} /></span>
+            <span className="homeExploreIcon"><Zap size={22} /></span><span className="homeExploreEyebrow">9 פרקים • 450 תרגילים</span>
+            <h3>לומדת תורת החשמל</h3><p>מסלול 4 תחנות בכל פרק: אנלוגיה חיה ← נוסחאות ← 50 תרגילים (אמריקאי + פתוח) ← בוחן.</p>
+            <span className="homeExploreLink">לפרקי הלימוד <ArrowLeft size={15} /></span>
           </Link>
           <Link href="/exam-prep" className="homeExploreCard exam">
-            <span className="homeExploreIcon"><Award size={22} /></span><span className="homeExploreEyebrow">שלב 3 • מבחן הרישוי (8.1)</span>
-            <h3>הכנה לרישוי ({LICENSING_QUESTION_BANK.length} שאלות)</h3><p>10 נושאים לפי מאגר 8.1 (50 לכל נושא), אנלוגיות, תרגול גם-וגם, Quick 10, שרטוט, לוחות וחיווט.</p>
+            <span className="homeExploreIcon"><Award size={22} /></span><span className="homeExploreEyebrow">מאגר 8.1 • {LICENSING_QUESTION_BANK.length} שאלות</span>
+            <h3>מבחן רישוי ושטיקים</h3><p>10 נושאי 8.1, דף שטיקים ומספרי ברזל, תרגול טעויות בלבד, Quick 10, שרטוט, לוחות וחיווט.</p>
             <span className="homeExploreLink">למרכז הרישוי <ArrowLeft size={15} /></span>
           </Link>
           <Link href="/subjects" className="homeExploreCard subjects">
-            <span className="homeExploreIcon"><Layers3 size={22} /></span><span className="homeExploreEyebrow">שלב 4 • כל המקצועות</span>
-            <h3>{subjectCatalog.length} מקצועות ({totalUnits} יחידות)</h3><p>{coreSubjects} מקצועות ליבה ו-{subjectCategories.length} תחומים עם שיעורים מונפשים, תרחישי שטח וסימולטור PLC.</p>
-            <span className="homeExploreLink">למפת הלימודים <ArrowLeft size={15} /></span>
-          </Link>
-          <Link href="/labs" className="homeExploreCard labs">
-            <span className="homeExploreIcon"><CircuitBoard size={22} /></span><span className="homeExploreEyebrow">שלב 5 • תרגול מעשי</span>
-            <h3>מעבדות וסימולטורים</h3><p>קטלוג מרוכז עם סינון וחיפוש של כל המעבדות המונפשות, מולטימטר, חיווט ובונה לוחות.</p>
-            <span className="homeExploreLink">לפתיחת המעבדות <ArrowLeft size={15} /></span>
+            <span className="homeExploreIcon"><GraduationCap size={22} /></span><span className="homeExploreEyebrow">העמקה • {totalUnits} יחידות</span>
+            <h3>כל מקצועות הקורס והמעבדות</h3><p>מתמטיקה, 17 מקצועות, סימולטור PLC וכל מעבדות ה-Canvas במקום מסודר אחד.</p>
+            <span className="homeExploreLink">למפת היחידות <ArrowLeft size={15} /></span>
           </Link>
         </div>
       </section>
@@ -246,28 +331,28 @@ export default function HomePage() {
         </div>
         <div className="homeProgressGrid">
           <article className="homeProgressCard">
-            <div className="homeProgressCardTop"><span className="homeProgressIcon amber"><Zap size={18} /></span><span>תורת החשמל (9 פרקים)</span></div>
+            <div className="homeProgressCardTop"><span className="homeProgressIcon amber"><Zap size={18} /></span><span>תורת החשמל</span></div>
             <strong>{theorySummary.percentage}%</strong>
             <div className="homeProgressTrack"><span style={{ width: `${theorySummary.percentage}%` }} /></div>
-            <p>{theorySummary.correctCount}/{theorySummary.totalQuestions} שאלות • {topicBankSolved}/{ALL_TOPIC_EXERCISES.length} בבנק ({topicBankPct}%)</p>
+            <p>{topicBankSolved}/{ALL_TOPIC_EXERCISES.length} בבנק ({topicBankPct}%)</p>
           </article>
           <article className="homeProgressCard">
-            <div className="homeProgressCardTop"><span className="homeProgressIcon green"><GraduationCap size={18} /></span><span>מקצועות ({totalUnits} יחידות)</span></div>
+            <div className="homeProgressCardTop"><span className="homeProgressIcon green"><GraduationCap size={18} /></span><span>54 יחידות</span></div>
             <strong>{completedUnits}<small> / {totalUnits}</small></strong>
             <div className="homeProgressTrack"><span style={{ width: `${subjectPercent}%` }} /></div>
-            <p>{subjectPercent}% מיחידות הלימוד הושלמו</p>
+            <p>{subjectPercent}% הושלמו</p>
           </article>
           <article className="homeProgressCard">
-            <div className="homeProgressCardTop"><span className="homeProgressIcon blue"><Target size={18} /></span><span>מתמטיקה לחשמל</span></div>
+            <div className="homeProgressCardTop"><span className="homeProgressIcon blue"><Target size={18} /></span><span>מתמטיקה</span></div>
             <strong>{learning.completed.length}<small> / {curriculum.length}</small></strong>
             <div className="homeProgressTrack"><span style={{ width: `${mathPercent}%` }} /></div>
-            <p>{allMathDone ? "כל התרגילים הושלמו!" : `הבא: ${nextExercise?.topic ?? "בסיס"}`}</p>
+            <p>{mathPercent}% מהבסיס הושלם</p>
           </article>
           <article className="homeProgressCard">
-            <div className="homeProgressCardTop"><span className="homeProgressIcon teal"><Award size={18} /></span><span>סימולציות רישוי 8.1</span></div>
+            <div className="homeProgressCardTop"><span className="homeProgressIcon teal"><Award size={18} /></span><span>רישוי 8.1</span></div>
             <strong>{journalSummary.totalAttempts > 0 ? `${journalSummary.averagePercentage}%` : "—"}</strong>
             <div className="homeProgressTrack"><span style={{ width: `${journalSummary.averagePercentage}%` }} /></div>
-            <p>{journalSummary.totalAttempts > 0 ? `${journalSummary.totalAttempts} סימולציות ביומן` : "עדיין לא בוצעה סימולציה"}</p>
+            <p>{journalSummary.totalAttempts > 0 ? `${journalSummary.totalAttempts} סימולציות` : "עדיין לא נבחנת"}</p>
           </article>
         </div>
       </section>

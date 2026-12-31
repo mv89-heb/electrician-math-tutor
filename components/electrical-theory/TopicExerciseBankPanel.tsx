@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ElectricalTheoryChapterId } from "../../lib/electrical-theory-progress";
 import { TOPIC_ANALOGIES } from "../../lib/topic-analogies";
 import {
@@ -18,6 +18,7 @@ import {
   markTopicExerciseSolved,
   useTopicBankProgress,
 } from "./useTopicBankProgress";
+import { trackTheoryAnswerInMistakeBank } from "../../lib/study-experience-store";
 import styles from "./TopicExerciseBankPanel.module.css";
 
 const HEBREW_LETTERS = ["א׳", "ב׳", "ג׳", "ד׳"] as const;
@@ -54,6 +55,7 @@ export function TopicExerciseBankPanel({
   const [showAnalogyHint, setShowAnalogyHint] = useState(false);
   const [showFormulaHint, setShowFormulaHint] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
+  const [sessionStreak, setSessionStreak] = useState(0);
 
   const filtered = useMemo(() => {
     return allExercises.filter((ex) => {
@@ -84,17 +86,20 @@ export function TopicExerciseBankPanel({
 
   const activeIdxInFiltered = filtered.findIndex((ex) => ex.id === activeExercise?.id);
 
-  function selectExercise(nextId: string) {
-    const found = allExercises.find((ex) => ex.id === nextId);
-    setActiveId(nextId);
-    setRawInput("");
-    setSelectedUnit(found?.unitOptions[0] ?? "");
-    setPickedMcqIdx(null);
-    setFeedback(null);
-    setShowAnalogyHint(false);
-    setShowFormulaHint(false);
-    setShowSolution(false);
-  }
+  const selectExercise = useCallback(
+    (nextId: string) => {
+      const found = allExercises.find((ex) => ex.id === nextId);
+      setActiveId(nextId);
+      setRawInput("");
+      setSelectedUnit(found?.unitOptions[0] ?? "");
+      setPickedMcqIdx(null);
+      setFeedback(null);
+      setShowAnalogyHint(false);
+      setShowFormulaHint(false);
+      setShowSolution(false);
+    },
+    [allExercises],
+  );
 
   function handleCheckOpen(e: React.FormEvent) {
     e.preventDefault();
@@ -106,29 +111,75 @@ export function TopicExerciseBankPanel({
     setFeedback(result);
     if (result.status === "correct") {
       markTopicExerciseSolved(activeExercise.id);
+      trackTheoryAnswerInMistakeBank(activeExercise.id, true);
+      setSessionStreak((s) => s + 1);
+    } else if (result.status === "wrong") {
+      trackTheoryAnswerInMistakeBank(activeExercise.id, false);
+      setSessionStreak(0);
     }
   }
 
-  function handlePickMcq(optIdx: number) {
-    if (!activeExercise) return;
-    const chosen = mcqOptions[optIdx];
-    if (!chosen) return;
-    setPickedMcqIdx(optIdx);
-    if (chosen.isCorrect) {
-      setFeedback({
-        status: "correct",
-        messageHe: `מעולה! התשובה ${chosen.label} נכונה.`,
-      });
-      markTopicExerciseSolved(activeExercise.id);
-    } else {
-      setFeedback({
-        status: "wrong",
-        messageHe: chosen.feedbackHe
-          ? `🔍 אבחון טעות: ${chosen.feedbackHe}`
-          : "התשובה שגויה — נסו רמז אנלוגיה או פתרון מלא!",
-      });
-    }
-  }
+  const handlePickMcq = useCallback(
+    (optIdx: number) => {
+      if (!activeExercise) return;
+      const chosen = mcqOptions[optIdx];
+      if (!chosen) return;
+      setPickedMcqIdx(optIdx);
+      if (chosen.isCorrect) {
+        setFeedback({
+          status: "correct",
+          messageHe: `🎉 בול! התשובה ${chosen.label} נכונה — ממשיכים קדימה!`,
+        });
+        markTopicExerciseSolved(activeExercise.id);
+        trackTheoryAnswerInMistakeBank(activeExercise.id, true);
+        setSessionStreak((s) => s + 1);
+      } else {
+        setFeedback({
+          status: "wrong",
+          messageHe: chosen.feedbackHe
+            ? `😉 כמעט! ${chosen.feedbackHe} — נסו שוב או לחצו H לרמז באנלוגיה!`
+            : "😉 כמעט! תציצו שנייה ברמז האנלוגיה (מקש H) ונסו שוב בלי לחץ!",
+        });
+        trackTheoryAnswerInMistakeBank(activeExercise.id, false);
+        setSessionStreak(0);
+      }
+    },
+    [activeExercise, mcqOptions],
+  );
+
+  // Fast keyboard shortcuts: 1-4 picks MCQ, H toggles analogy hint, Enter moves next when solved
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (activeIsMcq && ["1", "2", "3", "4"].includes(e.key)) {
+        e.preventDefault();
+        handlePickMcq(Number(e.key) - 1);
+      } else if (e.key.toLowerCase() === "h") {
+        e.preventDefault();
+        setShowAnalogyHint((v) => !v);
+      } else if (
+        e.key === "Enter" &&
+        feedback?.status === "correct" &&
+        activeIdxInFiltered >= 0 &&
+        activeIdxInFiltered < filtered.length - 1
+      ) {
+        e.preventDefault();
+        selectExercise(filtered[activeIdxInFiltered + 1].id);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [activeIsMcq, handlePickMcq, feedback?.status, activeIdxInFiltered, filtered, selectExercise]);
 
   const diffMeta = activeExercise ? DIFFICULTY_META[activeExercise.difficulty] : DIFFICULTY_META[1];
   const currentUnitValue =
@@ -477,6 +528,24 @@ export function TopicExerciseBankPanel({
             </div>
           )}
 
+          {sessionStreak >= 3 && (
+            <div
+              style={{
+                background: "rgba(16, 185, 129, 0.14)",
+                border: "1px solid rgba(16, 185, 129, 0.4)",
+                borderRadius: 12,
+                padding: "8px 12px",
+                fontSize: "0.86rem",
+                fontWeight: 900,
+                color: "#065f46",
+                marginBottom: 8,
+              }}
+              role="status"
+            >
+              🔥 רצף של {sessionStreak} תשובות נכונות ברצף! {sessionStreak >= 5 ? "אלופים אמיתיים — הקצב מושלם 🏆" : "ממשיכים ככה!"}
+            </div>
+          )}
+
           <div className={styles.navRow}>
             <button
               type="button"
@@ -490,10 +559,11 @@ export function TopicExerciseBankPanel({
             >
               → תרגיל קודם
             </button>
-            <span style={{ fontSize: "0.84rem", fontWeight: 800 }}>
+            <span style={{ fontSize: "0.8rem", fontWeight: 700, opacity: 0.78 }}>
               {activeIdxInFiltered >= 0
                 ? `${activeIdxInFiltered + 1} מתוך ${filtered.length}`
                 : ""}
+              {activeIsMcq ? " • מקשים: 1–4 בחירה · H רמז · Enter הבא" : " • מקש H לרמז אנלוגיה"}
             </span>
             <button
               type="button"
