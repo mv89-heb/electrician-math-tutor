@@ -169,76 +169,79 @@ export function TheoryChapterView({
         </div>
 
         <div className={styles.navTabs} role="tablist" aria-label={`לשוניות ${chapter.shortTitle}`}>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "analogy"}
-            className={`${styles.tabBtn} ${activeTab === "analogy" ? styles.tabBtnActive : ""}`}
-            onClick={() => setActiveTab("analogy")}
-          >
-            <span>💡</span>
-            <span>הבנה באנלוגיה</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "formulas"}
-            className={`${styles.tabBtn} ${activeTab === "formulas" ? styles.tabBtnActive : ""}`}
-            onClick={() => setActiveTab("formulas")}
-          >
-            <span>📐</span>
-            <span>דף נוסחאות וקבועים</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "bank"}
-            className={`${styles.tabBtn} ${activeTab === "bank" ? styles.tabBtnActive : ""}`}
-            onClick={() => setActiveTab("bank")}
-          >
-            <span>📝</span>
-            <span>בנק 50 תרגילים מדורגים</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "four-steps"}
-            className={`${styles.tabBtn} ${activeTab === "four-steps" ? styles.tabBtnActive : ""}`}
-            onClick={() => setActiveTab("four-steps")}
-          >
-            <span>🔤</span>
-            <span>תרגול 4 צעדים (אותיות ← נוסחה)</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "notebook"}
-            className={`${styles.tabBtn} ${activeTab === "notebook" ? styles.tabBtnActive : ""}`}
-            onClick={() => setActiveTab("notebook")}
-          >
-            <span>📓</span>
-            <span>{chapter.notebookTabLabel}</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "lab"}
-            className={`${styles.tabBtn} ${activeTab === "lab" ? styles.tabBtnActive : ""}`}
-            onClick={() => setActiveTab("lab")}
-          >
-            <span>🔬</span>
-            <span>מעבדת הנפשות אינטראקטיבית</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "quiz"}
-            className={`${styles.tabBtn} ${activeTab === "quiz" ? styles.tabBtnActive : ""}`}
-            onClick={() => setActiveTab("quiz")}
-          >
-            <span>🎯</span>
-            <span>תרגול ומבחן מסכם</span>
-          </button>
+          <div className={styles.stationRow}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "analogy"}
+              className={`${styles.tabBtn} ${activeTab === "analogy" ? styles.tabBtnActive : ""}`}
+              onClick={() => setActiveTab("analogy")}
+            >
+              <span className={styles.stepNumBadge}>1</span>
+              <span>💡 הבנה באנלוגיה</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "formulas"}
+              className={`${styles.tabBtn} ${activeTab === "formulas" ? styles.tabBtnActive : ""}`}
+              onClick={() => setActiveTab("formulas")}
+            >
+              <span className={styles.stepNumBadge}>2</span>
+              <span>📐 דף נוסחאות וקבועים</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "bank"}
+              className={`${styles.tabBtn} ${activeTab === "bank" ? styles.tabBtnActive : ""}`}
+              onClick={() => setActiveTab("bank")}
+            >
+              <span className={styles.stepNumBadge}>3</span>
+              <span>📝 בנק 50 תרגילים מדורגים</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "quiz"}
+              className={`${styles.tabBtn} ${activeTab === "quiz" ? styles.tabBtnActive : ""}`}
+              onClick={() => setActiveTab("quiz")}
+            >
+              <span className={styles.stepNumBadge}>4</span>
+              <span>🎯 תרגול ומבחן מסכם</span>
+            </button>
+          </div>
+
+          <div className={styles.extraToolsRow}>
+            <span className={styles.extraToolsLabel}>עזרי העמקה לפרק:</span>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "four-steps"}
+              className={`${styles.tabBtn} ${styles.tabBtnExtra} ${activeTab === "four-steps" ? styles.tabBtnActive : ""}`}
+              onClick={() => setActiveTab("four-steps")}
+            >
+              <span>🔤 תרגול 4 צעדים (אותיות ← נוסחה)</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "notebook"}
+              className={`${styles.tabBtn} ${styles.tabBtnExtra} ${activeTab === "notebook" ? styles.tabBtnActive : ""}`}
+              onClick={() => setActiveTab("notebook")}
+            >
+              <span>📓 {chapter.notebookTabLabel}</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "lab"}
+              className={`${styles.tabBtn} ${styles.tabBtnExtra} ${activeTab === "lab" ? styles.tabBtnActive : ""}`}
+              onClick={() => setActiveTab("lab")}
+            >
+              <span>🔬 מעבדת הנפשות אינטראקטיבית</span>
+            </button>
+          </div>
         </div>
       </div>
 

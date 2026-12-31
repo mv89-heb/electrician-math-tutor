@@ -1742,4 +1742,109 @@ html[data-theme="dark"] .studySearchInput{
 }
 html[data-theme="dark"] .studyFilterPill.active{background:#0284c7;border-color:#38bdf8;color:#fff}
 
+/* Compact secondary sidebar chips */
+.appSidebarSubGrid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;
+}
+.appSidebarSubChip{
+  display:inline-flex;align-items:center;gap:5px;padding:6px 8px;
+  border:1px solid #e2e8f0;border-radius:9px;background:#f8fafc;color:#475569;
+  text-decoration:none;font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  transition:all .15s;
+}
+.appSidebarSubChip:hover{border-color:#38bdf8;background:#f0f9ff;color:#0369a1}
+.appSidebarSubChip.active{border-color:#0284c7;background:#e0f2fe;color:#0369a1}
+.appSidebarSubChip.mistakes{border-color:#fda4af;background:#fff1f2;color:#be123c}
+
+/* Floating Study Toolbox (Desktop) */
+.appFloatingToolbox{
+  position:fixed;bottom:18px;left:18px;z-index:115;
+  display:flex;flex-direction:column;align-items:flex-start;gap:8px;
+}
+.appFloatingFab{
+  display:inline-flex;align-items:center;gap:7px;padding:10px 15px;
+  border:1.5px solid #0284c7;border-radius:999px;background:#0f172a;color:#f8fafc;
+  font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;
+  box-shadow:0 10px 26px rgba(15,23,42,.22);transition:transform .15s,background .15s;
+}
+.appFloatingFab:hover{transform:translateY(-2px);background:#0284c7}
+.appFloatingFab.open{background:#0284c7}
+.appFloatingMenu{
+  width:228px;background:#ffffff;border:1.5px solid #cbd5e1;border-radius:16px;
+  padding:8px;display:flex;flex-direction:column;gap:5px;
+  box-shadow:0 18px 42px rgba(15,23,42,.2);
+}
+.appFloatingMenu button,.appFloatingMenu a{
+  display:flex;align-items:center;gap:8px;width:100%;padding:9px 11px;
+  border:1px solid transparent;border-radius:10px;background:#f8fafc;color:#0f172a;
+  font:inherit;font-size:12.5px;font-weight:800;text-align:right;text-decoration:none;cursor:pointer;
+}
+.appFloatingMenu button:hover,.appFloatingMenu a:hover{
+  background:#f0f9ff;border-color:#bae6fd;color:#0369a1;
+}
+@media(max-width:760px){.appFloatingToolbox{display:none!important}}
+@media print{.appFloatingToolbox{display:none!important}}
+
+/* Home Goal Picker & Daily 10-Min Session */
+.homeGoalStrip{
+  margin-top:16px;padding:14px 16px;border:1.5px solid #dbe4f0;border-radius:18px;
+  background:#ffffff;display:flex;flex-direction:column;gap:10px;
+}
+.homeGoalHead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.homeGoalHead strong{font-size:14.5px;color:#0f172a}
+.homeGoalHead span{font-size:12px;color:#64748b;font-weight:700}
+.homeGoalGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:760px){.homeGoalGrid{grid-template-columns:1fr}}
+.homeGoalBtn{
+  padding:10px 12px;border:1.5px solid #dbe4f0;border-radius:13px;background:#f8fafc;
+  color:#1e293b;text-align:right;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:3px;
+  transition:all .15s;
+}
+.homeGoalBtn:hover{border-color:#38bdf8;background:#f0f9ff}
+.homeGoalBtn.active{border-color:#0284c7;background:#eff6ff;box-shadow:0 4px 14px rgba(2,132,199,.14)}
+.homeGoalBtn strong{font-size:13.5px;color:#0f172a}
+.homeGoalBtn small{font-size:11.5px;color:#475569;line-height:1.4}
+
+.homeDailyCard{
+  margin-top:16px;padding:18px 20px;border:1.5px solid #bae6fd;border-radius:20px;
+  background:linear-gradient(135deg,#f0f9ff 0%,#ffffff 65%,#ecfdf5 100%);
+  display:flex;flex-direction:column;gap:12px;
+}
+.homeDailyHead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.homeDailyHead h2{margin:0;font-size:18px;font-weight:900;color:#0f172a}
+.homeDailyHead p{margin:2px 0 0;font-size:12.5px;color:#475569}
+.homeDailySteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:860px){.homeDailySteps{grid-template-columns:1fr}}
+.homeDailyStep{
+  display:flex;flex-direction:column;gap:5px;padding:12px 14px;border:1px solid #cbd5e1;
+  border-radius:14px;background:#ffffff;color:inherit;text-decoration:none;
+  transition:transform .15s,border-color .15s;
+}
+.homeDailyStep:hover{transform:translateY(-2px);border-color:#0284c7}
+.homeDailyStepTop{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:800;color:#0369a1}
+.homeDailyStep strong{font-size:13.5px;color:#0f172a}
+.homeDailyStep p{margin:0;font-size:11.5px;color:#475569;line-height:1.45}
+
+html[data-theme="dark"] .appSidebarSubChip{background:#1e293b;border-color:#334155;color:#cbd5e1}
+html[data-theme="dark"] .appSidebarSubChip.active{background:rgba(56,189,248,.16);border-color:#38bdf8;color:#7dd3fc}
+html[data-theme="dark"] .appFloatingMenu{background:#111827;border-color:#334155}
+html[data-theme="dark"] .appFloatingMenu button,
+html[data-theme="dark"] .appFloatingMenu a{background:#1e293b;color:#f1f5f9}
+html[data-theme="dark"] .homeGoalStrip,
+html[data-theme="dark"] .homeDailyStep{background:#111827;border-color:#1f2937}
+html[data-theme="dark"] .homeGoalBtn{background:#1e293b;border-color:#334155;color:#f1f5f9}
+html[data-theme="dark"] .homeGoalBtn.active{background:#0f172a;border-color:#38bdf8}
+html[data-theme="dark"] .homeGoalHead strong,
+html[data-theme="dark"] .homeGoalBtn strong,
+html[data-theme="dark"] .homeDailyHead h2,
+html[data-theme="dark"] .homeDailyStep strong{color:#f8fafc}
+html[data-theme="dark"] .homeGoalBtn small,
+html[data-theme="dark"] .homeDailyHead p,
+html[data-theme="dark"] .homeDailyStep p{color:#94a3b8}
+html[data-theme="dark"] .homeDailyCard{
+  background:linear-gradient(135deg,#0f172a 0%,#111827 70%,#064e3b 100%);
+  border-color:#1e3a5f;
+}
+
+
 
